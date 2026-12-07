@@ -11,7 +11,7 @@ export const phase1Theme: ThemeTokens = {
   dashed: '#8C877A',
   track: '#CFC8B8',
   grid: '#E4DDCD',
-  fontDisplay: "'Fraunces', Georgia, serif",
+  fontDisplay: "'Fraunces Variable', 'Fraunces', Georgia, serif",
   fontMono: "'Martian Mono', ui-monospace, monospace",
   fontHand: "'Caveat', cursive",
 };
