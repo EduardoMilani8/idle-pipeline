@@ -1,0 +1,144 @@
+// Every text the player sees, in Brazilian Portuguese. Code and comments stay
+// in English; an English file will be added later with the same shape
+// (see i18n/index.ts).
+//
+// Texts that depend on numbers are small functions that receive values that
+// are already formatted (e.g. "1,6 Hz"), so formatting stays in core/format.ts.
+
+export const ptBR = {
+  game: {
+    title: 'Idle Pipeline',
+    phaseLabel: (n: number) => `FASE ${n}`,
+  },
+
+  hud: {
+    perSecond: (ips: string) => `instruções · ${ips} por segundo`,
+    gain: (amount: string) => `+${amount}`,
+    miniWindow: 'Modo janelinha',
+    settings: 'Ajustes',
+  },
+
+  manual: {
+    hint: 'tu é o clock: clique no cristal',
+    clickAria: 'Bater o clock à mão (gera 1 instrução)',
+  },
+
+  chip: {
+    ariaLabel:
+      'O processador desenhado a lápis: clock, controle, pipeline, registradores e ULA, ligado à memória pelo barramento',
+    clock: 'CLOCK',
+    control: 'CONTROLE',
+    pipeline: 'PIPELINE',
+    registers: 'REGISTRADORES',
+    alu: 'ULA',
+    memory: '← memória',
+    stages: ['IF', 'ID', 'EX', 'MEM', 'WB'],
+    bits: (n: number) => `${n} bits`,
+  },
+
+  market: {
+    title: 'Mercado',
+    open: 'Abrir o mercado',
+    close: 'Fechar o mercado',
+    toSpend: (amount: string) => `${amount} instruções pra gastar`,
+    max: 'máx.',
+    complete: 'completo',
+    locked: 'bloq.',
+    stamp: 'OK!',
+    buyAria: (name: string, cost: string) => `Comprar ${name} por ${cost} instruções`,
+    maxAria: (name: string) => `${name} já está no máximo`,
+    lockedAria: (name: string, requirement: string) => `${name} bloqueado: ${requirement}`,
+    badgeAria: (n: number) => `${n} peças dá pra comprar`,
+  },
+
+  upgrades: {
+    'cpu.oscillator': {
+      name: 'Oscilador de cristal',
+      effect: (hz: string) => `o clock passa a bater sozinho, a ${hz}`,
+    },
+    'cpu.clock': {
+      name: 'Clock',
+      effect: (from: string, to: string) => `${from} → ${to}`,
+      requirement: 'precisa do oscilador de cristal',
+    },
+    'cpu.registers': {
+      name: 'Registradores',
+      effect: (from: number, to: number) => `${from} → ${to} registradores, menos idas à memória`,
+    },
+    'cpu.width': {
+      name: 'Largura de dados',
+      effect: (from: number, to: number) => `${from} → ${to} bits, produção ×2`,
+    },
+    'cpu.pipeline': {
+      name: 'Pipeline',
+      effect: (stage: string) => `nova etapa: ${stage}`,
+    },
+    'cpu.predictor': {
+      name: 'Previsor de desvio',
+      effect: (multiplier: string) => `adivinha os desvios: IPC ×${multiplier}`,
+      requirement: 'precisa de 5 etapas no pipeline',
+    },
+    'cpu.superscalar': {
+      name: 'Superescalar',
+      effect: (perCycle: number) => `${perCycle} instruções por ciclo`,
+      requirement: 'precisa do previsor de desvio',
+    },
+  },
+
+  teaser: {
+    name: '?',
+    effect: 'a CPU passa cada vez mais tempo esperando a memória…',
+    comingSoonTitle: 'Em breve: Cache',
+    comingSoonBody:
+      'Teu processador ficou tão rápido que passa a maior parte do tempo esperando a memória. A próxima peça é uma memória pequena e rápida, bem do lado da CPU: o cache.',
+    continue: 'Continuar',
+  },
+
+  settings: {
+    title: 'Ajustes',
+    close: 'Fechar os ajustes',
+    reduceMotion: 'Reduzir animações',
+    datasheet: 'Ver o datasheet',
+    export: 'Exportar save',
+    exportHint: 'Copie este texto e guarde num lugar seguro.',
+    copy: 'Copiar',
+    copied: 'Copiado!',
+    import: 'Importar save',
+    importHint: 'Cole aqui um save exportado.',
+    importAction: 'Carregar',
+    importError: 'Esse texto não é um save válido.',
+    importNewer: 'Esse save é de uma versão mais nova do jogo.',
+    reset: 'Apagar o progresso',
+    resetConfirm: 'Tem certeza? Isso apaga tudo e começa do zero.',
+    resetYes: 'Apagar tudo',
+    resetNo: 'Cancelar',
+  },
+
+  datasheet: {
+    title: 'Datasheet',
+    formula: 'IPS = frequência × IPC × eficiência da memória × largura',
+    frequency: 'frequência',
+    ipc: 'IPC',
+    accesses: 'acessos à memória por instrução',
+    latency: 'latência da memória',
+    waitCycles: 'ciclos de espera por acesso',
+    efficiency: 'eficiência da memória',
+    width: 'multiplicador da largura',
+    ips: 'instruções por segundo',
+  },
+
+  offline: {
+    title: 'Relatório',
+    away: 'tempo fora',
+    executed: 'instruções executadas',
+    capped: (cap: string) => `(o limite é ${cap})`,
+    continue: 'Continuar',
+  },
+
+  mini: {
+    nextPiece: 'Próxima peça:',
+    back: 'Abrir o jogo',
+  },
+};
+
+export type Messages = typeof ptBR;

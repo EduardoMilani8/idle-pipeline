@@ -1,0 +1,160 @@
+// Phase 1 rules: the CPU drawn in pencil. Pure logic, no UI.
+import type { PhaseLogic, UpgradeDef } from '../../core/phase';
+import { getLevel, hasFlag, setFlag, type GameState } from '../../core/state';
+import type { Stats } from '../../core/stats';
+import { PHASE1_BALANCE, type Phase1Balance } from './balance';
+
+export const PHASE1_ID = 'cpu';
+
+export const CPU = {
+  oscillator: 'cpu.oscillator',
+  clock: 'cpu.clock',
+  registers: 'cpu.registers',
+  width: 'cpu.width',
+  pipeline: 'cpu.pipeline',
+  predictor: 'cpu.predictor',
+  superscalar: 'cpu.superscalar',
+} as const;
+
+export const CPU_FLAGS = {
+  registersRevealed: 'cpu.registersRevealed',
+  cacheTeaser: 'cpu.cacheTeaser',
+  complete: 'cpu.complete',
+} as const;
+
+/** Reads `table[level]`, clamped to the table's range. */
+function at<T>(table: readonly T[], level: number): T {
+  return table[Math.min(Math.max(level, 0), table.length - 1)];
+}
+
+// ---------------------------------------------------------------- selectors
+// Small helpers the drawing and the market use to describe the CPU.
+
+export function hasOscillator(state: GameState): boolean {
+  return getLevel(state, CPU.oscillator) > 0;
+}
+
+export function pipelineStages(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+  return at(b.pipeline.stages, getLevel(state, CPU.pipeline));
+}
+
+export function registerCount(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+  return at(b.registers.counts, getLevel(state, CPU.registers));
+}
+
+export function dataWidthBits(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+  return at(b.width.bits, getLevel(state, CPU.width));
+}
+
+export function issueWidth(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+  return at(b.superscalar.issueWidth, getLevel(state, CPU.superscalar));
+}
+
+export function clockHz(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+  if (!hasOscillator(state)) return 0;
+  return b.oscillator.baseHz * b.clock.hzMultiplier ** getLevel(state, CPU.clock);
+}
+
+// ----------------------------------------------------------------- the phase
+
+/**
+ * Builds Phase 1 from a balance table. The game uses PHASE1_BALANCE; the
+ * simulator can build variants with other numbers to tune the pacing.
+ */
+export function createPhase1Logic(b: Phase1Balance = PHASE1_BALANCE): PhaseLogic {
+  const always = () => true;
+  const afterOscillator = (state: GameState) => hasOscillator(state);
+
+  const upgrades: UpgradeDef[] = [
+    {
+      id: CPU.oscillator,
+      maxLevel: 1,
+      baseCost: b.oscillator.baseCost,
+      costGrowth: 1,
+      isRevealed: always,
+      isAvailable: always,
+    },
+    {
+      id: CPU.clock,
+      maxLevel: b.clock.maxLevel,
+      baseCost: b.clock.baseCost,
+      costGrowth: b.clock.costGrowth,
+      isRevealed: afterOscillator,
+      isAvailable: afterOscillator,
+    },
+    {
+      id: CPU.pipeline,
+      maxLevel: b.pipeline.stages.length - 1,
+      baseCost: b.pipeline.baseCost,
+      costGrowth: b.pipeline.costGrowth,
+      isRevealed: afterOscillator,
+      isAvailable: afterOscillator,
+    },
+    {
+      id: CPU.width,
+      maxLevel: b.width.bits.length - 1,
+      baseCost: b.width.baseCost,
+      costGrowth: b.width.costGrowth,
+      isRevealed: afterOscillator,
+      isAvailable: afterOscillator,
+    },
+    {
+      id: CPU.registers,
+      maxLevel: b.registers.counts.length - 1,
+      baseCost: b.registers.baseCost,
+      costGrowth: b.registers.costGrowth,
+      // Registers only help once the CPU waits for memory, so they show up then.
+      isRevealed: (state) => hasFlag(state, CPU_FLAGS.registersRevealed),
+      isAvailable: always,
+    },
+    {
+      id: CPU.predictor,
+      maxLevel: b.predictor.ipcMultiplier.length - 1,
+      baseCost: b.predictor.baseCost,
+      costGrowth: b.predictor.costGrowth,
+      // Shown (locked) from 3 stages on; buyable with the full 5-stage pipeline.
+      isRevealed: (state) => pipelineStages(state, b) >= 3,
+      isAvailable: (state) => pipelineStages(state, b) >= 5,
+    },
+    {
+      id: CPU.superscalar,
+      maxLevel: b.superscalar.issueWidth.length - 1,
+      baseCost: b.superscalar.baseCost,
+      costGrowth: b.superscalar.costGrowth,
+      isRevealed: (state) => pipelineStages(state, b) >= 5,
+      isAvailable: (state) => getLevel(state, CPU.predictor) > 0,
+    },
+  ];
+
+  return {
+    id: PHASE1_ID,
+    upgrades,
+    isUnlocked: always,
+
+    applyStats(state: GameState, stats: Stats): Stats {
+      const ipc =
+        at(b.pipeline.ipc, getLevel(state, CPU.pipeline)) *
+        at(b.predictor.ipcMultiplier, getLevel(state, CPU.predictor)) *
+        at(b.superscalar.ipcMultiplier, getLevel(state, CPU.superscalar));
+      return {
+        ...stats,
+        clockHz: clockHz(state, b),
+        ipc,
+        memAccessesPerInstruction: at(b.registers.accessesPerInstruction, getLevel(state, CPU.registers)),
+        memLatencySeconds: b.memoryLatencySeconds,
+        multiplier: stats.multiplier.mul(b.width.multiplierPerLevel ** getLevel(state, CPU.width)),
+      };
+    },
+
+    updateProgress(state: GameState, stats: Stats): void {
+      const efficiency = stats.memEfficiency;
+      if (efficiency < b.thresholds.revealRegisters) setFlag(state, CPU_FLAGS.registersRevealed);
+      if (efficiency < b.thresholds.cacheTeaser) setFlag(state, CPU_FLAGS.cacheTeaser);
+      if (efficiency < b.thresholds.phaseComplete) setFlag(state, CPU_FLAGS.complete);
+    },
+
+    isComplete: (state) => hasFlag(state, CPU_FLAGS.complete),
+  };
+}
+
+export const phase1Logic: PhaseLogic = createPhase1Logic();
