@@ -44,7 +44,7 @@
 
 <svelte:window bind:innerWidth={viewportWidth} bind:innerHeight={viewportHeight} />
 
-<div
+<main
   class="viewport"
   class:reduce-motion={reduceMotion}
   style={themeStyle(theme)}
@@ -59,7 +59,7 @@
     {@render children()}
   </div>
   {@render overlay?.()}
-</div>
+</main>
 
 <style>
   .viewport {
@@ -69,6 +69,22 @@
     background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-mono);
+  }
+
+  /*
+   * Touch targets stay ≥ 44 px on screen: when the sheet is scaled down, an
+   * invisible ::after enlarges every button's hit area by what was lost.
+   */
+  .viewport {
+    --hit-pad: max(0px, (44px / var(--scale) - 44px) / 2);
+  }
+  .stage :global(button) {
+    position: relative;
+  }
+  .stage :global(button)::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--hit-pad));
   }
 
   .stage {

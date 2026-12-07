@@ -228,10 +228,16 @@
     border-left: 2px solid var(--ink);
     box-shadow: -18px 0 48px rgba(46, 45, 42, 0.16);
     transform: translateX(112%);
-    transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1.04);
+    /* Hidden once it has slid away (also for screen readers). */
+    visibility: hidden;
+    transition:
+      transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1.04),
+      visibility 0s 0.55s;
   }
   .gaveta.open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1.04);
   }
 
   /* Narrow screens: the drawer takes the whole window. */

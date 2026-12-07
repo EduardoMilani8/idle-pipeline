@@ -73,14 +73,14 @@
     </div>
 
     <div class="chip-area">
+      <phase.MiniView state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
+      <!-- Invisible button over the drawing: the drawing's own texts (IF, ID…) are not the button's name. -->
       <button
         type="button"
         class="chip"
         aria-label={t.manual.clickAria(formatNumber(game.clickValue, { round: true }))}
         onclick={click}
-      >
-        <phase.MiniView state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
-      </button>
+      ></button>
       {#each floats as float (float.id)}
         <span class="float" aria-hidden="true">{float.text}</span>
       {/each}
@@ -183,17 +183,17 @@
     position: relative;
   }
   .chip {
-    display: block;
-    width: 100%;
+    position: absolute;
+    inset: 0;
     padding: 0;
     background: transparent;
     border: 0;
     border-radius: 10px;
     cursor: pointer;
-    transition: transform 0.1s ease;
+    transition: background 0.1s ease;
   }
   .chip:active {
-    transform: scale(0.98);
+    background: rgba(58, 57, 54, 0.08);
   }
   .float {
     position: absolute;

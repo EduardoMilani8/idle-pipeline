@@ -170,7 +170,7 @@
 
 {#if compact || inlineMini}
   <div class="mini-shell" style={themeStyle(phase.theme)}>
-    <div class="mini-page" inert={activeOverlay !== null || marketOpen}>
+    <main class="mini-page" inert={activeOverlay !== null || marketOpen}>
       <MiniWindow
         {game}
         {phase}
@@ -180,7 +180,7 @@
         onprimary={() => (compact ? (marketOpen = true) : (inlineMini = false))}
         onsettings={compact ? () => (settingsOpen = true) : undefined}
       />
-    </div>
+    </main>
     {#if compact}
       {@render market(true)}
     {/if}

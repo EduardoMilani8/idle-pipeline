@@ -46,8 +46,10 @@ export const ptBR = {
     locked: 'bloq.',
     stamp: 'OK!',
     buyAria: (name: string, cost: string) => `Comprar ${name} por ${cost} instruções`,
-    maxAria: (name: string) => `${name} já está no máximo`,
-    lockedAria: (name: string, requirement: string) => `${name} bloqueado: ${requirement}`,
+    // The visible button text ("máx.", "bloq.") starts the accessible name, so
+    // voice control ("clicar em máx.") works.
+    maxAria: (name: string) => `máx.: ${name} já está no máximo`,
+    lockedAria: (name: string, requirement: string) => `bloq.: ${name}, ${requirement}`,
     badgeAria: (n: number) => (n === 1 ? 'dá pra comprar 1 peça' : `dá pra comprar ${n} peças`),
     level: (level: number, max: number) => `nível ${level} de ${max}`,
   },
@@ -109,6 +111,8 @@ export const ptBR = {
     importTitle: 'Importar',
     importDone: 'Save carregado!',
     dangerTitle: 'Zona de perigo',
+    version: (v: string) => `Idle Pipeline v${v}`,
+    source: 'código no GitHub',
     close: 'Fechar os ajustes',
     reduceMotion: 'Reduzir animações',
     datasheet: 'Ver o datasheet',
