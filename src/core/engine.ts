@@ -1,7 +1,7 @@
 // Game rules that do not depend on any specific phase: computing stats,
 // ticking, clicking, buying and offline progress. Everything here is pure
 // TypeScript with no DOM, so the simulator and the tests run it directly.
-import { CLICK_GAIN, OFFLINE_CAP_SECONDS } from './constants';
+import { CLICK_GAIN, CLICK_PRODUCTION_SECONDS, OFFLINE_CAP_SECONDS } from './constants';
 import { D, Decimal } from './decimal';
 import type { PhaseLogic, UpgradeDef } from './phase';
 import { getLevel, type GameState } from './state';
@@ -37,16 +37,22 @@ export function tick(state: GameState, phases: readonly PhaseLogic[], dt: number
   state.playTimeSeconds += dt;
 }
 
-/** While there is no automatic clock, the player is the clock. */
+/** While there is no automatic clock, the player is the clock (first run only). */
 export function isManualClock(state: GameState, phases: readonly PhaseLogic[]): boolean {
   return computeStats(state, phases).clockHz === 0;
 }
 
-/** A click on the clock crystal. Returns false once the clock is automatic. */
-export function clickClock(state: GameState, phases: readonly PhaseLogic[]): boolean {
-  if (!isManualClock(state, phases)) return false;
-  produce(state, D(CLICK_GAIN));
-  return true;
+/** What one click on the clock crystal is worth: 1, or 0,1 s of production if more. */
+export function clickGain(state: GameState, phases: readonly PhaseLogic[]): Decimal {
+  const fromProduction = computeStats(state, phases).ips.mul(CLICK_PRODUCTION_SECONDS);
+  return fromProduction.gt(CLICK_GAIN) ? fromProduction : D(CLICK_GAIN);
+}
+
+/** A click on the clock crystal, allowed all game long. Returns what it gave. */
+export function clickClock(state: GameState, phases: readonly PhaseLogic[]): Decimal {
+  const gain = clickGain(state, phases);
+  produce(state, gain);
+  return gain;
 }
 
 // ---------------------------------------------------------------- upgrades

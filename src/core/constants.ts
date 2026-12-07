@@ -11,5 +11,11 @@ export const OFFLINE_REPORT_MIN_SECONDS = 60;
 /** Autosave period. The game also saves when the tab is hidden or closed. */
 export const AUTOSAVE_SECONDS = 10;
 
-/** Instructions gained per click while the player is the clock. */
+/** Minimum instructions gained per click on the clock crystal. */
 export const CLICK_GAIN = 1;
+
+/**
+ * Clicking stays useful all game: a click is worth this many seconds of
+ * production when that beats CLICK_GAIN (5 clicks/s ≈ +50% production).
+ */
+export const CLICK_PRODUCTION_SECONDS = 0.1;

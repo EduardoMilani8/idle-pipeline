@@ -5,6 +5,7 @@ import { TICK_SECONDS } from '../core/constants';
 import {
   buyUpgrade,
   clickClock,
+  clickGain,
   computeStats,
   isManualClock,
   listUpgrades,
@@ -13,8 +14,9 @@ import {
   updateProgress,
   type BuyResult,
 } from '../core/engine';
+import type { Decimal } from '../core/decimal';
 import { FixedStepLoop } from '../core/loop';
-import { createInitialState, type GameState } from '../core/state';
+import { createInitialState, setFlag, type GameState } from '../core/state';
 import { PHASE_LOGICS } from '../phases/logic-registry';
 
 export class Game {
@@ -24,6 +26,10 @@ export class Game {
   stats = $derived(computeStats(this.state, PHASE_LOGICS));
   upgrades = $derived(listUpgrades(this.state, PHASE_LOGICS));
   manualClock = $derived(isManualClock(this.state, PHASE_LOGICS));
+  /** What the next click on the crystal is worth. */
+  clickValue = $derived(clickGain(this.state, PHASE_LOGICS));
+  /** Clicks in this session (not saved): drives the click animations. */
+  clicks = $state(0);
 
   private loop = new FixedStepLoop((dt) => tick(this.state, PHASE_LOGICS, dt), TICK_SECONDS);
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -51,8 +57,14 @@ export class Game {
     this.timer = null;
   }
 
-  click(): boolean {
+  click(): Decimal {
+    this.clicks += 1;
     return clickClock(this.state, PHASE_LOGICS);
+  }
+
+  /** Marks a one-time screen as seen ("cpu.comingSoonSeen"). */
+  acknowledge(flag: string): void {
+    setFlag(this.state, flag);
   }
 
   buy(id: string): BuyResult {

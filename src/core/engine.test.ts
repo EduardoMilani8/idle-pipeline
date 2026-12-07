@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PHASE1_BALANCE } from '../phases/phase1-cpu/balance';
 import { CPU, CPU_FLAGS, createPhase1Logic } from '../phases/phase1-cpu/logic';
-import { OFFLINE_CAP_SECONDS } from './constants';
+import { CLICK_PRODUCTION_SECONDS, OFFLINE_CAP_SECONDS } from './constants';
 import { D } from './decimal';
 import {
   applyOffline,
   buyUpgrade,
   clickClock,
+  clickGain,
   computeOffline,
   computeStats,
   findUpgrade,
@@ -179,13 +180,24 @@ describe('manual clock and ticks', () => {
   it('lets the player be the clock until the oscillator is bought', () => {
     const state = createInitialState(0);
     expect(isManualClock(state, phases)).toBe(true);
-    expect(clickClock(state, phases)).toBe(true);
+    expect(clickClock(state, phases).toNumber()).toBe(1);
     expect(state.instructions.toNumber()).toBe(1);
 
     state.instructions = D(PHASE1_BALANCE.oscillator.baseCost);
     expect(buyUpgrade(state, phases, CPU.oscillator)).toBe('bought');
     expect(isManualClock(state, phases)).toBe(false);
-    expect(clickClock(state, phases)).toBe(false);
+  });
+
+  it('keeps clicks useful after the oscillator: 1 or 0,1 s of production', () => {
+    const early = stateWith({});
+    expect(clickClock(early, phases).toNumber()).toBe(1);
+
+    const late = stateWith({ [CPU.clock]: 25, [CPU.pipeline]: 4, [CPU.width]: 3 });
+    const ips = computeStats(late, phases).ips.toNumber();
+    expect(clickGain(late, phases).toNumber()).toBeCloseTo(ips * CLICK_PRODUCTION_SECONDS, 3);
+    const before = late.instructions.toNumber();
+    clickClock(late, phases);
+    expect(late.instructions.toNumber() - before).toBeCloseTo(ips * CLICK_PRODUCTION_SECONDS, 0);
   });
 
   it('produces IPS × dt per tick and counts play time', () => {
