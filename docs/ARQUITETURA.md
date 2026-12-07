@@ -181,7 +181,33 @@ O teste `src/sim/pacing.test.ts` roda o mesmo simulador. Se alguém mudar um nú
 
 Abrindo o jogo com `?debug` no endereço (por exemplo `http://localhost:5173/idle-pipeline/?debug`), aparece um painel para comprar peças e ganhar instruções, e o jogo fica acessível como `window.__game`. Os testes de navegador (Playwright) usam isso para montar estados e tirar prints. Não faz parte do jogo.
 
-## 11. Decisões combinadas
+## 11. As animações (etapa 3)
+
+### Elas mostram a fórmula
+
+O tempo de cada animação vem das estatísticas reais (`phases/phase1-cpu/motion.ts`, com testes):
+
+| O que anima | De onde vem o ritmo |
+|---|---|
+| Cristal pulsando e onda quadrada | período = 1 / frequência real, limitado entre 0,12 s e 1,2 s. Nos primeiros níveis (1 Hz, 1,6 Hz, 2,6 Hz…) é a frequência de verdade. |
+| Instruções atravessando o pipeline | de 4 s por instrução a 1 Hz até 0,9 s a partir de 1 MHz (escala logarítmica) |
+| **Espera no IF** | parte do ciclo = 20% + 60% × (1 − eficiência da memória). Com a memória rápida, a espera é curta. No "memory wall", as instruções se acumulam no IF enquanto os pacotes vão e voltam da memória. |
+| Instruções ao mesmo tempo | uma por etapa do pipeline. Com 1 etapa, uma instrução de cada vez, como num processador sem pipeline. |
+| Superescalar | 2 por ciclo: duas linhas de instruções. 4 por ciclo: duas linhas, com as instruções andando em pares. |
+| ULA acendendo | um brilho por instrução, sincronizado com o momento em que ela passa pela etapa EX |
+| "+n" ao lado do contador | uma vez por segundo, com a produção daquele segundo |
+
+### CSS ou Web Animations API?
+
+- **CSS** (`@keyframes`) para o que só muda a duração: o cristal, a onda, as células do controle e os registradores. A duração entra por `style:animation-duration`.
+- **Web Animations API** (`element.animate(...)`) para as instruções, os pacotes e a ULA. Os keyframes delas dependem da eficiência: a porcentagem em que a instrução sai do IF muda. No CSS, as porcentagens dos `@keyframes` não aceitam variáveis. Pela API, os keyframes são objetos comuns gerados em TypeScript e testados.
+- `ui/loop-animation.ts` liga as duas coisas: é um **attachment** do Svelte (`{@attach ...}`), uma função que recebe o elemento quando ele entra na tela e devolve uma função de limpeza. Quando os parâmetros mudam (o jogador comprou algo), o Svelte cancela a animação antiga e cria a nova. Como todas são recriadas no mesmo momento, instruções, pacotes e ULA continuam sincronizados.
+
+### Reduzir animações
+
+A opção do jogo e o `prefers-reduced-motion` do sistema desligam as animações CSS (regra global no `Stage`) e impedem que as da Web Animations API sejam criadas. Os elementos que só existem em movimento (instruções, pacotes, "+n", piscadas) têm `opacity: 0` como padrão, então somem em vez de ficarem congelados no meio da tela.
+
+## 12. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
