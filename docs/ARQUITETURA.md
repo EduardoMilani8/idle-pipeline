@@ -216,7 +216,25 @@ A opção do jogo e o `prefers-reduced-motion` do sistema desligam as animaçõe
 - Peças com muitos níveis (o Clock tem 45) mostram "nível 24 de 45" em vez de bolinhas.
 - Acessibilidade: a gaveta é um `role="dialog"`. Ao abrir, o foco vai para o botão de fechar. `Esc` fecha e devolve o foco para a aba. Fechada, ela fica `inert`, então o teclado não entra nela.
 
-## 13. Decisões combinadas
+## 13. Começo manual e fim da Fase 1 (etapa 5)
+
+### O clique no cristal
+
+- **"Tu é o clock":** enquanto não existe clock automático (`clockHz === 0`, antes do Oscilador), uma dica à mão aponta o cristal. Isso só acontece na 1ª partida: quando o prestígio (Tape-out) chegar, a nova partida já começa com o oscilador.
+- **O clique continua valendo o jogo todo** (pedido do Eduardo, para o jogo ficar mais interativo). Cada clique dá `max(1, produção por segundo × 0,1)` instruções (`clickGain` em `core/engine.ts`; o 0,1 fica em `CLICK_PRODUCTION_SECONDS`). Clicando ~5 vezes por segundo, a produção sobe ~50%. Deixar o jogo sozinho continua sendo o ritmo base: o simulador não clica depois do oscilador, então as metas de tempo continuam valendo para quem só deixa rodar.
+- Cada clique é um "pulso de clock" no desenho: o cristal brilha, um pacote vai até a memória e uma instrução atravessa o pipeline, e um "+n" à mão sobe do cristal.
+
+### O gargalo que aponta a próxima fase
+
+Cada `PhaseModule` pode ter um `nextPhase` (o "teaser" da próxima fase):
+
+- `isTeased(state)`: quando o card **"?"** aparece no mercado. Na Fase 1, é quando a eficiência da memória cai abaixo de 60% (marcador `cpu.cacheTeaser`).
+- A tela **"Em breve: Cache"** aparece quando `isComplete(state)` vira verdade (eficiência abaixo de 40%, marcador `cpu.complete`). Ela mostra uma prévia da Fase 2 (os blocos de *rubylith* e a régua "1 cm → 1 mm"), que a própria fase fornece em `Preview`.
+- Ao fechar a tela, o jogo liga o marcador `cpu.comingSoonSeen` e ela não volta. O jogo continua rodando normalmente.
+
+Na v0.2, a Fase 2 vai destravar quando `cpu.complete` estiver ligado, e esse `nextPhase` dá lugar ao conteúdo de verdade.
+
+## 14. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
@@ -227,5 +245,6 @@ A opção do jogo e o `prefers-reduced-motion` do sistema desligam as animaçõe
 | Largura de 4 a 64 bits | uma linha a mais no barramento por nível |
 | Tela | desenho em 1280×800 escalado para caber; abaixo de 700 px, janelinha |
 | Tela "Em breve: Cache" | pode ser fechada; o jogo continua |
+| Clique no cristal | liberado o jogo todo, vale `max(1, 0,1 s de produção)` |
 | Commits | Conventional Commits em inglês |
 | Caminho do site | `/idle-pipeline/` também no `npm run dev` (igual ao GitHub Pages) |
