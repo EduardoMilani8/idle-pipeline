@@ -212,6 +212,7 @@ A opção do jogo e o `prefers-reduced-motion` do sistema desligam as animaçõe
 - `ui/Market.svelte` é a aba vertical, a bolinha com o número de peças compráveis, o fundo escurecido e a gaveta de 420 px. `ui/MarketCard.svelte` é cada peça.
 - O mercado é **genérico**: ele não sabe nada da CPU. Os textos de cada card vêm de `describeUpgrade`, que cada fase fornece no seu `PhaseModule`. A Fase 2 vai trazer os textos do cache sem mexer no mercado.
 - Os cards só são montados quando a gaveta abre e desmontados 600 ms depois de fechar. Assim eles entram um de cada vez (o "stagger") toda vez que o mercado abre.
+- **Segurar para comprar:** ao segurar o botão, a primeira compra sai na hora e, depois de 350 ms, uma compra a cada 90 ms enquanto houver saldo. Mouse e toque compram no `pointerdown`; o `click` só é usado pelo teclado (`event.detail === 0`), senão cada clique compraria duas vezes.
 - A tremida usa a Web Animations API (`card.animate(...)`), que pode ser repetida a cada clique sem truque de classe CSS. O carimbo "OK!" é montado por 1,1 s.
 - Peças com muitos níveis (o Clock tem 45) mostram "nível 24 de 45" em vez de bolinhas.
 - Acessibilidade: a gaveta é um `role="dialog"`. Ao abrir, o foco vai para o botão de fechar. `Esc` fecha e devolve o foco para a aba. Fechada, ela fica `inert`, então o teclado não entra nela.
@@ -230,7 +231,8 @@ Cada `PhaseModule` pode ter um `nextPhase` (o "teaser" da próxima fase):
 
 - `isTeased(state)`: quando o card **"?"** aparece no mercado. Na Fase 1, é quando a eficiência da memória cai abaixo de 60% (marcador `cpu.cacheTeaser`).
 - A tela **"Em breve: Cache"** aparece quando `isComplete(state)` vira verdade (eficiência abaixo de 40%, marcador `cpu.complete`). Ela mostra uma prévia da Fase 2 (os blocos de *rubylith* e a régua "1 cm → 1 mm"), que a própria fase fornece em `Preview`.
-- Ao fechar a tela, o jogo liga o marcador `cpu.comingSoonSeen` e ela não volta. O jogo continua rodando normalmente.
+- A mesma tela aparece **de novo quando todas as peças são compradas** (pedido do Eduardo), com o rótulo "Todas as peças compradas". O núcleo liga o marcador `cpu.allBought` quando toda peça que não é `endless` chega ao máximo. O Clock é `endless`: os últimos dos 45 níveis custariam dias de produção. Se os dois momentos coincidem, a tela aparece uma vez só.
+- Ao fechar, o jogo liga `cpu.comingSoonSeen` (ou `cpu.allBoughtSeen`) e aquela tela não volta. O jogo continua rodando normalmente.
 
 Na v0.2, a Fase 2 vai destravar quando `cpu.complete` estiver ligado, e esse `nextPhase` dá lugar ao conteúdo de verdade.
 
