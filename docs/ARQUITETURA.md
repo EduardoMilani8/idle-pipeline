@@ -236,7 +236,51 @@ Cada `PhaseModule` pode ter um `nextPhase` (o "teaser" da próxima fase):
 
 Na v0.2, a Fase 2 vai destravar quando `cpu.complete` estiver ligado, e esse `nextPhase` dá lugar ao conteúdo de verdade.
 
-## 14. Decisões combinadas
+## 14. Save, tempo fora, Ajustes e janelinha (etapa 6)
+
+### Quando o jogo salva
+
+- A cada 10 s, quando a aba fica escondida (`visibilitychange`), quando a página fecha (`pagehide`) e logo depois de ações importantes (importar, apagar, mudar um ajuste, fechar uma tela de fim de fase).
+- O save fica no `localStorage`, na chave `idle-pipeline:save`. Se ele estiver estragado ou for de uma versão mais nova, **não é sobrescrito**: o jogo copia o texto para `idle-pipeline:save:backup-<data>` e começa do zero.
+
+### Tempo fora
+
+Tempo fora é qualquer período em que o jogo não estava rodando:
+
+| Situação | O que acontece |
+|---|---|
+| Jogo fechado | Ao abrir, `agora − savedAt` é creditado. |
+| Aba escondida | O jogo **pausa** e, ao voltar, credita o tempo escondido. Assim o limite de 2 h vale do mesmo jeito para aba fechada e escondida. |
+| Janelinha flutuante aberta | **Não pausa**: tu continuas vendo o jogo, então ele roda de verdade. |
+| Computador dormiu com a aba aberta | O loop recebe um salto de tempo enorme; o que passa de 600 passos vira tempo fora (`overflowSeconds`). |
+
+Sempre com o limite de 2 h e produção cheia. Se passou de 1 minuto e rendeu alguma coisa, sai o **relatório impresso** (`ui/OfflineReport.svelte`): papel contínuo com os furinhos, saindo da impressora em passos (`steps()` no CSS) e linha por linha. Várias ausências antes de fechar o relatório se somam.
+
+A lógica fica na classe `Game` (`ui/game.svelte.ts`), que recebe o armazenamento e o relógio por parâmetro. Assim os testes (`ui/game.test.ts`) usam um armazenamento falso em memória e datas fixas, sem navegador.
+
+### Telas por cima do jogo
+
+O relatório, os Ajustes e o "Em breve" usam `ui/Overlay.svelte`: fundo escurecido, conteúdo centralizado **no tamanho real** (não escala com o desenho, então funciona igual num celular), `Esc` para fechar e foco no primeiro botão. Enquanto uma delas está aberta, o resto do jogo fica `inert` (o teclado não sai do diálogo).
+
+### Ajustes
+
+`ui/Settings.svelte`: reduzir animações (salvo no save), o **datasheet** (`ui/Datasheet.svelte`, a fórmula com os valores de agora), exportar/importar (texto base64) e apagar o progresso com confirmação.
+
+### Janelinha
+
+`ui/MiniWindow.svelte` é o layout do `janelinha.dc.html`, **fluido** (se ajusta à largura), usado de três jeitos:
+
+| Modo | Quando | Botão de baixo |
+|---|---|---|
+| `pip` | botão Janelinha num navegador com **Document Picture-in-Picture** (Chrome, Edge) | "Abrir o jogo" fecha a janelinha |
+| `inline` | botão Janelinha sem essa API (Firefox, Safari) | "Abrir o jogo" volta ao desenho grande |
+| `compact` | tela com menos de 700 px (celular) | "Mercado" abre o mercado em tela cheia; Ajustes no topo |
+
+O desenho pequeno é de cada fase (`MiniView` no `PhaseModule`; na Fase 1, `MiniCpu.svelte`). Clicar nele é clicar no cristal do clock.
+
+**Como a janela flutuante funciona** (`ui/pip.ts`): `documentPictureInPicture.requestWindow()` abre uma janela vazia que fica por cima das outras. O jogo copia os estilos (e com eles as fontes) para ela e monta o `MiniWindow` lá dentro com `mount()` do Svelte. Os dois documentos rodam no mesmo JavaScript e compartilham o **mesmo objeto `Game`**, então clicar na janelinha muda o contador da aba principal na hora. Enquanto ela está aberta, o loop roda pelos timers da janelinha, que o navegador não desacelera (os da aba escondida ele desacelera).
+
+## 15. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
