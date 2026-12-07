@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Modo janelinha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&amp;family=Martian+Mono:wght@300..500&amp;family=Caveat:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A3936}a:hover{color:#5E5A52}
+.aperta{cursor:pointer;transition:transform .15s ease}.aperta:active{transform:scale(.95)}
+.mini{animation:mini 2.4s linear infinite}@keyframes mini{0%{transform:translateX(0);opacity:0}6%{opacity:1}30%{transform:translateX(0)}92%{opacity:1}100%{transform:translateX(104px);opacity:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 340px; height: 460px; box-sizing: border-box; position: relative; background: #F4F0E6; font-family: 'Martian Mono', monospace; color: #3A3936; padding: 30px 26px; display: flex; flex-direction: column; gap: 14px">
+<div style="position: absolute; left: 10px; top: 10px; right: 10px; bottom: 10px; border: 1.5px solid #3A3936"></div>
+<div style="position: relative; display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-family: 'Fraunces', serif; font-size: 20px">Idle Pipeline</span>
+<span style="font-size: 11px; letter-spacing: 0.1em; color: #5E5A52">FASE 1</span>
+</div>
+<svg width="288" height="116" viewBox="0 0 288 116" aria-hidden="true" style="position: relative; display: block">
+<g fill="none" stroke="#3A3936" stroke-linecap="round">
+<rect x="4" y="12" width="280" height="92" rx="10" fill="#F8F4EB" stroke-width="2"></rect>
+<path stroke-width="2.4" stroke-linecap="butt" d="M28 2V12M52 2V12M76 2V12M100 2V12M124 2V12M148 2V12M172 2V12M196 2V12M220 2V12M244 2V12M268 2V12M28 104V114M52 104V114M76 104V114M100 104V114M124 104V114M148 104V114M172 104V114M196 104V114M220 104V114M244 104V114M268 104V114"></path>
+<rect x="22" y="28" width="44" height="36" stroke-width="1.8"></rect>
+<rect x="74" y="28" width="44" height="36" stroke-width="1.8"></rect>
+<rect x="126" y="28" width="44" height="36" stroke-width="1.8"></rect>
+<rect x="178" y="28" width="44" height="36" stroke="#8C877A" stroke-width="1.5" stroke-dasharray="4 4"></rect>
+<rect x="230" y="28" width="44" height="36" stroke="#8C877A" stroke-width="1.5" stroke-dasharray="4 4"></rect>
+<line x1="44" y1="84" x2="252" y2="84" stroke="#CFC8B8" stroke-width="1.2"></line>
+</g>
+<g font-family="Martian Mono, monospace" font-size="10" text-anchor="middle" fill="#3A3936"><text x="44" y="50">IF</text><text x="96" y="50">ID</text><text x="148" y="50">EX</text></g>
+<circle class="mini" cx="44" cy="84" r="5" fill="#3A3936"></circle>
+<circle class="mini" cx="44" cy="84" r="5" fill="#3A3936" style="animation-delay: -0.8s"></circle>
+<circle class="mini" cx="44" cy="84" r="5" fill="#3A3936" style="animation-delay: -1.6s"></circle>
+</svg>
+<div style="position: relative">
+<p style="margin: 0; font-family: 'Fraunces', serif; font-size: 48px; line-height: 1; font-variant-numeric: tabular-nums; color: #2E2D2A">1,2 k</p>
+<p style="margin: 6px 0 0; font-size: 12px; color: #5E5A52">instruções · 6,0 por segundo</p>
+</div>
+<div style="position: relative">
+<p style="margin: 0 0 6px; font-size: 12px; color: #5E5A52">Próxima peça: <span style="font-family: 'Fraunces', serif; font-size: 16px; color: #3A3936">Pipeline</span></p>
+<svg width="288" height="10" viewBox="0 0 288 10" aria-hidden="true" style="display: block"><rect x="0" y="0" width="179" height="10" rx="5" fill="#3A3936"></rect><rect x="0.75" y="0.75" width="286.5" height="8.5" rx="4.25" fill="none" stroke="#3A3936" stroke-width="1.5"></rect></svg>
+<p style="margin: 6px 0 0; font-size: 12px; color: #5E5A52">62%</p>
+</div>
+<button type="button" class="aperta" style="position: relative; height: 44px; margin-top: auto; background: transparent; border: 1.5px solid #3A3936; border-radius: 6px; font-family: 'Martian Mono', monospace; font-size: 13px; color: #3A3936">Abrir o jogo</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":340,"height":460}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

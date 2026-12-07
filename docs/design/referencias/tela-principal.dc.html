@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tela principal · Fase 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&amp;family=Martian+Mono:wght@300..500&amp;family=Caveat:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A3936}a:hover{color:#5E5A52}
+.aperta,.aba,.icone{cursor:pointer;transition:transform .15s ease}.aperta:active,.icone:active{transform:scale(.93)}.aba:hover{transform:translateX(-5px)}
+.traca{stroke-dasharray:1;animation:traca 1.8s ease-out both}@keyframes traca{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.desenha{stroke-dasharray:400;animation:desenha 1s ease-out both}@keyframes desenha{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+.vazio{stroke:#8C877A;stroke-dasharray:4 4}.oculto{opacity:0}
+.aparece{animation:aparece .8s 1.2s both}@keyframes aparece{from{opacity:0}to{opacity:1}}
+.t3,.t4,.t5{animation-timing-function:linear;animation-iteration-count:infinite}.t3{animation-name:c3}.t4{animation-name:c4}.t5{animation-name:c5}
+@keyframes c3{0%{transform:translateX(0);opacity:0}6%{opacity:1}30%{transform:translateX(0)}92%{opacity:1}100%{transform:translateX(188px);opacity:0}}
+@keyframes c4{0%{transform:translateX(0);opacity:0}6%{opacity:1}30%{transform:translateX(0)}92%{opacity:1}100%{transform:translateX(282px);opacity:0}}
+@keyframes c5{0%{transform:translateX(0);opacity:0}6%{opacity:1}30%{transform:translateX(0)}92%{opacity:1}100%{transform:translateX(376px);opacity:0}}
+.pacote{animation:pacote linear infinite}@keyframes pacote{0%{transform:translateX(0);opacity:0}2%{opacity:1}13%{transform:translateX(-176px)}26%{transform:translateX(0);opacity:1}28%,100%{transform:translateX(0);opacity:0}}
+.onda{animation:onda linear infinite}@keyframes onda{to{transform:translateX(-20px)}}
+.pulsa{animation:pulsa ease-in-out infinite}@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.25}}
+.pisca{animation:pisca ease-in-out infinite}@keyframes pisca{0%,100%{opacity:0}50%{opacity:.85}}
+.ula{animation:ula linear infinite}@keyframes ula{0%,45%,80%,100%{fill-opacity:0}58%{fill-opacity:.3}}
+.sobe{animation:sobe 1s ease-out forwards}@keyframes sobe{from{transform:translateY(8px);opacity:0}25%{opacity:1}to{transform:translateY(-30px);opacity:0}}
+.entra{animation:entra .5s cubic-bezier(.2,.9,.2,1) both}@keyframes entra{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+.carta{transition:transform .2s ease,box-shadow .2s ease}.carta:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,45,42,.10)}
+.treme{animation:treme .42s ease}@keyframes treme{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.carimbo{animation:carimbo .5s cubic-bezier(.3,1.5,.5,1) both}@keyframes carimbo{0%{transform:scale(2.3) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-9deg);opacity:1}100%{transform:scale(1) rotate(-9deg);opacity:1}}
+.badge{animation:badge 1.6s ease-in-out infinite}@keyframes badge{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F0E6; font-family: 'Martian Mono', monospace; color: #3A3936">
+
+<svg width="1280" height="800" viewBox="0 0 1280 800" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<defs><pattern id="gradeT" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#E4DDCD" stroke-width="1"></path></pattern></defs>
+<rect x="0" y="0" width="1280" height="800" fill="url(#gradeT)"></rect>
+</svg>
+<div style="position: absolute; left: 12px; top: 12px; right: 12px; bottom: 12px; border: 2px solid #3A3936"></div>
+<div style="position: absolute; left: 30px; top: 30px; right: 30px; bottom: 30px; border: 1px solid #3A3936"></div>
+
+<div style="position: absolute; left: 56px; top: 46px">
+<p style="margin: 0; font-family: 'Fraunces', serif; font-size: 64px; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; color: #2E2D2A">{{total}}</p>
+<p style="margin: 10px 0 0; font-size: 12px; letter-spacing: 0.04em; color: #5E5A52">instruções · {{porSeg}} por segundo</p>
+</div>
+<sc-if value="{{floatA}}" hint-placeholder-val="{{ false }}"><span class="sobe" aria-hidden="true" style="position: absolute; left: 300px; top: 56px; font-family: 'Caveat', cursive; font-size: 28px; color: #3A3936">{{ganho}}</span></sc-if>
+<sc-if value="{{floatB}}" hint-placeholder-val="{{ false }}"><span class="sobe" aria-hidden="true" style="position: absolute; left: 300px; top: 56px; font-family: 'Caveat', cursive; font-size: 28px; color: #3A3936">{{ganho}}</span></sc-if>
+
+<div style="position: absolute; right: 48px; top: 46px; display: flex; gap: 8px">
+<button type="button" class="icone" aria-label="Modo janelinha" style="width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 1.5px solid #3A3936; border-radius: 8px"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="2" fill="none" stroke="#3A3936" stroke-width="1.6"></rect><rect x="10" y="10" width="7" height="6" fill="#3A3936"></rect></svg></button>
+<button type="button" class="icone" aria-label="Ajustes" style="width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 1.5px solid #3A3936; border-radius: 8px"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><g stroke="#3A3936" stroke-width="1.6" stroke-linecap="round"><line x1="3" y1="6" x2="19" y2="6"></line><line x1="3" y1="11" x2="19" y2="11"></line><line x1="3" y1="16" x2="19" y2="16"></line></g><g fill="#F4F0E6" stroke="#3A3936" stroke-width="1.6"><circle cx="8" cy="6" r="2.2"></circle><circle cx="14" cy="11" r="2.2"></circle><circle cx="7" cy="16" r="2.2"></circle></g></svg></button>
+</div>
+
+<svg width="780" height="620" viewBox="0 0 780 620" role="img" aria-label="O processador desenhado a lápis: clock, controle, pipeline, registradores e ULA, ligado à memória pelo barramento" style="position: absolute; left: 150px; top: 140px">
+<defs>
+<filter id="lapisT" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="ruido"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="ruido" scale="2.4" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<clipPath id="janelaOnda"><rect x="256" y="130" width="64" height="44"></rect></clipPath>
+</defs>
+<g filter="url(#lapisT)" fill="none" stroke="#3A3936" stroke-linecap="round" stroke-linejoin="round">
+<rect class="traca" pathLength="1" x="120" y="40" width="600" height="540" rx="22" fill="#F8F4EB" stroke-width="2.6"></rect>
+<path class="traca" pathLength="1" stroke-width="3" stroke-linecap="butt" d="M160 14V40M200 14V40M240 14V40M280 14V40M320 14V40M360 14V40M400 14V40M440 14V40M480 14V40M520 14V40M560 14V40M600 14V40M640 14V40M160 580V606M200 580V606M240 580V606M280 580V606M320 580V606M360 580V606M400 580V606M440 580V606M480 580V606M520 580V606M560 580V606M600 580V606M640 580V606M94 80H120M94 120H120M94 160H120M94 200H120M94 240H120M94 320H120M94 360H120M94 400H120M94 440H120M94 480H120M94 520H120M720 80H746M720 120H746M720 160H746M720 200H746M720 240H746M720 280H746M720 320H746M720 360H746M720 400H746M720 440H746M720 480H746M720 520H746"></path>
+<rect class="traca" pathLength="1" x="160" y="76" width="520" height="468" rx="6" stroke-width="1.2"></rect>
+<rect class="traca" pathLength="1" x="184" y="100" width="150" height="92" rx="4" stroke-width="1.8"></rect>
+<rect class="traca" pathLength="1" x="358" y="100" width="298" height="92" rx="4" stroke-width="1.8"></rect>
+<rect class="traca" pathLength="1" x="184" y="216" width="472" height="112" rx="4" stroke-width="1.8"></rect>
+<rect class="traca" pathLength="1" x="184" y="352" width="232" height="168" rx="4" stroke-width="1.8"></rect>
+<rect class="traca" pathLength="1" x="440" y="352" width="216" height="168" rx="4" stroke-width="1.8"></rect>
+<path class="traca" pathLength="1" stroke-width="2.4" d="M210 130V176M238 130V176M196 153H210M238 153H256"></path>
+<path class="traca" pathLength="1" stroke-width="1" d="M378 132h16v10h-16zM400 132h16v10h-16zM422 132h16v10h-16zM444 132h16v10h-16zM466 132h16v10h-16zM488 132h16v10h-16zM510 132h16v10h-16zM532 132h16v10h-16zM554 132h16v10h-16zM576 132h16v10h-16zM598 132h16v10h-16zM620 132h16v10h-16zM378 148h16v10h-16zM400 148h16v10h-16zM422 148h16v10h-16zM444 148h16v10h-16zM466 148h16v10h-16zM488 148h16v10h-16zM510 148h16v10h-16zM532 148h16v10h-16zM554 148h16v10h-16zM576 148h16v10h-16zM598 148h16v10h-16zM620 148h16v10h-16zM378 164h16v10h-16zM400 164h16v10h-16zM422 164h16v10h-16zM444 164h16v10h-16zM466 164h16v10h-16zM488 164h16v10h-16zM510 164h16v10h-16zM532 164h16v10h-16zM554 164h16v10h-16zM576 164h16v10h-16zM598 164h16v10h-16zM620 164h16v10h-16z"></path>
+<rect class="traca" pathLength="1" x="194" y="244" width="76" height="64" stroke-width="2"></rect>
+<rect class="traca" pathLength="1" x="288" y="244" width="76" height="64" stroke-width="2"></rect>
+<rect class="traca" pathLength="1" x="382" y="244" width="76" height="64" stroke-width="2"></rect>
+<rect class="{{st3}}" x="476" y="244" width="76" height="64" stroke-width="2"></rect>
+<rect class="{{st4}}" x="570" y="244" width="76" height="64" stroke-width="2"></rect>
+<line x1="232" y1="292" x2="608" y2="292" stroke="#CFC8B8" stroke-width="1.2"></line>
+<rect class="traca" pathLength="1" x="204" y="392" width="44" height="40" stroke-width="1.8"></rect>
+<rect class="traca" pathLength="1" x="258" y="392" width="44" height="40" stroke-width="1.8"></rect>
+<rect class="{{reg2}}" x="312" y="392" width="44" height="40" stroke-width="1.8"></rect>
+<rect class="{{reg3}}" x="366" y="392" width="44" height="40" stroke-width="1.8"></rect>
+<rect class="{{reg4}}" x="204" y="444" width="44" height="40" stroke-width="1.8"></rect>
+<rect class="{{reg5}}" x="258" y="444" width="44" height="40" stroke-width="1.8"></rect>
+<rect class="{{reg6}}" x="312" y="444" width="44" height="40" stroke-width="1.8"></rect>
+<rect class="{{reg7}}" x="366" y="444" width="44" height="40" stroke-width="1.8"></rect>
+<polygon class="traca" pathLength="1" points="488,402 530,402 548,426 566,402 608,402 580,486 516,486" stroke-width="2"></polygon>
+<path class="traca" pathLength="1" stroke-width="1.8" d="M509 384V402M587 384V402M548 486V496"></path>
+<line class="traca" pathLength="1" x1="0" y1="266" x2="194" y2="266" stroke-width="2"></line>
+<line class="{{bus1}}" x1="0" y1="274" x2="194" y2="274" stroke-width="2"></line>
+<line class="{{bus2}}" x1="0" y1="282" x2="194" y2="282" stroke-width="2"></line>
+</g>
+<circle class="aparece" cx="144" cy="64" r="5" fill="#3A3936"></circle>
+<rect class="pulsa" x="216" y="124" width="16" height="58" fill="#3A3936" style="animation-duration: {{durPulso}}"></rect>
+<g clip-path="url(#janelaOnda)"><polyline class="onda" points="236,166 246,166 246,138 256,138 256,166 266,166 266,138 276,138 276,166 286,166 286,138 296,138 296,166 306,166 306,138 316,138 316,166 326,166 326,138 336,138 336,166 346,166 346,138 356,138 356,166 366,166 366,138 376,138 376,166" fill="none" stroke="#3A3936" stroke-width="1.8" style="animation-duration: {{durOnda}}"></polyline></g>
+<rect class="pisca" x="400" y="132" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.1s"></rect><rect class="pisca" x="466" y="132" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.55s"></rect><rect class="pisca" x="576" y="132" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.9s"></rect><rect class="pisca" x="422" y="148" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.3s"></rect><rect class="pisca" x="510" y="148" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.75s"></rect><rect class="pisca" x="598" y="148" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.2s"></rect><rect class="pisca" x="378" y="164" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.65s"></rect><rect class="pisca" x="488" y="164" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.45s"></rect><rect class="pisca" x="554" y="164" width="16" height="10" fill="#3A3936" style="animation-duration: {{durPisca}}; animation-delay: -0.05s"></rect>
+<rect class="pisca" x="207" y="395" width="38" height="34" fill="#3A3936" fill-opacity="0.25" style="animation-duration: {{durPisca}}; animation-delay: -0.2s"></rect>
+<rect class="pisca" x="261" y="395" width="38" height="34" fill="#3A3936" fill-opacity="0.25" style="animation-duration: {{durPisca}}; animation-delay: -0.7s"></rect>
+<polygon class="ula" points="488,402 530,402 548,426 566,402 608,402 580,486 516,486" fill="#3A3936" fill-opacity="0" style="animation-duration: {{durUla}}"></polygon>
+<rect class="pacote" x="176" y="262" width="12" height="8" rx="2" fill="#3A3936" style="animation-duration: {{durTok}}"></rect>
+<rect class="pacote" x="176" y="262" width="12" height="8" rx="2" fill="#3A3936" style="animation-duration: {{durTok}}; animation-delay: {{d1}}"></rect>
+<rect class="pacote" x="176" y="262" width="12" height="8" rx="2" fill="#3A3936" style="animation-duration: {{durTok}}; animation-delay: {{d2}}"></rect>
+<circle class="{{tokCls}}" cx="232" cy="292" r="6.5" fill="#3A3936" style="animation-duration: {{durTok}}"></circle>
+<circle class="{{tokCls}}" cx="232" cy="292" r="6.5" fill="#3A3936" style="animation-duration: {{durTok}}; animation-delay: {{d1}}"></circle>
+<circle class="{{tokCls}}" cx="232" cy="292" r="6.5" fill="#3A3936" style="animation-duration: {{durTok}}; animation-delay: {{d2}}"></circle>
+<g class="aparece" font-family="Martian Mono, monospace" font-size="10" letter-spacing="1.2" fill="#5E5A52"><text x="192" y="118">CLOCK</text><text x="366" y="118">CONTROLE</text><text x="192" y="234">PIPELINE</text><text x="192" y="370">REGISTRADORES</text><text x="448" y="370">ULA</text></g>
+<g class="aparece" font-family="Martian Mono, monospace" font-size="12" text-anchor="middle" fill="#3A3936"><text x="232" y="272">IF</text><text x="326" y="272">ID</text><text x="420" y="272">EX</text><text x="514" y="272" fill="{{st3txt}}">MEM</text><text x="608" y="272" fill="{{st4txt}}">WB</text></g>
+<g class="aparece" font-family="Martian Mono, monospace" font-size="11" text-anchor="middle" fill="#3A3936"><text x="226" y="416">R0</text><text x="280" y="416">R1</text><text x="334" y="416" fill="{{rt2}}">R2</text><text x="388" y="416" fill="{{rt3}}">R3</text><text x="226" y="468" fill="{{rt4}}">R4</text><text x="280" y="468" fill="{{rt5}}">R5</text><text x="334" y="468" fill="{{rt6}}">R6</text><text x="388" y="468" fill="{{rt7}}">R7</text></g>
+<text class="aparece" x="548" y="512" text-anchor="middle" font-family="Martian Mono, monospace" font-size="11" fill="#5E5A52">{{bitsTxt}}</text>
+<text class="aparece" x="6" y="250" font-family="Caveat, cursive" font-size="22" fill="#3A3936">← memória</text>
+</svg>
+
+<button type="button" class="aba" aria-label="Abrir o mercado" onClick="{{abrir}}" style="position: absolute; right: 30px; top: 300px; width: 52px; height: 176px; padding: 0; background: #FBF8F0; border: 1.5px solid #3A3936; border-right: none; border-radius: 12px 0 0 12px; color: #3A3936; opacity: {{abaOp}}; pointer-events: {{abaPe}}; transition: opacity 0.25s ease, transform 0.15s ease"><span style="display: block; margin: 0 auto; writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'Fraunces', serif; font-size: 23px">Mercado</span></button>
+<sc-if value="{{temAcess}}" hint-placeholder-val="{{ false }}"><span class="badge" aria-hidden="true" style="position: absolute; right: 68px; top: 286px; width: 26px; height: 26px; border-radius: 50%; background: #3A3936; color: #F4F0E6; font-size: 12px; display: flex; align-items: center; justify-content: center; pointer-events: none">{{nAcess}}</span></sc-if>
+
+<button type="button" aria-label="Fechar o mercado" onClick="{{fechar}}" style="position: absolute; left: 0; top: 0; width: 1280px; height: 800px; padding: 0; border: 0; background: rgba(46, 45, 42, 0.10); opacity: {{fundoOp}}; pointer-events: {{fundoPe}}; transition: opacity 0.35s ease"></button>
+
+<div aria-hidden="{{gavetaOculta}}" style="position: absolute; top: 30px; right: 30px; bottom: 30px; width: 420px; box-sizing: border-box; padding: 28px; background: #FBF8F0; border-left: 2px solid #3A3936; box-shadow: -18px 0 48px rgba(46, 45, 42, 0.16); transform: {{gaveta}}; transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1.04); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Fraunces', serif; font-size: 44px; font-weight: 400; line-height: 1">Mercado</h2>
+<button type="button" class="icone" aria-label="Fechar o mercado" onClick="{{fechar}}" style="width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 1.5px solid #3A3936; border-radius: 8px"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g stroke="#3A3936" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="3" x2="15" y2="15"></line><line x1="15" y1="3" x2="3" y2="15"></line></g></svg></button>
+</div>
+<p style="margin: 0 0 8px; font-size: 12px; color: #5E5A52">{{total}} instruções pra gastar</p>
+<sc-if value="{{lista}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{itens}}" as="item" hint-placeholder-count="4">
+<div class="entra" style="animation-delay: {{item.atraso}}">
+<div class="{{item.cartaCls}}" style="position: relative; display: flex; align-items: center; gap: 16px; padding: 16px 16px 16px 18px; background: #F4F0E6; border: 1.5px solid #3A3936; border-radius: 6px">
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-family: 'Fraunces', serif; font-size: 23px; line-height: 1.15">{{item.nome}}</p>
+<p style="margin: 4px 0 0; font-size: 12px; color: #5E5A52">{{item.efeito}}</p>
+<p style="margin: 6px 0 0; font-size: 11px; letter-spacing: 3px">{{item.pips}}</p>
+</div>
+<button type="button" class="aperta" aria-label="{{item.aria}}" onClick="{{item.comprar}}" style="flex: none; width: 104px; height: 48px; padding: 0; border-radius: 6px; border: 1.5px {{item.borda}} #3A3936; background: {{item.fundo}}; color: {{item.cor}}; font-family: 'Martian Mono', monospace; font-size: 14px; transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease">{{item.custo}}</button>
+<sc-if value="{{item.carimbado}}" hint-placeholder-val="{{ false }}"><span class="carimbo" aria-hidden="true" style="position: absolute; right: 132px; top: 50%; margin-top: -19px; padding: 6px 12px; background: #F4F0E6; border: 2px solid #3A3936; border-radius: 4px; font-family: 'Martian Mono', monospace; font-size: 14px; letter-spacing: 0.12em">OK!</span></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { inst: 40, nivel: { clock: 0, regs: 0, pipe: 0, largura: 0 }, aberto: false, lista: false, seg: 0, carimbo: null, treme: null };
+  }
+  componentDidMount() {
+    this.t1 = setInterval(() => {
+      this.setState((s) => ({ inst: s.inst + this.ips(s.nivel) * 0.1 }));
+    }, 100);
+    this.t2 = setInterval(() => {
+      this.setState((s) => ({ seg: s.seg + 1 }));
+    }, 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.t1);
+    clearInterval(this.t2);
+    clearTimeout(this.tc);
+    clearTimeout(this.tt);
+    clearTimeout(this.tl);
+  }
+  pecas() {
+    return [
+      { id: 'clock', nome: 'Clock', max: 10, base: 15, fator: 1.55 },
+      { id: 'regs', nome: 'Registradores', max: 3, base: 60, fator: 3 },
+      { id: 'pipe', nome: 'Pipeline', max: 2, base: 250, fator: 4 },
+      { id: 'largura', nome: 'Largura de dados', max: 2, base: 900, fator: 6 }
+    ];
+  }
+  ips(n) {
+    return 4 * Math.pow(1.5, n.clock) * Math.pow(1.35, n.regs) * Math.pow(1.5, n.pipe) * Math.pow(2, n.largura);
+  }
+  efeito(id, lvl) {
+    if (id === 'clock') return 'o clock bate 50% mais rápido';
+    if (id === 'regs') return (2 + 2 * lvl) + ' → ' + (4 + 2 * lvl) + ' registradores';
+    if (id === 'pipe') return lvl === 0 ? 'nova etapa: MEM' : 'nova etapa: WB';
+    return lvl === 0 ? '8 → 16 bits, produção ×2' : '16 → 32 bits, produção ×2';
+  }
+  fmt(n) {
+    const u = ['', ' k', ' M', ' G', ' T', ' P'];
+    let i = 0;
+    while (n >= 1000 && i < u.length - 1) { n = n / 1000; i++; }
+    let s;
+    if (i === 0) s = n < 10 ? n.toFixed(1) : String(Math.floor(n));
+    else s = n < 10 ? n.toFixed(2) : (n < 100 ? n.toFixed(1) : n.toFixed(0));
+    return s.replace('.', ',') + u[i];
+  }
+  comprar(id) {
+    const p = this.pecas().filter((x) => x.id === id)[0];
+    const lvl = this.state.nivel[id];
+    if (lvl >= p.max) return;
+    const c = p.base * Math.pow(p.fator, lvl);
+    if (this.state.inst < c) {
+      this.setState({ treme: id });
+      clearTimeout(this.tt);
+      this.tt = setTimeout(() => this.setState({ treme: null }), 450);
+      return;
+    }
+    const nivel = Object.assign({}, this.state.nivel);
+    nivel[id] = lvl + 1;
+    this.setState((s) => ({ inst: s.inst - c, nivel: nivel, carimbo: id }));
+    clearTimeout(this.tc);
+    this.tc = setTimeout(() => this.setState({ carimbo: null }), 1100);
+  }
+  abrir() {
+    clearTimeout(this.tl);
+    this.setState({ aberto: true, lista: true });
+  }
+  fechar() {
+    this.setState({ aberto: false });
+    clearTimeout(this.tl);
+    this.tl = setTimeout(() => this.setState({ lista: false }), 600);
+  }
+  renderVals() {
+    const s = this.state;
+    const n = s.nivel;
+    const ips = this.ips(n);
+    const dur = Math.max(0.9, 3.2 / Math.pow(1.18, n.clock));
+    const etapas = 3 + n.pipe;
+    const regs = 2 + 2 * n.regs;
+    const bits = 8 * Math.pow(2, n.largura);
+    let acess = 0;
+    const itens = this.pecas().map((p, i) => {
+      const lvl = n[p.id];
+      const max = lvl >= p.max;
+      const c = p.base * Math.pow(p.fator, lvl);
+      const pode = !max && s.inst >= c;
+      if (pode) acess++;
+      return {
+        nome: p.nome,
+        efeito: max ? 'completo' : this.efeito(p.id, lvl),
+        pips: '●'.repeat(lvl) + '○'.repeat(p.max - lvl),
+        custo: max ? 'máx.' : this.fmt(c),
+        aria: max ? p.nome + ' já está no máximo' : 'Comprar ' + p.nome + ' por ' + this.fmt(c) + ' instruções',
+        fundo: pode ? '#3A3936' : 'transparent',
+        cor: pode ? '#F4F0E6' : (max ? '#6B675F' : '#3A3936'),
+        borda: pode ? 'solid' : 'dashed',
+        cartaCls: s.treme === p.id ? 'carta treme' : 'carta',
+        carimbado: s.carimbo === p.id,
+        atraso: (0.06 + i * 0.07).toFixed(2) + 's',
+        comprar: () => this.comprar(p.id)
+      };
+    });
+    const sec = (x) => x.toFixed(2) + 's';
+    const reg = (k) => (regs > k ? 'desenha' : 'vazio');
+    const rt = (k) => (regs > k ? '#3A3936' : '#6B675F');
+    return {
+      total: this.fmt(s.inst),
+      porSeg: this.fmt(ips),
+      ganho: '+' + this.fmt(ips),
+      floatA: s.seg % 2 === 0,
+      floatB: s.seg % 2 === 1,
+      durTok: sec(dur),
+      durOnda: sec(dur / 5),
+      durPulso: sec(dur / 5),
+      durPisca: sec(dur / 2),
+      durUla: sec(dur / 3),
+      d1: sec(-dur / 3),
+      d2: sec(-2 * dur / 3),
+      tokCls: 't' + etapas,
+      st3: etapas >= 4 ? 'desenha' : 'vazio',
+      st4: etapas >= 5 ? 'desenha' : 'vazio',
+      st3txt: etapas >= 4 ? '#3A3936' : '#6B675F',
+      st4txt: etapas >= 5 ? '#3A3936' : '#6B675F',
+      reg2: reg(2), reg3: reg(3), reg4: reg(4), reg5: reg(5), reg6: reg(6), reg7: reg(7),
+      rt2: rt(2), rt3: rt(3), rt4: rt(4), rt5: rt(5), rt6: rt(6), rt7: rt(7),
+      bus1: bits >= 16 ? 'desenha' : 'oculto',
+      bus2: bits >= 32 ? 'desenha' : 'oculto',
+      bitsTxt: bits + ' bits',
+      gaveta: s.aberto ? 'translateX(0)' : 'translateX(112%)',
+      gavetaOculta: s.aberto ? 'false' : 'true',
+      fundoOp: s.aberto ? '1' : '0',
+      fundoPe: s.aberto ? 'auto' : 'none',
+      abaOp: s.aberto ? '0' : '1',
+      abaPe: s.aberto ? 'none' : 'auto',
+      lista: s.lista,
+      itens: itens,
+      temAcess: acess > 0 && !s.aberto,
+      nAcess: String(acess),
+      abrir: () => this.abrir(),
+      fechar: () => this.fechar()
+    };
+  }
+}
+</script>
+</body>
+</html>
