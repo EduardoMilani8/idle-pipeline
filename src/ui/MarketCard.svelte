@@ -5,6 +5,8 @@
     draws itself on the CPU behind the drawer).
   - Not enough instructions: the card shakes.
   - Locked or maxed: dashed button, disabled.
+  - Hold the button to keep buying (about 11 per second) while there are
+    instructions; it stops by itself when they run out.
 -->
 <script lang="ts">
   import type { BuyResult, UpgradeStatus } from '../core/engine';
@@ -55,22 +57,63 @@
     { transform: 'none' },
   ];
 
-  function buy() {
-    const result = onbuy(status.def.id);
-    if (result === 'bought') {
-      stamped = false;
-      clearTimeout(stampTimer);
-      // Next frame, so a second purchase in a row replays the stamp.
-      requestAnimationFrame(() => {
-        stamped = true;
-        stampTimer = setTimeout(() => (stamped = false), 1100);
-      });
-    } else if (result === 'insufficient' && !reduceMotion) {
-      card?.animate(SHAKE, { duration: 420, easing: 'ease' });
+  function stamp(replay: boolean) {
+    clearTimeout(stampTimer);
+    if (stamped && !replay) {
+      // Holding the button: keep the stamp on the card instead of flickering.
+      stampTimer = setTimeout(() => (stamped = false), 1100);
+      return;
     }
+    stamped = false;
+    // Next frame, so a new purchase replays the stamp animation.
+    requestAnimationFrame(() => {
+      stamped = true;
+      stampTimer = setTimeout(() => (stamped = false), 1100);
+    });
   }
 
-  $effect(() => () => clearTimeout(stampTimer));
+  /** One purchase. `repeat` = triggered by holding the button. */
+  function buy(repeat = false): BuyResult {
+    const result = onbuy(status.def.id);
+    if (result === 'bought') stamp(!repeat);
+    else if (result === 'insufficient' && !repeat && !reduceMotion) {
+      card?.animate(SHAKE, { duration: 420, easing: 'ease' });
+    }
+    return result;
+  }
+
+  // ---- hold to buy
+  const HOLD_DELAY_MS = 350;
+  const HOLD_INTERVAL_MS = 90;
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
+  let repeatTimer: ReturnType<typeof setInterval> | undefined;
+
+  function stopHold() {
+    clearTimeout(holdTimer);
+    clearInterval(repeatTimer);
+  }
+
+  function onpointerdown(event: PointerEvent) {
+    if (event.button !== 0 || disabled) return;
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    stopHold();
+    if (buy() !== 'bought') return;
+    holdTimer = setTimeout(() => {
+      repeatTimer = setInterval(() => {
+        if (buy(true) !== 'bought') stopHold();
+      }, HOLD_INTERVAL_MS);
+    }, HOLD_DELAY_MS);
+  }
+
+  /** Mouse and touch buy on pointerdown; this handles the keyboard (Enter/Space). */
+  function onclick(event: MouseEvent) {
+    if (event.detail === 0) buy();
+  }
+
+  $effect(() => () => {
+    clearTimeout(stampTimer);
+    stopHold();
+  });
 </script>
 
 <div class="entra" style:animation-delay="{0.06 + index * 0.07}s">
@@ -87,7 +130,12 @@
       class:off={disabled}
       aria-label={aria}
       {disabled}
-      onclick={buy}
+      {onpointerdown}
+      onpointerup={stopHold}
+      onpointercancel={stopHold}
+      onlostpointercapture={stopHold}
+      oncontextmenu={(event) => event.preventDefault()}
+      {onclick}
     >
       {label}
     </button>
@@ -167,6 +215,11 @@
     font-family: var(--font-mono);
     font-size: 14px;
     cursor: pointer;
+    /* Long press on touch screens: no text selection or callout menu. */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     transition:
       transform 0.15s ease,
       background 0.2s ease,
