@@ -20,7 +20,7 @@ export const ptBR = {
 
   manual: {
     hint: ['tu é o clock:', 'clique no cristal →'],
-    clickAria: 'Bater o clock à mão (gera 1 instrução)',
+    clickAria: (gain: string) => `Bater o clock: +${gain} ${gain === '1' ? 'instrução' : 'instruções'}`,
   },
 
   chip: {
@@ -89,6 +89,9 @@ export const ptBR = {
   teaser: {
     name: '?',
     effect: 'a CPU passa cada vez mais tempo esperando a memória…',
+    soon: 'em breve',
+    aria: 'Peça desconhecida: em breve',
+    phaseDone: (n: number) => `Fase ${n} completa`,
     comingSoonTitle: 'Em breve: Cache',
     comingSoonBody:
       'Teu processador ficou tão rápido que passa a maior parte do tempo esperando a memória. A próxima peça é uma memória pequena e rápida, bem do lado da CPU: o cache.',

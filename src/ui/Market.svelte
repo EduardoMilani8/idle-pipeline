@@ -9,19 +9,30 @@
   import type { Decimal } from '../core/decimal';
   import { formatNumber } from '../core/format';
   import { t } from '../i18n';
-  import type { UpgradeTexts } from '../phases/types';
+  import type { NextPhaseTeaser, UpgradeTexts } from '../phases/types';
   import MarketCard from './MarketCard.svelte';
+  import TeaserCard from './TeaserCard.svelte';
 
   interface Props {
     upgrades: UpgradeStatus[];
     instructions: Decimal;
     describe: (status: UpgradeStatus) => UpgradeTexts;
     onbuy: (id: string) => BuyResult;
+    /** The "?" card, when the next phase is being hinted. */
+    teaser?: NextPhaseTeaser | null;
     reduceMotion?: boolean;
     open?: boolean;
   }
 
-  let { upgrades, instructions, describe, onbuy, reduceMotion = false, open = $bindable(false) }: Props = $props();
+  let {
+    upgrades,
+    instructions,
+    describe,
+    onbuy,
+    teaser = null,
+    reduceMotion = false,
+    open = $bindable(false),
+  }: Props = $props();
 
   /** Revealed cards; finished ones go to the end of the list. */
   const cards = $derived(
@@ -108,8 +119,11 @@
   <p class="saldo">{t.market.toSpend(formatNumber(instructions))}</p>
   {#if listShown}
     <div class="lista">
+      {#if teaser}
+        <TeaserCard {teaser} />
+      {/if}
       {#each cards as status, index (status.def.id)}
-        <MarketCard {status} texts={describe(status)} {index} {reduceMotion} {onbuy} />
+        <MarketCard {status} texts={describe(status)} index={teaser ? index + 1 : index} {reduceMotion} {onbuy} />
       {/each}
     </div>
   {/if}

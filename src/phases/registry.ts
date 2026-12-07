@@ -6,6 +6,11 @@ import type { PhaseModule } from './types';
 
 export const PHASE_MODULES: readonly PhaseModule[] = [phase1];
 
+/** 1-based position of a phase ("Fase 1"). */
+export function phaseNumber(phase: PhaseModule): number {
+  return PHASE_MODULES.indexOf(phase) + 1;
+}
+
 /** The phase on screen: the last one unlocked. */
 export function currentPhase(state: GameState): PhaseModule {
   const unlocked = PHASE_MODULES.filter((phase) => phase.isUnlocked(state));
