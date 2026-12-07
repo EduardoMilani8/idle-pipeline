@@ -2,16 +2,9 @@
 import type { UpgradeStatus } from '../../core/engine';
 import { formatHz } from '../../core/format';
 import { t } from '../../i18n';
+import type { UpgradeTexts } from '../types';
 import { PHASE1_BALANCE as B } from './balance';
 import { CPU } from './logic';
-
-export interface UpgradeTexts {
-  name: string;
-  /** One-line effect of the NEXT level ("1,6 Hz → 2,6 Hz"), or "completo". */
-  effect: string;
-  /** Why it is locked, when it is. */
-  requirement: string | null;
-}
 
 const multiplier = (value: number) => String(value).replace('.', ',');
 
