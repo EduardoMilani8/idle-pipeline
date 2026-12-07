@@ -1,0 +1,121 @@
+import { expect, test } from '@playwright/test';
+import { savedLevels, seedSave } from './helpers';
+
+test('the opening: be the clock, buy the oscillator, production starts', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('tu é o clock:')).toBeVisible();
+  const crystal = page.getByRole('button', { name: /Bater o clock/ });
+  for (let i = 0; i < 10; i++) await crystal.click();
+
+  const tab = page.getByRole('button', { name: /Abrir o mercado/ });
+  await expect(tab).toHaveAccessibleName(/dá pra comprar 1 peça/);
+  await tab.click();
+  await page.getByRole('button', { name: /Comprar Oscilador/ }).click();
+  await expect(page.getByText('OK!')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByText('instruções · 0,2 por segundo')).toBeVisible();
+  await expect(page.getByText('tu é o clock:')).toBeHidden();
+  // The crystal stays clickable after the oscillator.
+  await crystal.click();
+});
+
+test('a card shakes when there are not enough instructions', async ({ page }) => {
+  await seedSave(page, { levels: { 'cpu.oscillator': 1 }, instructions: '1' });
+  await page.goto('./');
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  await page.getByRole('button', { name: /Comprar Pipeline/ }).click();
+  const shaking = await page.evaluate(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect)?.target?.classList?.contains('carta')));
+  expect(shaking).toBe(true);
+  expect((await savedLevels(page))['cpu.pipeline']).toBeUndefined();
+});
+
+test('holding a buy button keeps buying until the money runs out', async ({ page }) => {
+  await seedSave(page, { levels: { 'cpu.oscillator': 1 }, instructions: '5000' });
+  await page.goto('./');
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  const button = page.getByRole('button', { name: /Comprar Clock/ });
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1500);
+  await page.mouse.up();
+  await page.keyboard.press('Escape');
+  // 1,5 × (2⁰ + … + 2¹⁰) ≈ 3 070 ≤ 5 000 < 1,5 × (2¹¹ − 1): exactly 11 levels.
+  await expect.poll(async () => (await savedLevels(page))['cpu.clock'] ?? 0, { timeout: 12_000 }).toBe(11);
+});
+
+test('progress survives a reload', async ({ page }) => {
+  await seedSave(page, { levels: { 'cpu.oscillator': 1, 'cpu.clock': 5 } });
+  await page.goto('./');
+  await page.reload();
+  await expect(page.getByText('tu é o clock:')).toBeHidden();
+  expect((await savedLevels(page))['cpu.clock']).toBe(5);
+});
+
+test('coming back after 3 hours prints the report, capped at 2 hours', async ({ page }) => {
+  await seedSave(page, { levels: { 'cpu.oscillator': 1, 'cpu.clock': 18 }, ageMs: 3 * 3600 * 1000 });
+  await page.goto('./');
+  const report = page.getByRole('dialog', { name: 'Relatório de execução' });
+  await expect(report).toContainText('tempo fora');
+  await expect(report).toContainText('3 h 00 min');
+  await expect(report).toContainText('vai até 2 h 00 min');
+  await report.getByRole('button', { name: 'Continuar' }).click();
+  await expect(report).toBeHidden();
+});
+
+test('the "?" card and the coming-soon screen at the end of Phase 1', async ({ page }) => {
+  const all = { 'cpu.oscillator': 1, 'cpu.pipeline': 4, 'cpu.width': 4, 'cpu.registers': 5, 'cpu.predictor': 2, 'cpu.superscalar': 2 };
+  await seedSave(page, {
+    levels: { ...all, 'cpu.clock': 33 },
+    instructions: '1e12',
+    flags: { 'cpu.registersRevealed': true },
+  });
+  await page.goto('./');
+  // Loading the save crosses both thresholds and finds every piece bought: one screen.
+  const screen = page.getByRole('dialog', { name: 'Em breve: Cache' });
+  await expect(screen).toBeVisible();
+  await screen.getByRole('button', { name: 'Continuar' }).click();
+  await expect(screen).toBeHidden();
+
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
+});
+
+test('settings: datasheet, export, import and reset', async ({ page }) => {
+  await seedSave(page, { levels: { 'cpu.oscillator': 1, 'cpu.clock': 3 } });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+
+  await page.getByRole('button', { name: /Ver o datasheet/ }).click();
+  await expect(page.getByRole('rowheader', { name: 'eficiência da memória' })).toBeVisible();
+  await page.getByRole('button', { name: /Voltar/ }).click();
+
+  await page.getByRole('button', { name: 'Exportar save' }).click();
+  const exported = await page.getByLabel('Exportar').inputValue();
+  expect(exported.length).toBeGreaterThan(50);
+
+  await page.getByRole('button', { name: 'Importar save' }).click();
+  await page.getByLabel('Importar').fill('não é um save');
+  await page.getByRole('button', { name: 'Carregar' }).click();
+  await expect(page.getByRole('status')).toHaveText('Esse texto não é um save válido.');
+
+  await page.getByRole('button', { name: 'Apagar o progresso' }).click();
+  await page.getByRole('button', { name: 'Apagar tudo' }).click();
+  await expect(page.getByText('tu é o clock:')).toBeVisible();
+  expect(await savedLevels(page)).toEqual({});
+});
+
+test('the mini window opens as a floating window that shares the game', async ({ page, context }) => {
+  await seedSave(page, { levels: { 'cpu.oscillator': 1, 'cpu.clock': 10 }, instructions: '500' });
+  await page.goto('./');
+  test.skip(!(await page.evaluate(() => 'documentPictureInPicture' in window)), 'No Document Picture-in-Picture');
+  const [pip] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Modo janelinha' }).click()]);
+  await expect(pip.getByText('Próxima peça:')).toBeVisible();
+  // Same Game object: a click in the floating window adds to the main counter.
+  const total = page.locator('.total');
+  const before = await total.innerText();
+  for (let i = 0; i < 5; i++) await pip.getByRole('button', { name: /Bater o clock/ }).click();
+  await expect(total).not.toHaveText(before);
+  await expect(pip.getByRole('button', { name: 'Abrir o jogo' })).toBeVisible();
+});

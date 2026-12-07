@@ -22,3 +22,8 @@ npm-debug.log*
 # Test / tooling
 coverage/
 *.tsbuildinfo
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
