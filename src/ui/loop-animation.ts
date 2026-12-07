@@ -18,6 +18,19 @@ export interface LoopOptions {
   enabled?: boolean;
 }
 
+/** One-shot version, for effects triggered by a click. */
+export function playOnce(keyframes: Keyframe[], options: LoopOptions): Attachment<Element> {
+  return (element) => {
+    if (options.enabled === false || typeof element.animate !== 'function') return;
+    const animation = element.animate(keyframes, {
+      duration: options.duration * 1000,
+      delay: (options.delay ?? 0) * 1000,
+      fill: 'both',
+    });
+    return () => animation.cancel();
+  };
+}
+
 export function loopAnimation(keyframes: Keyframe[], options: LoopOptions): Attachment<Element> {
   return (element) => {
     if (options.enabled === false || typeof element.animate !== 'function') return;

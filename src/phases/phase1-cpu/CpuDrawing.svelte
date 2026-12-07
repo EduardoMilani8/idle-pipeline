@@ -9,10 +9,11 @@
     the clock, instructions wait at IF for memory, then cross the stages.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { GameState } from '../../core/state';
   import type { Stats } from '../../core/stats';
   import { t } from '../../i18n';
-  import { loopAnimation } from '../../ui/loop-animation';
+  import { loopAnimation, playOnce } from '../../ui/loop-animation';
   import { dataWidthBits, issueWidth, pipelineStages, registerCount } from './logic';
   import { ALU_KEYFRAMES, packetKeyframes, pipelineTiming, pulseSeconds, tokenKeyframes } from './motion';
   import { phase1Theme as theme } from './theme';
@@ -20,15 +21,17 @@
   interface Props {
     state: GameState;
     stats: Stats;
+    clicks?: number;
     reduceMotion?: boolean;
   }
 
-  let { state, stats, reduceMotion = false }: Props = $props();
+  // `state` is renamed here: inside a component it would clash with the $state rune.
+  let { state: gameState, stats, clicks = 0, reduceMotion = false }: Props = $props();
 
-  const stages = $derived(pipelineStages(state));
-  const registers = $derived(registerCount(state));
-  const bits = $derived(dataWidthBits(state));
-  const issue = $derived(issueWidth(state));
+  const stages = $derived(pipelineStages(gameState));
+  const registers = $derived(registerCount(gameState));
+  const bits = $derived(dataWidthBits(gameState));
+  const issue = $derived(issueWidth(gameState));
 
   // ---- animation timing (from the real clock and memory efficiency)
   /** The clock runs on its own (after the crystal oscillator). */
@@ -38,6 +41,28 @@
   const timing = $derived(pipelineTiming(stats.clockHz, stats.memEfficiency, stages));
   const tokenFrames = $derived(tokenKeyframes(timing.wait, timing.travel));
   const packetFrames = $derived(packetKeyframes(timing.wait));
+
+  // ---- clicks on the crystal: each one is a clock tick that sends one
+  // instruction through (and a quick trip to memory).
+  const CLICK_SECONDS = 0.8;
+  const CLICK_WAIT = 0.35;
+  let pulses: number[] = $state([]);
+  let lastClicks = 0;
+  $effect(() => {
+    const count = clicks;
+    if (count > lastClicks && !untrack(() => reduceMotion)) {
+      pulses = [...untrack(() => pulses).slice(-4), count];
+      setTimeout(() => (pulses = pulses.filter((p) => p !== count)), CLICK_SECONDS * 1000 + 100);
+    }
+    lastClicks = count;
+  });
+  const clickTokenFrames = $derived(tokenKeyframes(CLICK_WAIT, timing.travel));
+  const clickPacketFrames = packetKeyframes(CLICK_WAIT);
+  const CRYSTAL_FLASH: Keyframe[] = [
+    { opacity: 0 },
+    { opacity: 1, offset: 0.15 },
+    { opacity: 0 },
+  ];
 
   /** Superscalar: two pipeline lines; with 4 per cycle, instructions go in pairs. */
   const tracks = $derived(issue > 1 ? [286, 300] : [292]);
@@ -263,6 +288,24 @@
       {/each}
     </g>
   {/if}
+
+  <!-- one pulse per click on the crystal -->
+  {#each pulses as pulse (pulse)}
+    <g>
+      <rect
+        x="208"
+        y="118"
+        width="32"
+        height="70"
+        rx="3"
+        fill={theme.ink}
+        fill-opacity="0.18"
+        {@attach playOnce(CRYSTAL_FLASH, { duration: 0.45 })}
+      />
+      <rect x="176" y="262" width="12" height="8" rx="2" fill={theme.ink} {@attach playOnce(clickPacketFrames, { duration: CLICK_SECONDS })} />
+      <circle cx="232" cy={tracks[0]} r="6.5" fill={theme.ink} {@attach playOnce(clickTokenFrames, { duration: CLICK_SECONDS })} />
+    </g>
+  {/each}
 
   <!-- labels -->
   <g class="aparece" font-family="Martian Mono, monospace" font-size="10" letter-spacing="1.2" fill={theme.textMuted}>
