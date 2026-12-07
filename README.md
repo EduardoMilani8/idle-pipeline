@@ -14,3 +14,5 @@ npm run dev      # http://localhost:5173/idle-pipeline/
 npm test         # testes do núcleo
 npm run sim      # simulador de ritmo da Fase 1
 ```
+
+Para testar sem esperar, abra o jogo com `?debug` no fim do endereço: aparece um painel para comprar peças e ganhar instruções.
