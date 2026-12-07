@@ -1,11 +1,13 @@
 <!--
-  End of a phase in v0.1: the bottleneck has been reached, the next phase is
-  not built yet. Shown once (closing it sets a flag); the game keeps running.
+  End of a phase in v0.1: the bottleneck has been reached (or every piece was
+  bought), the next phase is not built yet. Each moment shows this once; the
+  game keeps running.
 -->
 <script lang="ts">
+  import type { Component } from 'svelte';
   import { t } from '../i18n';
   import type { NextPhaseTeaser } from '../phases/types';
-  import type { Component } from 'svelte';
+  import Overlay from './Overlay.svelte';
 
   interface Props {
     teaser: NextPhaseTeaser;
@@ -16,52 +18,28 @@
   }
 
   let { teaser, label, Preview, oncontinue }: Props = $props();
-
-  let button: HTMLButtonElement | undefined = $state();
-  $effect(() => button?.focus());
-
-  function onkeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape') oncontinue();
-  }
 </script>
 
-<svelte:window {onkeydown} />
-
-<div class="fundo" aria-hidden="true"></div>
-<div class="folha" role="dialog" aria-modal="true" aria-labelledby="coming-soon-title" aria-describedby="coming-soon-body">
-  <div class="texto">
-    <p class="rotulo">{label}</p>
-    <h2 id="coming-soon-title">{teaser.title}</h2>
-    <p id="coming-soon-body" class="corpo">{teaser.body}</p>
+<Overlay labelledby="coming-soon-title" describedby="coming-soon-body" onclose={oncontinue} closeOnBackdrop={false}>
+  <div class="folha">
+    <div class="texto">
+      <p class="rotulo">{label}</p>
+      <h2 id="coming-soon-title">{teaser.title}</h2>
+      <p id="coming-soon-body" class="corpo">{teaser.body}</p>
+    </div>
+    {#if Preview}
+      <div class="previa"><Preview /></div>
+    {/if}
+    <button type="button" class="continuar" onclick={oncontinue}>{t.teaser.continue}</button>
   </div>
-  {#if Preview}
-    <div class="previa"><Preview /></div>
-  {/if}
-  <button bind:this={button} type="button" class="continuar" onclick={oncontinue}>{t.teaser.continue}</button>
-</div>
+</Overlay>
 
 <style>
-  .fundo {
-    position: absolute;
-    inset: 0;
-    background: rgba(46, 45, 42, 0.28);
-    animation: aparece 0.4s ease both;
-  }
-  @keyframes aparece {
-    from {
-      opacity: 0;
-    }
-  }
-
   .folha {
-    position: absolute;
-    left: 300px;
-    top: 190px;
-    width: 680px;
+    width: min(680px, calc(100vw - 32px));
     padding: 36px 40px 32px;
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-rows: 1fr auto;
     gap: 24px 32px;
     background: var(--paper-light);
     border: 2px solid var(--ink);
@@ -74,6 +52,12 @@
     from {
       transform: translateY(24px) rotate(-1deg);
       opacity: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .folha {
+      grid-template-columns: 1fr;
+      padding: 28px 24px 24px;
     }
   }
 
@@ -96,7 +80,6 @@
     max-width: 360px;
     font-size: 13px;
     line-height: 1.6;
-    color: var(--ink);
   }
   .previa {
     align-self: center;

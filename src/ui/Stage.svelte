@@ -12,14 +12,20 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { ThemeTokens } from '../phases/types';
+  import { themeStyle } from './theme';
 
   interface Props {
     theme: ThemeTokens;
     reduceMotion?: boolean;
+    /** While a screen is over the game, the drawing ignores focus and clicks. */
+    inert?: boolean;
+    /** Scaled with the drawing (design coordinates). */
     children: Snippet;
+    /** Not scaled: screens over the game, at their own size. */
+    overlay?: Snippet;
   }
 
-  let { theme, reduceMotion = false, children }: Props = $props();
+  let { theme, reduceMotion = false, inert = false, children, overlay }: Props = $props();
 
   let viewportWidth = $state(STAGE_WIDTH);
   let viewportHeight = $state(STAGE_HEIGHT);
@@ -41,28 +47,18 @@
 <div
   class="viewport"
   class:reduce-motion={reduceMotion}
-  style:--paper={theme.paper}
-  style:--paper-light={theme.paperLight}
-  style:--ink={theme.ink}
-  style:--ink-strong={theme.inkStrong}
-  style:--text-muted={theme.textMuted}
-  style:--disabled={theme.disabled}
-  style:--dashed={theme.dashed}
-  style:--track={theme.track}
-  style:--grid={theme.grid}
-  style:--font-display={theme.fontDisplay}
-  style:--font-mono={theme.fontMono}
-  style:--font-hand={theme.fontHand}
+  style={themeStyle(theme)}
   style:--scale={scale}
   style:background-image={gridImage}
   style:background-size="{GRID * scale}px {GRID * scale}px"
   style:background-position="{offsetX}px {offsetY}px"
 >
-  <div class="stage" style:transform="translate({offsetX}px, {offsetY}px) scale({scale})">
+  <div class="stage" {inert} style:transform="translate({offsetX}px, {offsetY}px) scale({scale})">
     <div class="frame outer"></div>
     <div class="frame inner"></div>
     {@render children()}
   </div>
+  {@render overlay?.()}
 </div>
 
 <style>
