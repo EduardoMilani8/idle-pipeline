@@ -53,7 +53,7 @@
   style:background-size="{GRID * scale}px {GRID * scale}px"
   style:background-position="{offsetX}px {offsetY}px"
 >
-  <div class="stage" {inert} style:transform="translate({offsetX}px, {offsetY}px) scale({scale})">
+  <div class="stage stage-hit" {inert} style:transform="translate({offsetX}px, {offsetY}px) scale({scale})">
     <div class="frame outer"></div>
     <div class="frame inner"></div>
     {@render children()}
@@ -74,14 +74,16 @@
   /*
    * Touch targets stay ≥ 44 px on screen: when the sheet is scaled down, an
    * invisible ::after enlarges every button's hit area by what was lost.
+   * :where() gives these rules zero specificity, so a button's own CSS
+   * (position: absolute for the market tab, the crystal…) always wins.
    */
   .viewport {
     --hit-pad: max(0px, (44px / var(--scale) - 44px) / 2);
   }
-  .stage :global(button) {
+  :global(:where(.stage-hit) :where(button)) {
     position: relative;
   }
-  .stage :global(button)::after {
+  :global(:where(.stage-hit) :where(button)::after) {
     content: '';
     position: absolute;
     inset: calc(-1 * var(--hit-pad));
