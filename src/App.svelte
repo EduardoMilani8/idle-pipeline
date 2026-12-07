@@ -6,6 +6,7 @@
   import { Game } from './ui/game.svelte';
   import Hud from './ui/Hud.svelte';
   import ManualClock from './ui/ManualClock.svelte';
+  import Market from './ui/Market.svelte';
   import Stage from './ui/Stage.svelte';
   import TopButtons from './ui/TopButtons.svelte';
 
@@ -25,6 +26,13 @@
   {#if game.manualClock}
     <ManualClock onclick={() => game.click()} />
   {/if}
+  <Market
+    upgrades={game.upgrades}
+    instructions={game.state.instructions}
+    describe={phase.describeUpgrade}
+    onbuy={(id) => game.buy(id)}
+    {reduceMotion}
+  />
 </Stage>
 
 {#if debug}

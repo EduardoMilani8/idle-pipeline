@@ -48,26 +48,27 @@ export const ptBR = {
     buyAria: (name: string, cost: string) => `Comprar ${name} por ${cost} instruções`,
     maxAria: (name: string) => `${name} já está no máximo`,
     lockedAria: (name: string, requirement: string) => `${name} bloqueado: ${requirement}`,
-    badgeAria: (n: number) => `${n} peças dá pra comprar`,
+    badgeAria: (n: number) => (n === 1 ? 'dá pra comprar 1 peça' : `dá pra comprar ${n} peças`),
+    level: (level: number, max: number) => `nível ${level} de ${max}`,
   },
 
   upgrades: {
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
-      effect: (hz: string) => `o clock passa a bater sozinho, a ${hz}`,
+      effect: (hz: string) => `clock automático: ${hz}`,
     },
     'cpu.clock': {
       name: 'Clock',
       effect: (from: string, to: string) => `${from} → ${to}`,
-      requirement: 'precisa do oscilador de cristal',
+      requirement: 'precisa do oscilador',
     },
     'cpu.registers': {
       name: 'Registradores',
-      effect: (from: number, to: number) => `${from} → ${to} registradores, menos idas à memória`,
+      effect: (from: number, to: number) => `${from} → ${to} registradores`,
     },
     'cpu.width': {
       name: 'Largura de dados',
-      effect: (from: number, to: number) => `${from} → ${to} bits, produção ×2`,
+      effect: (from: number, to: number) => `${from} → ${to} bits (×2)`,
     },
     'cpu.pipeline': {
       name: 'Pipeline',
@@ -75,13 +76,13 @@ export const ptBR = {
     },
     'cpu.predictor': {
       name: 'Previsor de desvio',
-      effect: (multiplier: string) => `adivinha os desvios: IPC ×${multiplier}`,
-      requirement: 'precisa de 5 etapas no pipeline',
+      effect: (multiplier: string) => `desvios: IPC ×${multiplier}`,
+      requirement: 'precisa de 5 etapas',
     },
     'cpu.superscalar': {
       name: 'Superescalar',
       effect: (perCycle: number) => `${perCycle} instruções por ciclo`,
-      requirement: 'precisa do previsor de desvio',
+      requirement: 'precisa do previsor',
     },
   },
 

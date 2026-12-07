@@ -1,0 +1,264 @@
+<!--
+  The market: a vertical tab on the right edge opens a 420 px drawer that
+  slides in with a slight overshoot and dims the background a little.
+  The tab shows a pulsing badge with how many pieces can be bought.
+-->
+<script lang="ts">
+  import { tick } from 'svelte';
+  import type { BuyResult, UpgradeStatus } from '../core/engine';
+  import type { Decimal } from '../core/decimal';
+  import { formatNumber } from '../core/format';
+  import { t } from '../i18n';
+  import type { UpgradeTexts } from '../phases/types';
+  import MarketCard from './MarketCard.svelte';
+
+  interface Props {
+    upgrades: UpgradeStatus[];
+    instructions: Decimal;
+    describe: (status: UpgradeStatus) => UpgradeTexts;
+    onbuy: (id: string) => BuyResult;
+    reduceMotion?: boolean;
+    open?: boolean;
+  }
+
+  let { upgrades, instructions, describe, onbuy, reduceMotion = false, open = $bindable(false) }: Props = $props();
+
+  /** Revealed cards; finished ones go to the end of the list. */
+  const cards = $derived(
+    upgrades.filter((u) => u.revealed).sort((a, b) => Number(a.maxed) - Number(b.maxed)),
+  );
+  const buyable = $derived(upgrades.filter((u) => u.canBuy).length);
+
+  // The list is mounted on open (so the cards enter one by one every time)
+  // and unmounted after the drawer has slid away.
+  let listShown = $state(false);
+  let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+  let tabButton: HTMLButtonElement | undefined = $state();
+  let closeButton: HTMLButtonElement | undefined = $state();
+
+  async function openMarket() {
+    clearTimeout(hideTimer);
+    listShown = true;
+    open = true;
+    await tick();
+    closeButton?.focus();
+  }
+
+  function closeMarket() {
+    if (!open) return;
+    open = false;
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => (listShown = false), 600);
+    tabButton?.focus();
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && open) closeMarket();
+  }
+
+  $effect(() => () => clearTimeout(hideTimer));
+</script>
+
+<svelte:window {onkeydown} />
+
+<button
+  bind:this={tabButton}
+  type="button"
+  class="aba"
+  class:hidden={open}
+  aria-label={buyable > 0 ? `${t.market.open} (${t.market.badgeAria(buyable)})` : t.market.open}
+  aria-expanded={open}
+  onclick={openMarket}
+>
+  <span>{t.market.title}</span>
+</button>
+{#if buyable > 0 && !open}
+  <span class="badge" aria-hidden="true">{buyable}</span>
+{/if}
+
+<button
+  type="button"
+  class="fundo"
+  class:shown={open}
+  tabindex="-1"
+  aria-label={t.market.close}
+  onclick={closeMarket}
+></button>
+
+<div
+  class="gaveta"
+  class:open
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="market-title"
+  inert={!open}
+>
+  <div class="header">
+    <h2 id="market-title">{t.market.title}</h2>
+    <button bind:this={closeButton} type="button" class="icon" aria-label={t.market.close} onclick={closeMarket}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="3" y1="3" x2="15" y2="15" />
+          <line x1="15" y1="3" x2="3" y2="15" />
+        </g>
+      </svg>
+    </button>
+  </div>
+  <p class="saldo">{t.market.toSpend(formatNumber(instructions))}</p>
+  {#if listShown}
+    <div class="lista">
+      {#each cards as status, index (status.def.id)}
+        <MarketCard {status} texts={describe(status)} {index} {reduceMotion} {onbuy} />
+      {/each}
+    </div>
+  {/if}
+</div>
+
+<style>
+  .aba {
+    position: absolute;
+    right: 30px;
+    top: 300px;
+    width: 52px;
+    height: 176px;
+    padding: 0;
+    background: var(--paper-light);
+    border: 1.5px solid var(--ink);
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      opacity 0.25s ease,
+      transform 0.15s ease;
+  }
+  .aba:hover {
+    transform: translateX(-5px);
+  }
+  .aba.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .aba span {
+    display: block;
+    margin: 0 auto;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-display);
+    font-size: 23px;
+  }
+
+  .badge {
+    position: absolute;
+    right: 68px;
+    top: 286px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    animation: badge 1.6s ease-in-out infinite;
+  }
+  @keyframes badge {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.15);
+    }
+  }
+
+  .fundo {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(46, 45, 42, 0.1);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .fundo.shown {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .gaveta {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    bottom: 30px;
+    width: 420px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--paper-light);
+    border-left: 2px solid var(--ink);
+    box-shadow: -18px 0 48px rgba(46, 45, 42, 0.16);
+    transform: translateX(112%);
+    transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1.04);
+  }
+  .gaveta.open {
+    transform: translateX(0);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .icon {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .icon:active {
+    transform: scale(0.93);
+  }
+  .saldo {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Up to 7 cards: the list scrolls inside the drawer. Padding leaves room
+     for the hover shadow and the shake. */
+  .lista {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: -8px -12px 0;
+    padding: 8px 12px 16px;
+    overflow-y: auto;
+    /* Fades the bottom edge, hinting that the list scrolls. */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+    scrollbar-width: thin;
+    scrollbar-color: var(--dashed) transparent;
+  }
+</style>

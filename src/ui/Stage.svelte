@@ -82,6 +82,8 @@
     width: 1280px;
     height: 800px;
     transform-origin: 0 0;
+    /* Hides the closed market drawer, which waits just off the right edge. */
+    overflow: hidden;
   }
 
   /* Double border of a technical drawing. */
