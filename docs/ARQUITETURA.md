@@ -164,14 +164,31 @@ O ritmo fica assim: a maioria das esperas fica entre 10 e 30 s no começo e no m
 
 O teste `src/sim/pacing.test.ts` roda o mesmo simulador. Se alguém mudar um número e quebrar as metas, o teste falha (e o deploy também, porque o CI roda `npm run sim`).
 
-## 10. Decisões combinadas
+## 10. A tela (etapa 2)
+
+### Uma folha de 1280×800 que se ajusta à janela
+
+`ui/Stage.svelte` desenha tudo em **coordenadas do protótipo** (1280×800) e aplica um `transform: scale()` para caber na janela, centralizando o resultado. Por isso dá para copiar as posições do protótipo sem conversão (o HUD em `left: 56px; top: 46px`, o processador em `left: 150px; top: 140px` etc.). A grade do papel fica fora da folha escalada e cobre a janela inteira. Ela usa o mesmo desenho SVG do protótipo e acompanha a escala e o deslocamento, então continua alinhada com o desenho em qualquer tamanho de tela.
+
+### O processador (`phases/phase1-cpu/CpuDrawing.svelte`)
+
+- **Traço de lápis:** um filtro SVG (`feTurbulence` gera um ruído e `feDisplacementMap` entorta as linhas com ele) aplicado **só no grupo das linhas estáticas**. Elementos animados ficam fora do filtro, porque recalcular o filtro a cada quadro pesaria e faria as bolinhas "tremerem".
+- **Se desenha sozinho:** cada linha tem `pathLength="1"`, o que faz o navegador tratar o comprimento dela como 1. Com `stroke-dasharray: 1`, a linha vira um único traço do tamanho dela, e animar `stroke-dashoffset` de 1 para 0 faz esse traço "entrar". Funciona igual para retângulos, linhas e polígonos de qualquer tamanho.
+- **Peça não comprada:** tracejada (`stroke-dasharray: 4 4`) na cor `#8C877A`. Ao comprar, ela troca para a classe `desenha` e se desenha. Essas peças **não** usam `pathLength="1"`, senão o tracejado "4 4" seria relativo ao comprimento 1 e viraria uma linha cheia.
+- As classes são aplicadas com `class:desenha={condição}`. Assim o Svelte sabe quais classes existem e o CSS do componente continua isolado.
+
+### Painel de desenvolvimento
+
+Abrindo o jogo com `?debug` no endereço (por exemplo `http://localhost:5173/idle-pipeline/?debug`), aparece um painel para comprar peças e ganhar instruções, e o jogo fica acessível como `window.__game`. Os testes de navegador (Playwright) usam isso para montar estados e tirar prints. Não faz parte do jogo.
+
+## 11. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
 | Registradores no começo não têm efeito | **1a:** só aparecem quando a eficiência cai abaixo de 95% |
 | Botão Janelinha no navegador | **2a:** janela flutuante (Document Picture-in-Picture), com troca de layout na mesma aba como alternativa |
 | Pipeline de 1 a 5 etapas | só o IF desenhado no começo; ID, EX, MEM e WB tracejados |
-| Registradores de 1 a 32 | 8 caixas (R0–R7); 16 e 32 viram bancos empilhados atrás ("×2", "×4") |
+| Registradores de 1 a 32 | 8 caixas (R0–R7); 16 e 32 viram bancos empilhados atrás, para cima e para a esquerda, com a anotação "×2" ou "×4" |
 | Largura de 4 a 64 bits | uma linha a mais no barramento por nível |
 | Tela | desenho em 1280×800 escalado para caber; abaixo de 700 px, janelinha |
 | Tela "Em breve: Cache" | pode ser fechada; o jogo continua |
