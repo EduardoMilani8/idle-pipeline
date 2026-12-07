@@ -4,7 +4,7 @@ Jogo idle sobre arquitetura de computadores: **do papel ao silício**.
 
 **[▶ Jogar agora](https://eduardomilani8.github.io/idle-pipeline/)** · roda no navegador, no computador ou no celular.
 
-<!-- GIF ou print do jogo aqui -->
+![O processador se desenha a lápis, as instruções atravessam o pipeline e as peças compradas no mercado se desenham no chip](docs/media/idle-pipeline.gif)
 
 ## O que é
 
