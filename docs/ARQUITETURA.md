@@ -207,7 +207,16 @@ O tempo de cada animação vem das estatísticas reais (`phases/phase1-cpu/motio
 
 A opção do jogo e o `prefers-reduced-motion` do sistema desligam as animações CSS (regra global no `Stage`) e impedem que as da Web Animations API sejam criadas. Os elementos que só existem em movimento (instruções, pacotes, "+n", piscadas) têm `opacity: 0` como padrão, então somem em vez de ficarem congelados no meio da tela.
 
-## 12. Decisões combinadas
+## 12. O mercado (etapa 4)
+
+- `ui/Market.svelte` é a aba vertical, a bolinha com o número de peças compráveis, o fundo escurecido e a gaveta de 420 px. `ui/MarketCard.svelte` é cada peça.
+- O mercado é **genérico**: ele não sabe nada da CPU. Os textos de cada card vêm de `describeUpgrade`, que cada fase fornece no seu `PhaseModule`. A Fase 2 vai trazer os textos do cache sem mexer no mercado.
+- Os cards só são montados quando a gaveta abre e desmontados 600 ms depois de fechar. Assim eles entram um de cada vez (o "stagger") toda vez que o mercado abre.
+- A tremida usa a Web Animations API (`card.animate(...)`), que pode ser repetida a cada clique sem truque de classe CSS. O carimbo "OK!" é montado por 1,1 s.
+- Peças com muitos níveis (o Clock tem 45) mostram "nível 24 de 45" em vez de bolinhas.
+- Acessibilidade: a gaveta é um `role="dialog"`. Ao abrir, o foco vai para o botão de fechar. `Esc` fecha e devolve o foco para a aba. Fechada, ela fica `inert`, então o teclado não entra nela.
+
+## 13. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
