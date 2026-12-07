@@ -5,22 +5,56 @@
   - Static lines go through the pencil filter (feTurbulence + feDisplacementMap).
   - On open, lines draw themselves (`traca`: stroke-dashoffset with pathLength=1).
   - Pieces not bought yet are dashed (`vazio`); when bought they draw in (`desenha`).
+  - Animations follow the real stats (see motion.ts): the crystal pulses with
+    the clock, instructions wait at IF for memory, then cross the stages.
 -->
 <script lang="ts">
   import type { GameState } from '../../core/state';
+  import type { Stats } from '../../core/stats';
   import { t } from '../../i18n';
-  import { dataWidthBits, pipelineStages, registerCount } from './logic';
+  import { loopAnimation } from '../../ui/loop-animation';
+  import { dataWidthBits, issueWidth, pipelineStages, registerCount } from './logic';
+  import { ALU_KEYFRAMES, packetKeyframes, pipelineTiming, pulseSeconds, tokenKeyframes } from './motion';
   import { phase1Theme as theme } from './theme';
 
   interface Props {
     state: GameState;
+    stats: Stats;
+    reduceMotion?: boolean;
   }
 
-  let { state }: Props = $props();
+  let { state, stats, reduceMotion = false }: Props = $props();
 
   const stages = $derived(pipelineStages(state));
   const registers = $derived(registerCount(state));
   const bits = $derived(dataWidthBits(state));
+  const issue = $derived(issueWidth(state));
+
+  // ---- animation timing (from the real clock and memory efficiency)
+  /** The clock runs on its own (after the crystal oscillator). */
+  const running = $derived(stats.clockHz > 0);
+  const animate = $derived(running && !reduceMotion);
+  const pulse = $derived(pulseSeconds(stats.clockHz));
+  const timing = $derived(pipelineTiming(stats.clockHz, stats.memEfficiency, stages));
+  const tokenFrames = $derived(tokenKeyframes(timing.wait, timing.travel));
+  const packetFrames = $derived(packetKeyframes(timing.wait));
+
+  /** Superscalar: two pipeline lines; with 4 per cycle, instructions go in pairs. */
+  const tracks = $derived(issue > 1 ? [286, 300] : [292]);
+  const pairs = $derived(issue >= 4);
+
+  // Control cells that blink (column, row, phase), as in the prototype.
+  const BLINKING_CELLS = [
+    [400, 132, -0.1],
+    [466, 132, -0.55],
+    [576, 132, -0.9],
+    [422, 148, -0.3],
+    [510, 148, -0.75],
+    [598, 148, -0.2],
+    [378, 164, -0.65],
+    [488, 164, -0.45],
+    [554, 164, -0.05],
+  ] as const;
 
   // Pipeline stage boxes: IF, ID, EX, MEM, WB.
   const STAGE_X = [194, 288, 382, 476, 570];
@@ -101,7 +135,9 @@
         <rect class:desenha={stages > i} class:vazio={stages <= i} {x} y="244" width="76" height="64" stroke-width="2" />
       {/if}
     {/each}
-    <line x1="232" y1="292" x2="608" y2="292" stroke={theme.track} stroke-width="1.2" />
+    {#each tracks as y (y)}
+      <line x1="232" y1={y} x2="608" y2={y} stroke={theme.track} stroke-width="1.2" />
+    {/each}
 
     <!-- register banks (16 and 32 registers), behind the boxes -->
     <!-- stacked up and to the left, where the block has room -->
@@ -146,11 +182,87 @@
   <!-- pin 1 mark -->
   <circle class="aparece" cx="144" cy="64" r="5" fill={theme.ink} />
 
-  <!-- clock crystal and square wave (animated in stage 3) -->
-  <rect x="216" y="124" width="16" height="58" fill={theme.ink} />
+  <!-- clock crystal and square wave, at the speed of the clock -->
+  <rect class:pulsa={running} x="216" y="124" width="16" height="58" fill={theme.ink} style:animation-duration="{pulse}s" />
   <g clip-path="url(#wave-window)">
-    <polyline points={SQUARE_WAVE} fill="none" stroke={theme.ink} stroke-width="1.8" />
+    <polyline
+      class:onda={running}
+      points={SQUARE_WAVE}
+      fill="none"
+      stroke={theme.ink}
+      stroke-width="1.8"
+      style:animation-duration="{pulse}s"
+    />
   </g>
+
+  {#if running}
+    <g class="aparece">
+      <!-- control unit cells blinking in sequence -->
+      {#each BLINKING_CELLS as [x, y, phase] (`${x},${y}`)}
+        <rect
+          class="pisca"
+          {x}
+          {y}
+          width="16"
+          height="10"
+          fill={theme.ink}
+          style:animation-duration="{timing.cycle / 2}s"
+          style:animation-delay="{phase}s"
+        />
+      {/each}
+
+      <!-- registers in use -->
+      {#each [0, 1, 6] as i (i)}
+        {#if registers >= REGISTER_BOXES[i].from}
+          <rect
+            class="pisca"
+            x={REGISTER_BOXES[i].x + 3}
+            y={REGISTER_BOXES[i].y + 3}
+            width="38"
+            height="34"
+            fill={theme.ink}
+            fill-opacity="0.25"
+            style:animation-duration="{timing.cycle / 2}s"
+            style:animation-delay="{-0.2 - i * 0.25}s"
+          />
+        {/if}
+      {/each}
+
+      <!-- ALU lights up when an instruction goes through EX -->
+      <polygon
+        points="488,402 530,402 548,426 566,402 608,402 580,486 516,486"
+        fill={theme.ink}
+        fill-opacity="0"
+        {@attach loopAnimation(ALU_KEYFRAMES, { ...timing.alu, enabled: animate })}
+      />
+
+      <!-- memory packets: along the bus to memory and back -->
+      {#each timing.delays as delay, i (i)}
+        <rect
+          class="moving"
+          x="176"
+          y="262"
+          width="12"
+          height="8"
+          rx="2"
+          fill={theme.ink}
+          {@attach loopAnimation(packetFrames, { duration: timing.cycle, delay, enabled: animate })}
+        />
+      {/each}
+
+      <!-- instructions: wait at IF for memory, then cross the stages -->
+      {#each tracks as y (y)}
+        {#each timing.delays as delay, i (i)}
+          <g class="moving" {@attach loopAnimation(tokenFrames, { duration: timing.cycle, delay, enabled: animate })}>
+            <circle cx="232" cy={y} r={tracks.length > 1 ? 5.5 : 6.5} fill={theme.ink} />
+            {#if pairs}
+              <circle cx="219" cy={y} r="5.5" fill={theme.ink} />
+            {/if}
+          </g>
+        {/each}
+      {/each}
+    </g>
+  {/if}
 
   <!-- labels -->
   <g class="aparece" font-family="Martian Mono, monospace" font-size="10" letter-spacing="1.2" fill={theme.textMuted}>
@@ -230,6 +342,49 @@
 
   .aparece {
     animation: aparece 0.8s 1.2s both;
+  }
+
+  /* Crystal pulse and square wave (duration set inline from the clock). */
+  .pulsa {
+    animation: pulsa ease-in-out infinite;
+  }
+  @keyframes pulsa {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+  .onda {
+    animation: onda linear infinite;
+  }
+  @keyframes onda {
+    to {
+      transform: translateX(-20px);
+    }
+  }
+
+  /* Control cells and registers blinking. Invisible when animations are off. */
+  .pisca {
+    opacity: 0;
+    animation: pisca ease-in-out infinite;
+  }
+  @keyframes pisca {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.85;
+    }
+  }
+
+  /* Instructions and packets are moved by the Web Animations API (motion.ts).
+     Without it (reduced motion), they stay hidden. */
+  .moving {
+    opacity: 0;
   }
   @keyframes aparece {
     from {

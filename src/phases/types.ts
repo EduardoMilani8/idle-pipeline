@@ -3,6 +3,7 @@
 import type { Component } from 'svelte';
 import type { PhaseLogic } from '../core/phase';
 import type { GameState } from '../core/state';
+import type { Stats } from '../core/stats';
 
 export type { PhaseLogic, UpgradeDef } from '../core/phase';
 
@@ -25,6 +26,9 @@ export interface ThemeTokens {
 /** Props every phase drawing receives. */
 export interface PhaseViewProps {
   state: GameState;
+  stats: Stats;
+  /** Reduce-animations setting or the system's prefers-reduced-motion. */
+  reduceMotion?: boolean;
 }
 
 export interface PhaseModule extends PhaseLogic {
