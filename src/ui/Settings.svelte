@@ -144,6 +144,11 @@
           <button type="button" class="botao" onclick={() => (confirmReset = true)}>{t.settings.reset}</button>
         {/if}
       </section>
+
+      <p class="versao">
+        {t.settings.version(__APP_VERSION__)} ·
+        <a href="https://github.com/EduardoMilani8/idle-pipeline" target="_blank" rel="noopener">{t.settings.source}</a>
+      </p>
     {/if}
   </div>
 </Overlay>
@@ -320,6 +325,15 @@
   }
   .mensagem.erro {
     color: #a3322a;
+  }
+
+  .versao {
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .versao a {
+    color: var(--ink);
   }
 
   .icon {
