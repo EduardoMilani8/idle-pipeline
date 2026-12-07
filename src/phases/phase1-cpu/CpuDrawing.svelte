@@ -1,0 +1,242 @@
+<!--
+  Phase 1 drawing: the processor in pencil. Coordinates come straight from the
+  prototype (docs/design/referencias/tela-principal.dc.html).
+
+  - Static lines go through the pencil filter (feTurbulence + feDisplacementMap).
+  - On open, lines draw themselves (`traca`: stroke-dashoffset with pathLength=1).
+  - Pieces not bought yet are dashed (`vazio`); when bought they draw in (`desenha`).
+-->
+<script lang="ts">
+  import type { GameState } from '../../core/state';
+  import { t } from '../../i18n';
+  import { dataWidthBits, pipelineStages, registerCount } from './logic';
+  import { phase1Theme as theme } from './theme';
+
+  interface Props {
+    state: GameState;
+  }
+
+  let { state }: Props = $props();
+
+  const stages = $derived(pipelineStages(state));
+  const registers = $derived(registerCount(state));
+  const bits = $derived(dataWidthBits(state));
+
+  // Pipeline stage boxes: IF, ID, EX, MEM, WB.
+  const STAGE_X = [194, 288, 382, 476, 570];
+
+  // Register boxes R0–R7: R1 from 2 registers, R2–R3 from 4, R4–R7 from 8.
+  const REGISTER_BOXES = [
+    { x: 204, y: 392, from: 1 },
+    { x: 258, y: 392, from: 2 },
+    { x: 312, y: 392, from: 4 },
+    { x: 366, y: 392, from: 4 },
+    { x: 204, y: 444, from: 8 },
+    { x: 258, y: 444, from: 8 },
+    { x: 312, y: 444, from: 8 },
+    { x: 366, y: 444, from: 8 },
+  ];
+  /** 16 and 32 registers: extra banks stacked behind the 8 boxes. */
+  const banks = $derived(registers >= 32 ? 2 : registers >= 16 ? 1 : 0);
+
+  // Data bus: one line per width level (4, 8, 16, 32, 64 bits).
+  const BUS_Y = [266, 273, 280, 287, 294];
+  const busLines = $derived(Math.log2(bits) - 1);
+
+  // Static geometry, as in the prototype.
+  const PINS =
+    'M160 14V40M200 14V40M240 14V40M280 14V40M320 14V40M360 14V40M400 14V40M440 14V40M480 14V40M520 14V40M560 14V40M600 14V40M640 14V40' +
+    'M160 580V606M200 580V606M240 580V606M280 580V606M320 580V606M360 580V606M400 580V606M440 580V606M480 580V606M520 580V606M560 580V606M600 580V606M640 580V606' +
+    'M94 80H120M94 120H120M94 160H120M94 200H120M94 240H120M94 320H120M94 360H120M94 400H120M94 440H120M94 480H120M94 520H120' +
+    'M720 80H746M720 120H746M720 160H746M720 200H746M720 240H746M720 280H746M720 320H746M720 360H746M720 400H746M720 440H746M720 480H746M720 520H746';
+
+  const CONTROL_COLUMNS = [378, 400, 422, 444, 466, 488, 510, 532, 554, 576, 598, 620];
+  const CONTROL_ROWS = [132, 148, 164];
+  const CONTROL_CELLS = CONTROL_ROWS.flatMap((y) => CONTROL_COLUMNS.map((x) => `M${x} ${y}h16v10h-16z`)).join('');
+
+  const SQUARE_WAVE =
+    '236,166 246,166 246,138 256,138 256,166 266,166 266,138 276,138 276,166 286,166 286,138 296,138 296,166 306,166 306,138 316,138 316,166 326,166 326,138 336,138 336,166 346,166 346,138 356,138 356,166 366,166 366,138 376,138 376,166';
+</script>
+
+<svg
+  class="cpu"
+  width="780"
+  height="620"
+  viewBox="0 0 780 620"
+  role="img"
+  aria-label={t.chip.ariaLabel}
+>
+  <defs>
+    <filter id="pencil" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <clipPath id="wave-window"><rect x="256" y="130" width="64" height="44" /></clipPath>
+  </defs>
+
+  <!-- Static pencil lines -->
+  <g filter="url(#pencil)" fill="none" stroke={theme.ink} stroke-linecap="round" stroke-linejoin="round">
+    <!-- package, pins and die -->
+    <rect class="traca" pathLength="1" x="120" y="40" width="600" height="540" rx="22" fill={theme.paperLight} stroke-width="2.6" />
+    <path class="traca" pathLength="1" stroke-width="3" stroke-linecap="butt" d={PINS} />
+    <rect class="traca" pathLength="1" x="160" y="76" width="520" height="468" rx="6" stroke-width="1.2" />
+
+    <!-- blocks: clock, control, pipeline, registers, ALU -->
+    <rect class="traca" pathLength="1" x="184" y="100" width="150" height="92" rx="4" stroke-width="1.8" />
+    <rect class="traca" pathLength="1" x="358" y="100" width="298" height="92" rx="4" stroke-width="1.8" />
+    <rect class="traca" pathLength="1" x="184" y="216" width="472" height="112" rx="4" stroke-width="1.8" />
+    <rect class="traca" pathLength="1" x="184" y="352" width="232" height="168" rx="4" stroke-width="1.8" />
+    <rect class="traca" pathLength="1" x="440" y="352" width="216" height="168" rx="4" stroke-width="1.8" />
+
+    <!-- crystal plates and leads -->
+    <path class="traca" pathLength="1" stroke-width="2.4" d="M210 130V176M238 130V176M196 153H210M238 153H256" />
+    <!-- control cells -->
+    <path class="traca" pathLength="1" stroke-width="1" d={CONTROL_CELLS} />
+
+    <!-- pipeline stages: IF is always there, the rest are bought -->
+    {#each STAGE_X as x, i (x)}
+      {#if i === 0}
+        <rect class="traca" pathLength="1" {x} y="244" width="76" height="64" stroke-width="2" />
+      {:else}
+        <rect class:desenha={stages > i} class:vazio={stages <= i} {x} y="244" width="76" height="64" stroke-width="2" />
+      {/if}
+    {/each}
+    <line x1="232" y1="292" x2="608" y2="292" stroke={theme.track} stroke-width="1.2" />
+
+    <!-- register banks (16 and 32 registers), behind the boxes -->
+    <!-- stacked up and to the left, where the block has room -->
+    {#each Array.from({ length: banks }, (_, b) => (banks - b) * 3) as offset (offset)}
+      {#each REGISTER_BOXES as box (box.x * 1000 + box.y)}
+        <rect class="desenha" x={box.x - offset} y={box.y - offset} width="44" height="40" fill={theme.paperLight} stroke-width="1.4" />
+      {/each}
+    {/each}
+
+    <!-- registers R0–R7 -->
+    {#each REGISTER_BOXES as box, i (i)}
+      {#if i === 0}
+        <rect class="traca" pathLength="1" x={box.x} y={box.y} width="44" height="40" fill={theme.paperLight} stroke-width="1.8" />
+      {:else}
+        <rect
+          class:desenha={registers >= box.from}
+          class:vazio={registers < box.from}
+          x={box.x}
+          y={box.y}
+          width="44"
+          height="40"
+          fill={theme.paperLight}
+          stroke-width="1.8"
+        />
+      {/if}
+    {/each}
+
+    <!-- ALU -->
+    <polygon class="traca" pathLength="1" points="488,402 530,402 548,426 566,402 608,402 580,486 516,486" stroke-width="2" />
+    <path class="traca" pathLength="1" stroke-width="1.8" d="M509 384V402M587 384V402M548 486V496" />
+
+    <!-- data bus to memory: one line per width level -->
+    {#each BUS_Y as y, i (y)}
+      {#if i === 0}
+        <line class="traca" pathLength="1" x1="0" y1={y} x2="194" y2={y} stroke-width="2" />
+      {:else}
+        <line class:desenha={busLines > i} class:oculto={busLines <= i} x1="0" y1={y} x2="194" y2={y} stroke-width="2" />
+      {/if}
+    {/each}
+  </g>
+
+  <!-- pin 1 mark -->
+  <circle class="aparece" cx="144" cy="64" r="5" fill={theme.ink} />
+
+  <!-- clock crystal and square wave (animated in stage 3) -->
+  <rect x="216" y="124" width="16" height="58" fill={theme.ink} />
+  <g clip-path="url(#wave-window)">
+    <polyline points={SQUARE_WAVE} fill="none" stroke={theme.ink} stroke-width="1.8" />
+  </g>
+
+  <!-- labels -->
+  <g class="aparece" font-family="Martian Mono, monospace" font-size="10" letter-spacing="1.2" fill={theme.textMuted}>
+    <text x="192" y="118">{t.chip.clock}</text>
+    <text x="366" y="118">{t.chip.control}</text>
+    <text x="192" y="234">{t.chip.pipeline}</text>
+    <text x="192" y="370">{t.chip.registers}</text>
+    <text x="448" y="370">{t.chip.alu}</text>
+  </g>
+  <g class="aparece" font-family="Martian Mono, monospace" font-size="12" text-anchor="middle">
+    {#each STAGE_X as x, i (x)}
+      <text x={x + 38} y="272" fill={stages > i ? theme.ink : theme.disabled}>{t.chip.stages[i]}</text>
+    {/each}
+  </g>
+  <g class="aparece" font-family="Martian Mono, monospace" font-size="11" text-anchor="middle">
+    {#each REGISTER_BOXES as box, i (i)}
+      <text x={box.x + 22} y={box.y + 24} fill={registers >= box.from ? theme.ink : theme.disabled}>R{i}</text>
+    {/each}
+  </g>
+  {#if banks > 0}
+    <text class="aparece" x="356" y="372" font-family="Caveat, cursive" font-weight="500" font-size="22" fill={theme.ink}>
+      ×{banks === 1 ? 2 : 4}
+    </text>
+  {/if}
+  <text class="aparece" x="548" y="512" text-anchor="middle" font-family="Martian Mono, monospace" font-size="11" fill={theme.textMuted}>
+    {t.chip.bits(bits)}
+  </text>
+  <text class="aparece" x="6" y="250" font-family="Caveat, cursive" font-weight="500" font-size="22" fill={theme.ink}>
+    {t.chip.memory}
+  </text>
+</svg>
+
+<style>
+  .cpu {
+    position: absolute;
+    left: 150px;
+    top: 140px;
+    overflow: visible;
+  }
+
+  /* Lines draw themselves when the screen opens. */
+  .traca {
+    stroke-dasharray: 1;
+    animation: traca 1.8s ease-out both;
+  }
+  @keyframes traca {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* A piece that was just bought draws itself. */
+  .desenha {
+    stroke-dasharray: 400;
+    animation: desenha 1s ease-out both;
+  }
+  @keyframes desenha {
+    from {
+      stroke-dashoffset: 400;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Not bought yet: dashed, lighter pencil. */
+  .vazio {
+    stroke: var(--dashed);
+    stroke-dasharray: 4 4;
+  }
+  .oculto {
+    opacity: 0;
+  }
+
+  .aparece {
+    animation: aparece 0.8s 1.2s both;
+  }
+  @keyframes aparece {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

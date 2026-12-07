@@ -2,6 +2,7 @@
 // plus how it looks (theme) and how it is drawn (View).
 import type { Component } from 'svelte';
 import type { PhaseLogic } from '../core/phase';
+import type { GameState } from '../core/state';
 
 export type { PhaseLogic, UpgradeDef } from '../core/phase';
 
@@ -21,8 +22,13 @@ export interface ThemeTokens {
   fontHand: string;
 }
 
+/** Props every phase drawing receives. */
+export interface PhaseViewProps {
+  state: GameState;
+}
+
 export interface PhaseModule extends PhaseLogic {
   theme: ThemeTokens;
   /** The drawing of this phase (Phase 1: the CPU in pencil). */
-  View: Component;
+  View: Component<PhaseViewProps>;
 }
