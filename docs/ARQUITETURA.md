@@ -27,6 +27,7 @@ src/
   ui/              ponte com o Svelte e componentes da tela
   i18n/pt-BR.ts    TODOS os textos do jogo
 scripts/sim.ts     `npm run sim`: imprime a tabela do simulador
+e2e/               testes de ponta a ponta no navegador (Playwright)
 ```
 
 As dependências só andam num sentido:
@@ -254,7 +255,7 @@ Tempo fora é qualquer período em que o jogo não estava rodando:
 | Janelinha flutuante aberta | **Não pausa**: tu continuas vendo o jogo, então ele roda de verdade. |
 | Computador dormiu com a aba aberta | O loop recebe um salto de tempo enorme; o que passa de 600 passos vira tempo fora (`overflowSeconds`). |
 
-Sempre com o limite de 2 h e produção cheia. Se passou de 1 minuto e rendeu alguma coisa, sai o **relatório impresso** (`ui/OfflineReport.svelte`): papel contínuo com os furinhos, saindo da impressora em passos (`steps()` no CSS) e linha por linha. Várias ausências antes de fechar o relatório se somam.
+Sempre com produção cheia e com o limite de `stats.offlineCapSeconds`: 2 h por padrão. O limite é um valor da fórmula como a frequência e o IPC, e não uma constante, porque o **No-break** (v0.4) vai aumentá-lo: a peça só precisa mudar esse valor no `applyStats` dela, e o relatório já mostra o limite que valia. Se passou de 1 minuto e rendeu alguma coisa, sai o **relatório impresso** (`ui/OfflineReport.svelte`): papel contínuo com os furinhos, saindo da impressora em passos (`steps()` no CSS) e linha por linha. Várias ausências antes de fechar o relatório se somam.
 
 A lógica fica na classe `Game` (`ui/game.svelte.ts`), que recebe o armazenamento e o relógio por parâmetro. Assim os testes (`ui/game.test.ts`) usam um armazenamento falso em memória e datas fixas, sem navegador.
 
@@ -280,7 +281,30 @@ O desenho pequeno é de cada fase (`MiniView` no `PhaseModule`; na Fase 1, `Mini
 
 **Como a janela flutuante funciona** (`ui/pip.ts`): `documentPictureInPicture.requestWindow()` abre uma janela vazia que fica por cima das outras. O jogo copia os estilos (e com eles as fontes) para ela e monta o `MiniWindow` lá dentro com `mount()` do Svelte. Os dois documentos rodam no mesmo JavaScript e compartilham o **mesmo objeto `Game`**, então clicar na janelinha muda o contador da aba principal na hora. Enquanto ela está aberta, o loop roda pelos timers da janelinha, que o navegador não desacelera (os da aba escondida ele desacelera).
 
-## 15. Decisões combinadas
+## 15. Qualidade (etapa 7)
+
+### Três camadas de teste
+
+| Camada | Ferramenta | O que cobre | Quando roda |
+|---|---|---|---|
+| Unidade | Vitest (`npm test`) | núcleo puro: fórmula e memory wall, custos, compras, flags, offline e limite, save e migrações, formatação, tempos das animações, e a classe `Game` com armazenamento falso | a cada push (CI) |
+| Ritmo | simulador (`npm run sim` e `src/sim/pacing.test.ts`) | as metas da Fase 1 continuam batendo | a cada push (CI) |
+| Ponta a ponta | Playwright (`npm run e2e`) | o jogo de verdade no Chromium: abertura, mercado (compra, tremida, segurar), save ao recarregar, relatório depois de 3 h, fim da fase, Ajustes, janelinha flutuante e celular | a cada push (CI), antes do deploy |
+
+Os testes de ponta a ponta usam `addInitScript` para escrever um save **antes** do jogo carregar (por exemplo, um save de 3 h atrás). Não dá para alterar o save e recarregar, porque o jogo salva ao fechar a página e sobrescreveria o teste.
+
+### Acessibilidade
+
+- Auditoria com o [axe-core](https://github.com/dequelabs/axe-core) na tela principal, mercado, Ajustes, relatório e celular: **nenhuma violação** (inclui contraste de cores).
+- **Área de toque ≥ 44 px mesmo com o desenho encolhido:** quando a folha de 1280×800 é escalada para menos de 1, um `::after` invisível em cada botão aumenta a área clicável exatamente o que foi perdido (`--hit-pad` no `Stage`).
+- O texto visível dos botões faz parte do nome lido pelo leitor de tela ("máx.: Clock já está no máximo"), para quem usa comando de voz.
+- Regiões (`<main>`), diálogos com `aria-modal`, foco gerenciado, `Esc` em tudo que abre e "reduzir animações" (ou o `prefers-reduced-motion` do sistema).
+
+### Versão
+
+A versão do `package.json` entra no código na hora do build (`define: { __APP_VERSION__ }` no `vite.config.ts`) e aparece no rodapé dos Ajustes.
+
+## 16. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
