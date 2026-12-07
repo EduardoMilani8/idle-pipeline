@@ -119,3 +119,17 @@ test('the mini window opens as a floating window that shares the game', async ({
   await expect(total).not.toHaveText(before);
   await expect(pip.getByRole('button', { name: 'Abrir o jogo' })).toBeVisible();
 });
+
+test('layout: tab on the right edge, crystal over the CLOCK block, backdrop closes the market', async ({ page }) => {
+  await page.goto('./');
+  const tab = (await page.getByRole('button', { name: /Abrir o mercado/ }).boundingBox())!;
+  expect(tab.x + tab.width).toBeGreaterThan(1240); // design: right edge at 1250
+  const crystal = (await page.getByRole('button', { name: /Bater o clock/ }).boundingBox())!;
+  expect(crystal).toMatchObject({ x: 334, y: 240, width: 150, height: 92 }); // CLOCK block
+
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  const market = page.getByRole('dialog', { name: 'Mercado' });
+  await expect(market).toBeVisible();
+  await page.mouse.click(200, 400); // the dimmed background, left of the drawer
+  await expect(market).toBeHidden();
+});
