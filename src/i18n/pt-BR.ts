@@ -19,7 +19,7 @@ export const ptBR = {
   },
 
   manual: {
-    hint: 'tu é o clock: clique no cristal',
+    hint: ['tu é o clock:', 'clique no cristal →'],
     clickAria: 'Bater o clock à mão (gera 1 instrução)',
   },
 
