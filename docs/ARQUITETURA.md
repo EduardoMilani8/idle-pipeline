@@ -1,0 +1,179 @@
+# Arquitetura do Idle Pipeline
+
+Este documento explica **por que** o código é organizado do jeito que é. Ele cresce a cada etapa. Onde ajuda, comparo com Go, Python ou SQL.
+
+## 1. Visão geral
+
+```
+src/
+  core/            núcleo puro em TypeScript: sem DOM, sem Svelte
+    decimal.ts     números grandes (break_infinity.js)
+    format.ts      "96,4 k", "1,25 MHz", "1 h 05 min"
+    state.ts       GameState: tudo que é salvo
+    stats.ts       a fórmula de produção (IPS)
+    phase.ts       as interfaces que cada fase implementa (PhaseLogic, UpgradeDef)
+    engine.ts      regras gerais: tick, clique, compra, offline
+    loop.ts        loop de passo fixo (10 ticks/s)
+    save.ts        save versionado + migrações + exportar/importar
+  phases/
+    logic-registry.ts   lista das fases (só a lógica)
+    types.ts            PhaseModule = lógica + tema + desenho
+    phase1-cpu/
+      balance.ts   TODOS os números da Fase 1
+      logic.ts     regras da Fase 1 (peças, fórmula, gargalo)
+      describe.ts  textos de cada card do mercado
+      theme.ts     paleta e fontes
+  sim/pacing.ts    simulador de ritmo (usa o mesmo núcleo)
+  ui/              ponte com o Svelte e componentes da tela
+  i18n/pt-BR.ts    TODOS os textos do jogo
+scripts/sim.ts     `npm run sim`: imprime a tabela do simulador
+```
+
+As dependências só andam num sentido:
+
+```
+ui  ──▶  phases  ──▶  core
+sim ──▶  phases  ──▶  core
+```
+
+O `core` não importa nada de `phases` nem de `ui`. É como um pacote Go que não conhece quem o chama: quem usa passa o que ele precisa por parâmetro. Por exemplo, `tick(state, phases, dt)` recebe a lista de fases em vez de importá-la.
+
+## 2. Núcleo puro (`core/`)
+
+Tudo que é regra do jogo fica em funções TypeScript comuns, sem tela. Isso dá três vantagens:
+
+1. **Testável:** os testes do Vitest chamam as funções direto, sem abrir navegador. Lembra o `go test` testando um pacote.
+2. **Determinístico:** a mesma entrada dá sempre a mesma saída. Nada de `Math.random()` nem `Date.now()` escondidos: quando o tempo importa, ele vem por parâmetro (`now`, `dt`).
+3. **Reaproveitável:** o simulador (`npm run sim`) roda no Node com exatamente as mesmas regras do jogo. Se o simulador diz que a Fase 1 dura 19 min, é porque o jogo dura 19 min.
+
+## 3. Cada fase é um módulo
+
+Uma fase tem duas metades:
+
+| Metade | Onde | O que tem | Quem usa |
+|---|---|---|---|
+| `PhaseLogic` | `core/phase.ts` (interface) | peças, `applyStats`, `isUnlocked`, `isComplete`, `updateProgress` | núcleo, simulador, testes, UI |
+| `PhaseModule` | `phases/types.ts` | `PhaseLogic` + `theme` + `View` (componente Svelte) | só a UI |
+
+O prompt sugeria uma interface única com `View`. Separei em duas porque o simulador roda no Node puro, que não sabe importar arquivos `.svelte`. Assim a lógica de cada fase pode ser usada sem a parte visual.
+
+Isso é o padrão **portas e adaptadores** (arquitetura hexagonal): o núcleo define a porta (`PhaseLogic`) e cada fase é um adaptador. Para adicionar a Fase 2 (Cache), basta:
+
+1. criar `phases/phase2-cache/` com `balance.ts`, `logic.ts`, `theme.ts` e o desenho;
+2. acrescentar a lógica em `phases/logic-registry.ts`;
+3. pôr os textos em `i18n/pt-BR.ts`.
+
+O núcleo não muda. A fórmula já tem o campo `memMissRate` (taxa de erros de cache), que hoje vale 1 ("sem cache, todo acesso é miss"). A Fase 2 só vai baixar esse número no `applyStats`.
+
+### Peças (`UpgradeDef`)
+
+Cada peça diz seu custo (`baseCost × costGrowth^nível`), seu máximo e duas regras:
+
+- `isRevealed`: se o card aparece no mercado;
+- `isAvailable`: se os requisitos foram cumpridos. Um card revelado mas indisponível aparece **bloqueado** (botão tracejado).
+
+Os ids têm o prefixo da fase (`cpu.clock`), para duas fases nunca terem peças com o mesmo id.
+
+### Marcadores de progresso (`flags`)
+
+Algumas coisas acontecem uma vez e não voltam atrás. Exemplo: o card "?" aparece quando a eficiência cai abaixo de 60%. Se o jogador depois compra registradores e a eficiência sobe, o card continua lá. Esses marcadores ficam em `state.flags` e só são ligados, nunca desligados (`setFlag`).
+
+## 4. A fórmula e os tipos numéricos
+
+```
+IPS = frequência × IPC × eficiência_memória × multiplicador
+eficiência_memória = 1 / (1 + acessos_por_instrução × taxa_de_miss × ciclos_de_espera)
+ciclos_de_espera   = latência (s) × frequência (Hz)
+```
+
+Ela fica em `core/stats.ts` (`deriveStats`). Cada fase só preenche as entradas (frequência, IPC etc.) no `applyStats`.
+
+**`number` ou `Decimal`?** O `number` do JavaScript é um `float64` e estoura em ~1,8 × 10³⁰⁸, o que jogos idle alcançam. Por isso a **moeda** (`instructions`), o `ips` e o `multiplier` usam `Decimal` (break_infinity.js), que guarda mantissa e expoente separados. Já as grandezas físicas (frequência em Hz, IPC, latência) nunca passam de alguns GHz e continuam `number`, que é mais rápido e mais simples de ler.
+
+Um detalhe do `Decimal`: ele é **imutável**. `a.add(b)` devolve um número novo e não altera `a`, como as `string` em Go ou Python. Por isso o código faz `state.instructions = state.instructions.add(x)`.
+
+## 5. Loop de passo fixo
+
+A lógica roda a **10 ticks por segundo**, separada da renderização:
+
+- `core/loop.ts` (`FixedStepLoop`) recebe o tempo real que passou e executa quantos passos de 0,1 s couberem, guardando a sobra para a próxima vez. Isso deixa a lógica igual em telas de 60 Hz ou 144 Hz.
+- As animações são CSS e SVG, desenhadas pelo navegador no ritmo da tela. Elas não dependem do loop.
+- Se passar tempo demais de uma vez (aba congelada), o loop executa no máximo 600 passos e devolve o resto como `overflowSeconds`. Esse resto é tratado como tempo offline, com o limite de 2 h (etapa 6).
+
+## 6. Svelte 5: estado reativo (`ui/game.svelte.ts`)
+
+O Svelte 5 usa **runes**, funções especiais que o compilador entende:
+
+- `$state(valor)` cria um valor reativo. Quando ele muda, a tela que o usa se atualiza sozinha.
+- `$derived(expressão)` cria um valor calculado a partir de outros. O Svelte só recalcula quando algo que a expressão leu mudou. É como uma *view* em SQL que se atualiza sozinha.
+
+A classe `Game` guarda o `GameState` num `$state` e expõe `stats = $derived(computeStats(...))`. Como o `computeStats` só lê os níveis das peças, o valor que a tela usa só é recalculado quando o jogador compra algo, e não a cada tick. O núcleo não sabe que está dentro do Svelte: ele recebe um objeto comum e o altera, e o Svelte percebe a mudança.
+
+## 7. Save versionado
+
+O save é um JSON com um campo `v` (versão). Quando o formato mudar (por exemplo, a v0.2 com o cache), funciona como uma **migração de banco de dados**:
+
+1. aumentar `SAVE_VERSION`;
+2. escrever `MIGRATIONS[versão_antiga]`, uma função que transforma o save antigo no novo.
+
+Ao carregar, `migrateSave` aplica as migrações em sequência (1 → 2 → 3…). Um save de versão **mais nova** que o jogo é recusado com erro claro, em vez de corromper o progresso.
+
+A leitura também é tolerante: um campo estragado (texto onde devia ter número, nível negativo…) volta ao valor padrão em vez de derrubar o jogo. Exportar/importar é o mesmo JSON em base64.
+
+## 8. Formatação dos números
+
+- Padrão pt-BR com vírgula, prefixos `k M G T P E Z Y R Q` e, depois do Q, notação científica (`1,23e33`).
+- O **saldo é truncado** (cortado), nunca arredondado para cima: se a tela mostra "10,0 k", o jogador tem pelo menos 10 000.
+- **Taxas e efeitos são arredondados** (`{ round: true }`): 0,1999998 por segundo aparece como "0,2", e não como "0,1".
+
+## 9. Balanceamento da Fase 1
+
+### Método
+
+`npm run sim` joga a Fase 1 sem interface com a estratégia "comprar o que der mais IPS por custo". Antes do oscilador, ele simula 4 cliques por segundo. A simulação é por eventos: como a produção não muda entre compras, ela pula direto para o momento em que a próxima peça fica acessível.
+
+Para achar os custos, rodei uma busca aleatória com refinamento local (~18 000 combinações). A nota de cada combinação considerava as metas, esperas curtas demais (compras em rajada), esperas longas, peças que sobravam sem comprar e um começo ágil. Depois arredondei os valores e conferi no simulador. **Os efeitos das peças são exatamente os do design.** Só os custos mudaram.
+
+### Valores
+
+| Peça | Custo inicial (design) | Crescimento (design) | **Custo final** | **Crescimento final** |
+|---|---|---|---|---|
+| Oscilador de cristal | 10 | — | 10 | — |
+| Clock | 15 | ×1,55 | **1,5** | **×2** |
+| Registradores | 60 | ×3,2 | **75 M** | **×1,6** |
+| Largura de dados | 500 | ×9 | **2,5 k** | **×18** |
+| Pipeline | 250 | ×5 | **30** | **×15** |
+| Previsor de desvio | 20 k | ×8 | **70 k** | **×5** |
+| Superescalar | 150 k | ×12 | **200 M** | **×9** |
+
+Por que mudou:
+
+- **Com os valores do design, a fase durava 12 min e tinha formato ruim.** Os primeiros 7 minutos eram esperas de ~70 s por nível de clock. Depois, os multiplicadores (pipeline, largura, superescalar) deixavam o clock tão barato que as últimas 30 compras aconteciam em 2 minutos.
+- **Clock mais barato no começo, crescimento ×2:** a primeira compra depois do oscilador sai em ~8 s. Com ×2 por nível contra ×1,6 de frequência, o custo do clock acompanha os multiplicadores das outras peças.
+- **Registradores caros:** pela fórmula, eles só fazem diferença quando a CPU começa a esperar a memória (decisão **1a**: só aparecem com a eficiência abaixo de 95%). O preço de 75 M faz com que sejam comprados nos últimos minutos, justamente quando ajudam.
+
+### Resultado (`npm run sim`)
+
+| Meta | Resultado |
+|---|---|
+| primeira compra < 10 s | **2,5 s** (o oscilador, com 10 cliques) |
+| nenhuma espera > 90 s | **72 s** no máximo |
+| Fase 1 em ~20 min | **19,2 min**, 51 compras |
+
+O ritmo fica assim: a maioria das esperas fica entre 10 e 30 s no começo e no meio, e os últimos níveis de clock levam de 45 a 72 s, quando a memória vira o gargalo. O card "?" aparece aos 17 min e a fase termina aos 19 min, quando a eficiência cai abaixo de 40% com o clock em ~5 MHz.
+
+O teste `src/sim/pacing.test.ts` roda o mesmo simulador. Se alguém mudar um número e quebrar as metas, o teste falha (e o deploy também, porque o CI roda `npm run sim`).
+
+## 10. Decisões combinadas
+
+| Decisão | Escolha |
+|---|---|
+| Registradores no começo não têm efeito | **1a:** só aparecem quando a eficiência cai abaixo de 95% |
+| Botão Janelinha no navegador | **2a:** janela flutuante (Document Picture-in-Picture), com troca de layout na mesma aba como alternativa |
+| Pipeline de 1 a 5 etapas | só o IF desenhado no começo; ID, EX, MEM e WB tracejados |
+| Registradores de 1 a 32 | 8 caixas (R0–R7); 16 e 32 viram bancos empilhados atrás ("×2", "×4") |
+| Largura de 4 a 64 bits | uma linha a mais no barramento por nível |
+| Tela | desenho em 1280×800 escalado para caber; abaixo de 700 px, janelinha |
+| Tela "Em breve: Cache" | pode ser fechada; o jogo continua |
+| Commits | Conventional Commits em inglês |
+| Caminho do site | `/idle-pipeline/` também no `npm run dev` (igual ao GitHub Pages) |
