@@ -92,6 +92,7 @@ export const ptBR = {
     soon: 'em breve',
     aria: 'Peça desconhecida: em breve',
     phaseDone: (n: number) => `Fase ${n} completa`,
+    allBought: 'Todas as peças compradas',
     comingSoonTitle: 'Em breve: Cache',
     comingSoonBody:
       'Teu processador ficou tão rápido que passa a maior parte do tempo esperando a memória. A próxima peça é uma memória pequena e rápida, bem do lado da CPU: o cache.',

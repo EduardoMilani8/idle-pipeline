@@ -4,7 +4,7 @@
 import { CLICK_GAIN, CLICK_PRODUCTION_SECONDS, OFFLINE_CAP_SECONDS } from './constants';
 import { D, Decimal } from './decimal';
 import type { PhaseLogic, UpgradeDef } from './phase';
-import { getLevel, type GameState } from './state';
+import { getLevel, setFlag, type GameState } from './state';
 import { baseStats, deriveStats, type Stats } from './stats';
 
 export function unlockedPhases(state: GameState, phases: readonly PhaseLogic[]): PhaseLogic[] {
@@ -18,10 +18,21 @@ export function computeStats(state: GameState, phases: readonly PhaseLogic[]): S
   return deriveStats(stats);
 }
 
+/** Flag set once every (non-endless) piece of a phase is at its max level. */
+export const allBoughtFlag = (phaseId: string) => `${phaseId}.allBought`;
+
+/** Every upgrade of the phase that is not `endless` is at its max level. */
+export function allUpgradesBought(state: GameState, phase: PhaseLogic): boolean {
+  return phase.upgrades.every((def) => def.endless === true || getLevel(state, def.id) >= def.maxLevel);
+}
+
 /** Lets each phase record sticky flags. Call after loading and after each purchase. */
 export function updateProgress(state: GameState, phases: readonly PhaseLogic[]): Stats {
   const stats = computeStats(state, phases);
-  for (const phase of unlockedPhases(state, phases)) phase.updateProgress(state, stats);
+  for (const phase of unlockedPhases(state, phases)) {
+    phase.updateProgress(state, stats);
+    if (allUpgradesBought(state, phase)) setFlag(state, allBoughtFlag(phase.id));
+  }
   return stats;
 }
 

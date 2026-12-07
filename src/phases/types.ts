@@ -68,3 +68,6 @@ export interface PhaseModule extends PhaseLogic {
 
 /** Flag set once the player has closed the "coming soon" screen of a phase. */
 export const comingSoonSeenFlag = (phaseId: string) => `${phaseId}.comingSoonSeen`;
+
+/** Same, for the second showing, after every piece has been bought. */
+export const allBoughtSeenFlag = (phaseId: string) => `${phaseId}.allBoughtSeen`;

@@ -7,6 +7,8 @@ import {
   applyOffline,
   buyUpgrade,
   clickClock,
+  allBoughtFlag,
+  allUpgradesBought,
   clickGain,
   computeOffline,
   computeStats,
@@ -165,6 +167,16 @@ describe('progress flags', () => {
     expect(state.flags[CPU_FLAGS.registersRevealed]).toBe(true);
     expect(state.flags[CPU_FLAGS.cacheTeaser]).toBe(true);
     expect(phases[0].isComplete(state)).toBe(true);
+  });
+
+  it('marks the phase when every piece but the endless clock is maxed', () => {
+    const state = stateWith({ [CPU.pipeline]: 4, [CPU.width]: 4, [CPU.registers]: 5, [CPU.predictor]: 2 }, 1e40);
+    expect(allUpgradesBought(state, phases[0])).toBe(false);
+    state.levels[CPU.superscalar] = 1;
+    expect(buyUpgrade(state, phases, CPU.superscalar)).toBe('bought');
+    expect(allUpgradesBought(state, phases[0])).toBe(true);
+    expect(state.flags[allBoughtFlag('cpu')]).toBe(true);
+    expect(state.levels[CPU.clock] ?? 0).toBeLessThan(45);
   });
 
   it('keeps flags once set, even if efficiency recovers', () => {

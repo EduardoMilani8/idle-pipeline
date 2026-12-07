@@ -13,6 +13,11 @@ export interface UpgradeDef {
   baseCost: DecimalSource;
   /** Each level costs `costGrowth` times the previous one. */
   costGrowth: number;
+  /**
+   * Not needed to count as "every piece bought" (the clock: its last levels
+   * would take days of production).
+   */
+  endless?: boolean;
   /** Whether the card appears in the market at all. */
   isRevealed(state: GameState): boolean;
   /** Whether its requirements are met (revealed but unavailable = locked card). */

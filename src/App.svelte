@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
+  import { allBoughtFlag } from './core/engine';
   import { hasFlag } from './core/state';
+  import { t } from './i18n';
   import { currentPhase, phaseNumber } from './phases/registry';
-  import { comingSoonSeenFlag } from './phases/types';
+  import { allBoughtSeenFlag, comingSoonSeenFlag } from './phases/types';
   import ClockButton from './ui/ClockButton.svelte';
   import ComingSoon from './ui/ComingSoon.svelte';
   import DebugPanel from './ui/DebugPanel.svelte';
@@ -19,9 +21,21 @@
   const reduceMotion = $derived(game.state.settings.reduceMotion || prefersReducedMotion.current);
 
   const teaser = $derived(phase.nextPhase?.isTeased(game.state) ? phase.nextPhase : null);
-  const showComingSoon = $derived(
-    !!phase.nextPhase && phase.isComplete(game.state) && !hasFlag(game.state, comingSoonSeenFlag(phase.id)),
+  // The "coming soon" screen shows up twice: when the bottleneck is reached
+  // (phase complete) and when every piece has been bought. Each one once.
+  const completePending = $derived(phase.isComplete(game.state) && !hasFlag(game.state, comingSoonSeenFlag(phase.id)));
+  const allBoughtPending = $derived(
+    hasFlag(game.state, allBoughtFlag(phase.id)) && !hasFlag(game.state, allBoughtSeenFlag(phase.id)),
   );
+  const comingSoonLabel = $derived(
+    completePending ? t.teaser.phaseDone(phaseNumber(phase)) : allBoughtPending ? t.teaser.allBought : null,
+  );
+
+  function closeComingSoon() {
+    // Both at once (the last piece also hit the bottleneck): one screen is enough.
+    if (completePending) game.acknowledge(comingSoonSeenFlag(phase.id));
+    if (allBoughtPending) game.acknowledge(allBoughtSeenFlag(phase.id));
+  }
 
   onMount(() => game.start());
   onDestroy(() => game.stop());
@@ -40,13 +54,8 @@
     {teaser}
     {reduceMotion}
   />
-  {#if showComingSoon && phase.nextPhase}
-    <ComingSoon
-      teaser={phase.nextPhase}
-      phaseNumber={phaseNumber(phase)}
-      Preview={phase.nextPhase.Preview}
-      oncontinue={() => game.acknowledge(comingSoonSeenFlag(phase.id))}
-    />
+  {#if comingSoonLabel && phase.nextPhase}
+    <ComingSoon teaser={phase.nextPhase} label={comingSoonLabel} Preview={phase.nextPhase.Preview} oncontinue={closeComingSoon} />
   {/if}
 </Stage>
 

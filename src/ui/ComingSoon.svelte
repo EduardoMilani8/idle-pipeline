@@ -9,12 +9,13 @@
 
   interface Props {
     teaser: NextPhaseTeaser;
-    phaseNumber: number;
+    /** Small caps line above the title ("Fase 1 completa"). */
+    label: string;
     Preview?: Component;
     oncontinue: () => void;
   }
 
-  let { teaser, phaseNumber, Preview, oncontinue }: Props = $props();
+  let { teaser, label, Preview, oncontinue }: Props = $props();
 
   let button: HTMLButtonElement | undefined = $state();
   $effect(() => button?.focus());
@@ -29,7 +30,7 @@
 <div class="fundo" aria-hidden="true"></div>
 <div class="folha" role="dialog" aria-modal="true" aria-labelledby="coming-soon-title" aria-describedby="coming-soon-body">
   <div class="texto">
-    <p class="rotulo">{t.teaser.phaseDone(phaseNumber)}</p>
+    <p class="rotulo">{label}</p>
     <h2 id="coming-soon-title">{teaser.title}</h2>
     <p id="coming-soon-body" class="corpo">{teaser.body}</p>
   </div>

@@ -79,6 +79,7 @@ export function createPhase1Logic(b: Phase1Balance = PHASE1_BALANCE): PhaseLogic
       maxLevel: b.clock.maxLevel,
       baseCost: b.clock.baseCost,
       costGrowth: b.clock.costGrowth,
+      endless: true,
       isRevealed: afterOscillator,
       isAvailable: afterOscillator,
     },
