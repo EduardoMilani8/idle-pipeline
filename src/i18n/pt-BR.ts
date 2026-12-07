@@ -101,6 +101,14 @@ export const ptBR = {
 
   settings: {
     title: 'Ajustes',
+    back: 'Voltar',
+    saved: (when: string) => `salvo automaticamente · ${when}`,
+    justNow: 'agora há pouco',
+    reduceMotionHint: 'deixa o desenho parado',
+    exportTitle: 'Exportar',
+    importTitle: 'Importar',
+    importDone: 'Save carregado!',
+    dangerTitle: 'Zona de perigo',
     close: 'Fechar os ajustes',
     reduceMotion: 'Reduzir animações',
     datasheet: 'Ver o datasheet',
@@ -121,28 +129,36 @@ export const ptBR = {
 
   datasheet: {
     title: 'Datasheet',
-    formula: 'IPS = frequência × IPC × eficiência da memória × largura',
+    intro: 'A conta que o jogo faz, com os valores de agora.',
+    formula: 'IPS = frequência × IPC × eficiência da memória × multiplicador',
+    efficiencyFormula: 'eficiência = 1 / (1 + acessos × ciclos de espera)',
+    waitFormula: 'ciclos de espera = latência × frequência',
+    noClock: 'sem clock automático: tu é o clock',
     frequency: 'frequência',
     ipc: 'IPC',
     accesses: 'acessos à memória por instrução',
     latency: 'latência da memória',
     waitCycles: 'ciclos de espera por acesso',
     efficiency: 'eficiência da memória',
-    width: 'multiplicador da largura',
+    width: 'multiplicador (largura de dados)',
     ips: 'instruções por segundo',
   },
 
   offline: {
-    title: 'Relatório',
+    title: 'Relatório de execução',
     away: 'tempo fora',
     executed: 'instruções executadas',
-    capped: (cap: string) => `(o limite é ${cap})`,
+    capped: (cap: string) => `(a produção offline vai até ${cap})`,
     continue: 'Continuar',
   },
 
   mini: {
     nextPiece: 'Próxima peça:',
     back: 'Abrir o jogo',
+    market: 'Mercado',
+    ready: 'dá pra comprar!',
+    allDone: 'todas as peças compradas',
+    progressAria: (name: string, percent: string) => `Próxima peça: ${name}, ${percent} do custo`,
   },
 };
 

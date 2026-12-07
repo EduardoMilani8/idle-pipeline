@@ -60,6 +60,8 @@ export interface PhaseModule extends PhaseLogic {
   theme: ThemeTokens;
   /** The drawing of this phase (Phase 1: the CPU in pencil). */
   View: Component<PhaseViewProps>;
+  /** The small drawing for the mini window. */
+  MiniView: Component<PhaseViewProps>;
   /** Market card texts for one of this phase's upgrades. */
   describeUpgrade(status: UpgradeStatus): UpgradeTexts;
   /** What comes after this phase, if anything. */

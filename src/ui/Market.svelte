@@ -22,6 +22,8 @@
     teaser?: NextPhaseTeaser | null;
     reduceMotion?: boolean;
     open?: boolean;
+    /** Narrow screens: no tab (the mini view has a button), full-screen drawer. */
+    compact?: boolean;
   }
 
   let {
@@ -32,6 +34,7 @@
     teaser = null,
     reduceMotion = false,
     open = $bindable(false),
+    compact = false,
   }: Props = $props();
 
   /** Revealed cards; finished ones go to the end of the list. */
@@ -56,6 +59,11 @@
     closeButton?.focus();
   }
 
+  // Opened from outside (the mini view's "Mercado" button).
+  $effect(() => {
+    if (open && !listShown) openMarket();
+  });
+
   function closeMarket() {
     if (!open) return;
     open = false;
@@ -73,7 +81,7 @@
 
 <svelte:window {onkeydown} />
 
-<button
+{#if !compact}<button
   bind:this={tabButton}
   type="button"
   class="aba"
@@ -86,11 +94,12 @@
 </button>
 {#if buyable > 0 && !open}
   <span class="badge" aria-hidden="true">{buyable}</span>
-{/if}
+{/if}{/if}
 
 <button
   type="button"
   class="fundo"
+  class:compact
   class:shown={open}
   tabindex="-1"
   aria-label={t.market.close}
@@ -100,6 +109,7 @@
 <div
   class="gaveta"
   class:open
+  class:compact
   role="dialog"
   aria-modal="true"
   aria-labelledby="market-title"
@@ -222,6 +232,20 @@
   }
   .gaveta.open {
     transform: translateX(0);
+  }
+
+  /* Narrow screens: the drawer takes the whole window. */
+  .gaveta.compact {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    z-index: 5;
+    padding: 24px 20px;
+    border-left: 0;
+  }
+  .fundo.compact {
+    position: fixed;
+    z-index: 5;
   }
 
   .header {

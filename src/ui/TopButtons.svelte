@@ -11,13 +11,13 @@
 </script>
 
 <div class="buttons">
-  <button type="button" class="icon" aria-label={t.hud.miniWindow} onclick={onMiniWindow}>
+  <button type="button" class="icon" aria-label={t.hud.miniWindow} title={t.hud.miniWindow} onclick={onMiniWindow}>
     <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
       <rect x="2" y="3" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
       <rect x="10" y="10" width="7" height="6" fill="currentColor" />
     </svg>
   </button>
-  <button type="button" class="icon" aria-label={t.hud.settings} onclick={onSettings}>
+  <button type="button" class="icon" aria-label={t.hud.settings} title={t.hud.settings} onclick={onSettings}>
     <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
       <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
         <line x1="3" y1="6" x2="19" y2="6" />
