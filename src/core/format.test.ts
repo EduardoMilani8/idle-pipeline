@@ -14,6 +14,9 @@ describe('formatNumber', () => {
     expect(formatNumber(0)).toBe('0');
     expect(formatNumber(0.2)).toBe('0,2');
     expect(formatNumber(9.99)).toBe('9,9');
+    expect(formatNumber(5)).toBe('5');
+    expect(formatNumber(5.04)).toBe('5');
+    expect(formatNumber(5.2)).toBe('5,2');
     expect(formatNumber(42)).toBe('42');
     expect(formatNumber(999)).toBe('999');
     expect(formatNumber(1000)).toBe('1,00 k');
@@ -52,7 +55,7 @@ describe('formatNumber', () => {
 
 describe('other formats', () => {
   it('formats frequencies', () => {
-    expect(formatHz(1)).toBe('1,0 Hz');
+    expect(formatHz(1)).toBe('1 Hz');
     expect(formatHz(2.56)).toBe('2,6 Hz');
     expect(formatHz(1.25e6)).toBe('1,25 MHz');
     expect(formatHz(3.4e9)).toBe('3,40 GHz');

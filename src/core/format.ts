@@ -28,7 +28,7 @@ function withComma(value: number, digits: number, round: boolean): string {
 
 /**
  * Digits after the comma for a mantissa in [1, 1000).
- * Below 1000 (group 0): "0,2", "9,9", "512". With a prefix: "1,25 k", "96,4 k", "512 k".
+ * Below 1000 (group 0): "0,2", "9,9", "5", "512". With a prefix: "1,25 k", "96,4 k", "512 k".
  */
 function digitsFor(mantissa: number, group: number): number {
   if (group === 0) return mantissa < 10 ? 1 : 0;
@@ -39,8 +39,10 @@ function digitsFor(mantissa: number, group: number): number {
 
 /** Formats a mantissa, re-picking the digits when rounding crosses 10 or 100 (9,996 → "10,0"). */
 function formatMantissa(mantissa: number, group: number, round: boolean): string {
-  const digits = digitsFor(mantissa, group);
-  return withComma(mantissa, digitsFor(cut(mantissa, digits, round), group), round);
+  const digits = digitsFor(cut(mantissa, digitsFor(mantissa, group), round), group);
+  const text = withComma(mantissa, digits, round);
+  // Whole numbers below 10 read "5", not "5,0" (but "5,2" keeps its decimal).
+  return group === 0 && text.endsWith(`${DECIMAL_SEPARATOR}0`) ? text.slice(0, -2) : text;
 }
 
 export interface FormattedParts {
