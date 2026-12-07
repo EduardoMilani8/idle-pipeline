@@ -5,7 +5,6 @@
 -->
 <script lang="ts">
   import type { OfflineResult } from '../core/engine';
-  import { OFFLINE_CAP_SECONDS } from '../core/constants';
   import { formatDuration, formatNumber } from '../core/format';
   import { t } from '../i18n';
   import Overlay from './Overlay.svelte';
@@ -27,7 +26,7 @@
     '='.repeat(COLUMNS),
     line(t.offline.away, formatDuration(report.awaySeconds)),
     line(t.offline.executed, formatNumber(report.gained)),
-    ...(report.capped ? [t.offline.capped(formatDuration(OFFLINE_CAP_SECONDS))] : []),
+    ...(report.capped ? [t.offline.capped(formatDuration(report.capSeconds))] : []),
     '='.repeat(COLUMNS),
   ]);
 

@@ -2,7 +2,10 @@
 export const TICKS_PER_SECOND = 10;
 export const TICK_SECONDS = 1 / TICKS_PER_SECOND;
 
-/** Offline production is credited for at most 2 hours (raised by No-break in v0.4). */
+/**
+ * Base limit of offline production: 2 hours. It is a stat (Stats.offlineCapSeconds),
+ * so an upgrade such as the No-break (v0.4) can raise it in its applyStats.
+ */
 export const OFFLINE_CAP_SECONDS = 2 * 60 * 60;
 
 /** Shorter absences are credited silently, without the printed report. */

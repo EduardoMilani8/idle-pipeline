@@ -20,7 +20,7 @@ import {
   upgradeCost,
 } from './engine';
 import { createInitialState, type GameState } from './state';
-import { baseStats, deriveStats } from './stats';
+import { baseStats, deriveStats, type Stats } from './stats';
 
 const phases = [createPhase1Logic()];
 
@@ -261,6 +261,16 @@ describe('offline progress', () => {
     expect(result.awaySeconds).toBe(18_000);
     expect(result.creditedSeconds).toBe(7200);
     expect(result.gained.toNumber()).toBeCloseTo(ips * 7200, 3);
+  });
+
+  it('takes the limit from the stats, so an upgrade (the No-break) can raise it', () => {
+    const noBreak = createPhase1Logic();
+    const withNoBreak = { ...noBreak, applyStats: (s: GameState, st: Stats) => ({ ...noBreak.applyStats(s, st), offlineCapSeconds: 8 * 3600 }) };
+    const state = stateWith({ [CPU.clock]: 10 });
+    const result = computeOffline(state, [withNoBreak], 5 * 3600);
+    expect(result.capSeconds).toBe(8 * 3600);
+    expect(result.capped).toBe(false);
+    expect(result.creditedSeconds).toBe(5 * 3600);
   });
 
   it('ignores negative or broken time (clock changed backwards)', () => {

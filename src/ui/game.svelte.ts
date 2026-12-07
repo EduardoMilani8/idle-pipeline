@@ -152,6 +152,7 @@ export class Game {
       ? {
           awaySeconds: previous.awaySeconds + result.awaySeconds,
           creditedSeconds: previous.creditedSeconds + result.creditedSeconds,
+          capSeconds: result.capSeconds,
           capped: previous.capped || result.capped,
           gained: previous.gained.add(result.gained),
         }

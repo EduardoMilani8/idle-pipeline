@@ -8,6 +8,7 @@
 // Phase 1 has no cache, so every access is a miss (miss_rate = 1). When the
 // clock is slow the wait is negligible; in the MHz range the CPU spends most of
 // its time waiting for memory. That is the "memory wall" that drives the game.
+import { OFFLINE_CAP_SECONDS } from './constants';
 import { D, Decimal, ONE, ZERO } from './decimal';
 
 export interface Stats {
@@ -23,6 +24,8 @@ export interface Stats {
   memMissRate: number;
   /** Everything else that multiplies production (data width, later cores…). */
   multiplier: Decimal;
+  /** How long offline production lasts. Upgrades (No-break, v0.4) can raise it. */
+  offlineCapSeconds: number;
 
   // Derived by deriveStats():
   /** Cycles the CPU waits for each memory access. */
@@ -42,6 +45,7 @@ export function baseStats(): Stats {
     memLatencySeconds: 0,
     memMissRate: 1,
     multiplier: ONE,
+    offlineCapSeconds: OFFLINE_CAP_SECONDS,
     waitCycles: 0,
     memEfficiency: 1,
     ips: ZERO,

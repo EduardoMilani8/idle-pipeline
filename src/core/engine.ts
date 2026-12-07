@@ -1,7 +1,7 @@
 // Game rules that do not depend on any specific phase: computing stats,
 // ticking, clicking, buying and offline progress. Everything here is pure
 // TypeScript with no DOM, so the simulator and the tests run it directly.
-import { CLICK_GAIN, CLICK_PRODUCTION_SECONDS, OFFLINE_CAP_SECONDS } from './constants';
+import { CLICK_GAIN, CLICK_PRODUCTION_SECONDS } from './constants';
 import { D, Decimal } from './decimal';
 import type { PhaseLogic, UpgradeDef } from './phase';
 import { getLevel, setFlag, type GameState } from './state';
@@ -168,28 +168,35 @@ export interface OfflineResult {
   awaySeconds: number;
   /** Time actually credited (away time limited by the cap). */
   creditedSeconds: number;
+  /** The limit that applied (2 h by default, more with the No-break). */
+  capSeconds: number;
   capped: boolean;
   gained: Decimal;
 }
 
-/** Offline production: current IPS × time away (at most `capSeconds`), at 100%. */
+/**
+ * Offline production: current IPS × time away, at 100%, for at most the
+ * limit in the stats (`offlineCapSeconds`). `capSeconds` overrides it.
+ */
 export function computeOffline(
   state: GameState,
   phases: readonly PhaseLogic[],
   awaySeconds: number,
-  capSeconds: number = OFFLINE_CAP_SECONDS,
+  capSeconds?: number,
 ): OfflineResult {
+  const stats = computeStats(state, phases);
+  const cap = capSeconds ?? stats.offlineCapSeconds;
   const away = Math.max(0, Number.isFinite(awaySeconds) ? awaySeconds : 0);
-  const creditedSeconds = Math.min(away, capSeconds);
-  const gained = computeStats(state, phases).ips.mul(creditedSeconds);
-  return { awaySeconds: away, creditedSeconds, capped: away > capSeconds, gained };
+  const creditedSeconds = Math.min(away, cap);
+  const gained = stats.ips.mul(creditedSeconds);
+  return { awaySeconds: away, creditedSeconds, capSeconds: cap, capped: away > cap, gained };
 }
 
 export function applyOffline(
   state: GameState,
   phases: readonly PhaseLogic[],
   awaySeconds: number,
-  capSeconds: number = OFFLINE_CAP_SECONDS,
+  capSeconds?: number,
 ): OfflineResult {
   const result = computeOffline(state, phases, awaySeconds, capSeconds);
   produce(state, result.gained);
