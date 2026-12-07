@@ -14,6 +14,7 @@ import {
   computeStats,
   findUpgrade,
   isManualClock,
+  nextUpgrade,
   normalizeLevels,
   tick,
   upgradeCost,
@@ -146,6 +147,25 @@ describe('upgrades', () => {
 
   it('returns "unknown" for an id that does not exist', () => {
     expect(buyUpgrade(stateWith({}, 1e9), phases, 'cpu.nope')).toBe('unknown');
+  });
+
+  it('points the mini window at the cheapest piece still to buy', () => {
+    expect(nextUpgrade(createInitialState(0), phases)?.def.id).toBe(CPU.oscillator);
+    // After the oscillator: clock (1,5) is cheaper than pipeline (30) and width (2,5 k).
+    expect(nextUpgrade(stateWith({}), phases)?.def.id).toBe(CPU.clock);
+    // Locked pieces (predictor needs 5 stages) are skipped: width (2,5 k) beats pipeline (6,75 k).
+    const midGame = stateWith({ [CPU.clock]: 40, [CPU.pipeline]: 2 });
+    expect(nextUpgrade(midGame, phases)?.def.id).toBe(CPU.width);
+    // Nothing left when every piece is at its max.
+    const done = stateWith({
+      [CPU.clock]: 45,
+      [CPU.pipeline]: 4,
+      [CPU.width]: 4,
+      [CPU.registers]: 5,
+      [CPU.predictor]: 2,
+      [CPU.superscalar]: 2,
+    });
+    expect(nextUpgrade(done, phases)).toBeNull();
   });
 
   it('clamps saved levels that exceed the current max', () => {

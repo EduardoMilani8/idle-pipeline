@@ -112,6 +112,19 @@ export function listUpgrades(state: GameState, phases: readonly PhaseLogic[]): U
   );
 }
 
+/**
+ * The next piece to aim for (mini window progress bar): the cheapest one that
+ * can be bought now or later (revealed, requirements met, not maxed).
+ */
+export function nextUpgrade(state: GameState, phases: readonly PhaseLogic[]): UpgradeStatus | null {
+  let best: UpgradeStatus | null = null;
+  for (const status of listUpgrades(state, phases)) {
+    if (!status.revealed || !status.available || status.maxed) continue;
+    if (!best || status.cost.lt(best.cost)) best = status;
+  }
+  return best;
+}
+
 export function findUpgrade(phases: readonly PhaseLogic[], id: string): UpgradeDef | undefined {
   for (const phase of phases) {
     const def = phase.upgrades.find((u) => u.id === id);

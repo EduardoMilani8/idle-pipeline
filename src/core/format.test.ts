@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { D } from './decimal';
-import { formatDuration, formatHz, formatNumber, formatPercent } from './format';
+import { formatDecimal, formatDuration, formatHz, formatNumber, formatPercent, formatSmall } from './format';
 
 describe('formatNumber', () => {
   it('uses the pt-BR decimal comma and computing prefixes', () => {
@@ -59,6 +59,20 @@ describe('other formats', () => {
     expect(formatHz(2.56)).toBe('2,6 Hz');
     expect(formatHz(1.25e6)).toBe('1,25 MHz');
     expect(formatHz(3.4e9)).toBe('3,40 GHz');
+  });
+
+  it('formats plain decimals for the datasheet', () => {
+    expect(formatDecimal(0.45)).toBe('0,45');
+    expect(formatDecimal(0.8)).toBe('0,8');
+    expect(formatDecimal(3.328, 2)).toBe('3,33');
+    expect(formatDecimal(16)).toBe('16');
+  });
+
+  it('keeps tiny values visible', () => {
+    expect(formatSmall(0)).toBe('0');
+    expect(formatSmall(0.00472)).toBe('0,0047');
+    expect(formatSmall(0.5)).toBe('0,5');
+    expect(formatSmall(5.44)).toBe('5,4');
   });
 
   it('formats percentages', () => {

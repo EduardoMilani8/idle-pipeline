@@ -95,6 +95,22 @@ export function formatUnit(input: DecimalSource, unit: string, options: FormatOp
   return `${value} ${prefix}${unit}`;
 }
 
+/** A plain decimal with a comma, rounded: formatDecimal(0.45, 2) → "0,45"; trailing zeros dropped ("0,8"). */
+export function formatDecimal(value: number, maxDigits = 2): string {
+  const rounded = Number(value.toFixed(maxDigits));
+  return String(rounded).replace('.', DECIMAL_SEPARATOR);
+}
+
+/**
+ * Small quantities keep two significant digits ("0,0047"), so the datasheet
+ * shows that a tiny wait is not zero. From 1 on, like formatNumber with rounding.
+ */
+export function formatSmall(value: number): string {
+  if (value === 0) return '0';
+  if (Math.abs(value) >= 1) return formatNumber(value, { round: true });
+  return String(Number(value.toPrecision(2))).replace('.', DECIMAL_SEPARATOR);
+}
+
 /** Frequencies are rounded: 1,6 Hz × 1,6 = "2,6 Hz". */
 export function formatHz(hz: DecimalSource): string {
   return formatUnit(hz, 'Hz', { round: true });
