@@ -18,6 +18,42 @@ export const ptBR = {
       toSpend: (amount: string) => `${amount} instruções pra gastar`,
       cost: (cost: string) => `${cost} instruções`,
     },
+    silicon: {
+      perSecond: (rate: string) => `silício · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} de silício pra gastar`,
+      cost: (cost: string) => `${cost} de silício`,
+    },
+  },
+
+  /** Era 0: raw materials, a production line drawn in charcoal. */
+  materia: {
+    ariaLabel:
+      'A linha de produção desenhada a carvão: extração, forno a arco, purificação, cristal e fatiamento, ligados por uma esteira',
+    stations: {
+      extracao: 'EXTRAÇÃO',
+      forno: 'FORNO A ARCO',
+      purificacao: 'PURIFICAÇÃO',
+      cristal: 'CRISTAL',
+      fatiamento: 'FATIAMENTO',
+    },
+    short: { extracao: 'EXT', forno: 'FOR', purificacao: 'PUR', cristal: 'CRI', fatiamento: 'FAT' },
+    level: (n: number) => `nv. ${n}`,
+    rate: (rate: string) => `${rate}/s`,
+    bottleneck: '← gargalo',
+    /** What leaves each station, written under the conveyor. */
+    output: {
+      extracao: 'areia',
+      forno: 'silício bruto',
+      purificacao: 'polissilício',
+      cristal: 'lingote',
+      fatiamento: 'wafers',
+    },
+    note: 'a linha anda no ritmo da etapa mais lenta',
+    conveyor: 'esteira',
+    lens: (mm: number, purity: string) => `Ø ${mm} mm · ${purity}`,
+    lensSize: (mm: number) => `Ø ${mm} mm`,
+    hint: ['tu és a pá:', 'cava a areia ↓'],
+    clickAria: (gain: string) => `Cavar areia: +${gain} de silício`,
   },
 
   hud: {
@@ -63,6 +99,39 @@ export const ptBR = {
   },
 
   upgrades: {
+    'materia.esteira': {
+      name: 'Esteira',
+      effect: 'a linha anda sozinha',
+    },
+    'materia.extracao': {
+      name: 'Extração',
+      effect: (from: string, to: string) => `${from} → ${to}`,
+    },
+    'materia.forno': {
+      name: 'Forno a arco',
+      effect: (from: string, to: string) => `${from} → ${to}`,
+    },
+    'materia.purificacao': {
+      name: 'Purificação',
+      effect: (from: string, to: string) => `${from} → ${to}`,
+    },
+    'materia.cristal': {
+      name: 'Puxador de cristal',
+      effect: (from: string, to: string) => `${from} → ${to}`,
+    },
+    'materia.fatiamento': {
+      name: 'Serra de fio',
+      effect: (from: string, to: string) => `${from} → ${to}`,
+    },
+    'materia.pureza': {
+      name: 'Pureza',
+      effect: (from: number, to: number) => `${from} → ${to} noves, purif. −18%`,
+    },
+    'materia.diametro': {
+      name: 'Diâmetro do wafer',
+      effect: (from: number, to: number) => `${from} → ${to} mm`,
+      requirement: (level: number) => `precisa do cristal nv. ${level}`,
+    },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
       effect: (hz: string) => `clock automático: ${hz}`,
@@ -139,6 +208,26 @@ export const ptBR = {
     resetNo: 'Cancelar',
   },
 
+  /** Moving on to the next era. */
+  transition: {
+    ready: 'pronto!',
+    readyAria: (name: string) => `${name}: pronto para seguir`,
+    open: (name: string) => `Ver o ${name}`,
+    later: 'Ainda não',
+    piece: 'O que tu levas',
+    bonus: (multiplier: string) => `bônus no Processador: produção ×${multiplier}`,
+    materia: {
+      name: 'Primeiro wafer',
+      effect: 'o wafer está perfeito, mas liso',
+      title: 'Primeiro wafer',
+      body: 'O silício está puro e o wafer está cortado e polido como um espelho. Mas um wafer liso não computa nada: é hora de desenhar o que vai ser gravado nele.',
+      wafer: (mm: number) => `wafer de ${mm} mm`,
+      purity: (pct: string, nines: number) => `${pct} de pureza (${nines} noves)`,
+      later: 'Ficar mais um pouco vale a pena: mais noves e um wafer maior rendem um bônus no Processador.',
+      confirm: 'Seguir para o Processador',
+    },
+  },
+
   datasheet: {
     title: 'Datasheet',
     intro: 'A conta que o jogo faz, com os valores de agora.',
@@ -154,6 +243,19 @@ export const ptBR = {
     efficiency: 'eficiência da memória',
     width: 'multiplicador (largura de dados)',
     ips: 'instruções por segundo',
+    materia: {
+      intro: 'A conta que a linha faz, com os valores de agora.',
+      formula: 'produção = estação mais lenta × aproveitamento',
+      yieldFormula: 'aproveitamento = (1 − sucata) × borda aproveitada',
+      purityNote: 'cada nove de pureza: menos sucata, purificação 18% mais lenta',
+      bottleneck: '← gargalo',
+      purity: 'pureza',
+      scrap: 'sucata',
+      edge: 'borda aproveitada',
+      yield: 'aproveitamento',
+      production: 'silício por segundo',
+      noLine: 'a linha ainda não anda: tu és a pá',
+    },
   },
 
   offline: {

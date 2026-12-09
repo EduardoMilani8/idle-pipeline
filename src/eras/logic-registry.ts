@@ -4,5 +4,7 @@
 // route (docs/design/ROTA.md).
 import type { AnyEraLogic } from '../core/era';
 import { cpuLogic } from './cpu/logic';
+import { materiaLogic } from './materia/logic';
 
-export const ERA_LOGICS: readonly AnyEraLogic[] = [cpuLogic];
+/** Era 1 (transistor) is not built yet: the first wafer leads straight to the processor. */
+export const ERA_LOGICS: readonly AnyEraLogic[] = [materiaLogic, cpuLogic];

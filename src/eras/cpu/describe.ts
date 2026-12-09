@@ -1,4 +1,4 @@
-// Turns a Phase 1 upgrade status into the texts its market card shows.
+// Turns a processor era upgrade status into the texts its market card shows.
 import type { UpgradeStatus } from '../../core/engine';
 import { formatHz } from '../../core/format';
 import { t } from '../../i18n';
@@ -38,6 +38,7 @@ export function describeUpgrade(status: UpgradeStatus): UpgradeTexts {
   return {
     name: texts?.name ?? status.def.id,
     effect: status.maxed ? t.market.complete : nextEffect(status.def.id, status.level),
-    requirement: !status.available && texts && 'requirement' in texts ? texts.requirement : null,
+    requirement:
+      !status.available && texts && 'requirement' in texts && typeof texts.requirement === 'string' ? texts.requirement : null,
   };
 }

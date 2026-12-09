@@ -18,9 +18,9 @@ function memoryStorage(initial: Record<string, string> = {}): SaveStorage & { da
   };
 }
 
-/** A save written at `savedAt` with the oscillator and some clock. */
+/** A save written at `savedAt`, in the processor era, with the oscillator and some clock. */
 function savedGame(savedAt: number) {
-  const state = createInitialState(0);
+  const state = createInitialState(0, 'cpu');
   state.levels = { [CPU.oscillator]: 1, [CPU.clock]: 10 };
   state.balance = D(100);
   const ips = computeStats(state, ERA_LOGICS).production.toNumber();

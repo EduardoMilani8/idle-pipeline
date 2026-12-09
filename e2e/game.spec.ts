@@ -1,7 +1,28 @@
 import { expect, test } from '@playwright/test';
 import { SAVE_KEY, savedLevels, seedSave } from './helpers';
 
-test('the opening: be the clock, buy the oscillator, production starts', async ({ page }) => {
+test('a new game starts in the sand: dig, buy the conveyor, the line runs', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('tu és a pá:')).toBeVisible();
+  const sand = page.getByRole('button', { name: /Cavar areia/ });
+  for (let i = 0; i < 10; i++) await sand.click();
+  await expect(page.locator('.total')).toHaveText(/10 g/);
+
+  const tab = page.getByRole('button', { name: /Abrir o mercado/ });
+  await expect(tab).toHaveAccessibleName(/dá pra comprar 1 peça/);
+  await tab.click();
+  await page.getByRole('button', { name: /Comprar Esteira por 10 g de silício/ }).click();
+  await expect(page.getByText('OK!')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByText(/^silício · .+ por segundo$/)).toBeVisible();
+  await expect(page.getByText('tu és a pá:')).toBeHidden();
+  await expect(page.getByText('← gargalo')).toBeVisible();
+  await sand.click();
+});
+
+test('the processor opening: be the clock, buy the oscillator, production starts', async ({ page }) => {
+  await seedSave(page, { levels: {} }); // a v0.1 save: migrated into the processor
   await page.goto('./');
   await expect(page.getByText('tu é o clock:')).toBeVisible();
   const crystal = page.getByRole('button', { name: /Bater o clock/ });
@@ -106,7 +127,7 @@ test('settings: datasheet, export, import and reset', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Apagar o progresso' }).click();
   await page.getByRole('button', { name: 'Apagar tudo' }).click();
-  await expect(page.getByText('tu é o clock:')).toBeVisible();
+  await expect(page.getByText('tu és a pá:')).toBeVisible(); // a new game starts in the sand
   expect(await savedLevels(page)).toEqual({});
 });
 
@@ -125,6 +146,7 @@ test('the mini window opens as a floating window that shares the game', async ({
 });
 
 test('layout: tab on the right edge, crystal over the CLOCK block, backdrop closes the market', async ({ page }) => {
+  await seedSave(page, { levels: {} });
   await page.goto('./');
   const tab = (await page.getByRole('button', { name: /Abrir o mercado/ }).boundingBox())!;
   expect(tab.x + tab.width).toBeGreaterThan(1240); // design: right edge at 1250
