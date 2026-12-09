@@ -6,7 +6,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (9 de dezembro de 2026)
 
-- **v0.2.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/ (commit `92cdeee`, deploy com todos os testes passando, inclusive contra o site publicado).
+- **v0.2.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/ (deploy com todos os testes passando, inclusive contra o site publicado).
 - Um jogo novo começa na **Era 0, Matéria-prima**. O "Primeiro wafer" leva direto ao **Processador** (Era 2), porque a Era 1 ainda não existe.
 - **Falta:** o Eduardo testar a v0.2 (lista abaixo) e criar a release `v0.2.0` no GitHub.
 
