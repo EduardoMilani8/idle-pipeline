@@ -66,7 +66,7 @@ A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHu
 ```
 src/
   core/      regras do jogo em TypeScript puro (sem tela): fórmula, compras, offline, save
-  phases/    cada fase é um módulo (regras, números, tema, desenho)
+  eras/      cada era é um módulo (regras, números, tema, desenho)
   ui/        componentes Svelte: tela, mercado, Ajustes, relatório, janelinha
   i18n/      todos os textos do jogo (pt-BR)
   sim/       o simulador de ritmo

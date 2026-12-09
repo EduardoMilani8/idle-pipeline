@@ -2,6 +2,8 @@
 
 Este documento explica **por que** o código é organizado do jeito que é. Ele cresce a cada etapa. Onde ajuda, comparo com Go, Python ou SQL.
 
+> **Nomes:** na v0.1 o jogo tinha "fases". Desde a v0.2 ele é uma sequência de **eras** ([rota](design/ROTA.md)), e a "Fase 1" da v0.1 é a **Era 2, Processador**. As seções escritas na v0.1 (8 a 15) contam a história daquela época; os caminhos de arquivo já estão atualizados.
+
 ## 1. Visão geral
 
 ```
@@ -10,19 +12,21 @@ src/
     decimal.ts     números grandes (break_infinity.js)
     format.ts      "96,4 k", "1,25 MHz", "1 h 05 min"
     state.ts       GameState: tudo que é salvo
-    stats.ts       a fórmula de produção (IPS)
-    phase.ts       as interfaces que cada fase implementa (PhaseLogic, UpgradeDef)
-    engine.ts      regras gerais: tick, clique, compra, offline
+    era.ts         as interfaces que cada era implementa (EraLogic, EraStats, UpgradeDef)
+    engine.ts      regras gerais: era atual, tick, clique, compra, offline, transição de era
     loop.ts        loop de passo fixo (10 ticks/s)
     save.ts        save versionado + migrações + exportar/importar
-  phases/
-    logic-registry.ts   lista das fases (só a lógica)
-    types.ts            PhaseModule = lógica + tema + desenho
-    phase1-cpu/
-      balance.ts   TODOS os números da Fase 1
-      logic.ts     regras da Fase 1 (peças, fórmula, gargalo)
+  eras/
+    logic-registry.ts   as eras na ordem da rota (só a lógica)
+    registry.ts         as mesmas eras com a parte visual
+    types.ts            EraModule = lógica + tema + desenho + textos
+    cpu/                Era 2, Processador
+      balance.ts   TODOS os números da era
+      stats.ts     a fórmula de produção (IPS) e os números da CPU (CpuStats)
+      logic.ts     regras da era (peças, gargalo)
       describe.ts  textos de cada card do mercado
       theme.ts     paleta e fontes
+      index.ts     o EraModule da era (junta tudo)
   sim/pacing.ts    simulador de ritmo (usa o mesmo núcleo)
   ui/              ponte com o Svelte e componentes da tela
   i18n/pt-BR.ts    TODOS os textos do jogo
@@ -33,11 +37,11 @@ e2e/               testes de ponta a ponta no navegador (Playwright)
 As dependências só andam num sentido:
 
 ```
-ui  ──▶  phases  ──▶  core
-sim ──▶  phases  ──▶  core
+ui  ──▶  eras  ──▶  core
+sim ──▶  eras  ──▶  core
 ```
 
-O `core` não importa nada de `phases` nem de `ui`. É como um pacote Go que não conhece quem o chama: quem usa passa o que ele precisa por parâmetro. Por exemplo, `tick(state, phases, dt)` recebe a lista de fases em vez de importá-la.
+O `core` não importa nada de `eras` nem de `ui`. É como um pacote Go que não conhece quem o chama: quem usa passa o que ele precisa por parâmetro. Por exemplo, `tick(state, eras, dt)` recebe a lista de eras em vez de importá-la.
 
 ## 2. Núcleo puro (`core/`)
 
@@ -47,24 +51,24 @@ Tudo que é regra do jogo fica em funções TypeScript comuns, sem tela. Isso d�
 2. **Determinístico:** a mesma entrada dá sempre a mesma saída. Nada de `Math.random()` nem `Date.now()` escondidos: quando o tempo importa, ele vem por parâmetro (`now`, `dt`).
 3. **Reaproveitável:** o simulador (`npm run sim`) roda no Node com exatamente as mesmas regras do jogo. Se o simulador diz que a Fase 1 dura 19 min, é porque o jogo dura 19 min.
 
-## 3. Cada fase é um módulo
+## 3. Cada era é um módulo
 
-Uma fase tem duas metades:
+Uma era tem duas metades:
 
 | Metade | Onde | O que tem | Quem usa |
 |---|---|---|---|
-| `PhaseLogic` | `core/phase.ts` (interface) | peças, `applyStats`, `isUnlocked`, `isComplete`, `updateProgress` | núcleo, simulador, testes, UI |
-| `PhaseModule` | `phases/types.ts` | `PhaseLogic` + `theme` + `View` (componente Svelte) | só a UI |
+| `EraLogic` | `core/era.ts` (interface) | peças, `computeStats`, `updateProgress`, `isComplete`, `transition` | núcleo, simulador, testes, UI |
+| `EraModule` | `eras/types.ts` | `EraLogic` + número na rota, tema, moeda, alvo do clique, desenhos (`View`, `MiniView`), `Datasheet`, textos | só a UI |
 
-O prompt sugeria uma interface única com `View`. Separei em duas porque o simulador roda no Node puro, que não sabe importar arquivos `.svelte`. Assim a lógica de cada fase pode ser usada sem a parte visual.
+Separei em duas porque o simulador roda no Node puro, que não sabe importar arquivos `.svelte`. Assim a lógica de cada era pode ser usada sem a parte visual.
 
-Isso é o padrão **portas e adaptadores** (arquitetura hexagonal): o núcleo define a porta (`PhaseLogic`) e cada fase é um adaptador. Para adicionar a Fase 2 (Cache), basta:
+Isso é o padrão **portas e adaptadores** (arquitetura hexagonal): o núcleo define a porta (`EraLogic`) e cada era é um adaptador. Para adicionar uma era:
 
-1. criar `phases/phase2-cache/` com `balance.ts`, `logic.ts`, `theme.ts` e o desenho;
-2. acrescentar a lógica em `phases/logic-registry.ts`;
+1. criar `eras/<id>/` com `balance.ts`, `logic.ts`, `theme.ts`, os desenhos e o `index.ts`;
+2. pôr a lógica em `eras/logic-registry.ts` e o módulo em `eras/registry.ts`, **na posição dela na rota**;
 3. pôr os textos em `i18n/pt-BR.ts`.
 
-O núcleo não muda. A fórmula já tem o campo `memMissRate` (taxa de erros de cache), que hoje vale 1 ("sem cache, todo acesso é miss"). A Fase 2 só vai baixar esse número no `applyStats`.
+O núcleo não muda. O funcionamento das eras (estado, transição, migração) está na seção 16.
 
 ### Peças (`UpgradeDef`)
 
@@ -73,7 +77,7 @@ Cada peça diz seu custo (`baseCost × costGrowth^nível`), seu máximo e duas r
 - `isRevealed`: se o card aparece no mercado;
 - `isAvailable`: se os requisitos foram cumpridos. Um card revelado mas indisponível aparece **bloqueado** (botão tracejado).
 
-Os ids têm o prefixo da fase (`cpu.clock`), para duas fases nunca terem peças com o mesmo id.
+Os ids têm o prefixo da era (`cpu.clock`), para duas eras nunca terem peças com o mesmo id.
 
 ### Marcadores de progresso (`flags`)
 
@@ -87,11 +91,11 @@ eficiência_memória = 1 / (1 + acessos_por_instrução × taxa_de_miss × ciclo
 ciclos_de_espera   = latência (s) × frequência (Hz)
 ```
 
-Ela fica em `core/stats.ts` (`deriveStats`). Cada fase só preenche as entradas (frequência, IPC etc.) no `applyStats`.
+Ela é a fórmula da Era 2 e fica em `eras/cpu/stats.ts` (`deriveCpuStats`). O núcleo não a conhece: de cada era ele só lê o que é comum a todas (`EraStats`): a produção por segundo, o limite offline e se a era ainda está no modo manual. Cada era tem a sua fórmula.
 
-**`number` ou `Decimal`?** O `number` do JavaScript é um `float64` e estoura em ~1,8 × 10³⁰⁸, o que jogos idle alcançam. Por isso a **moeda** (`instructions`), o `ips` e o `multiplier` usam `Decimal` (break_infinity.js), que guarda mantissa e expoente separados. Já as grandezas físicas (frequência em Hz, IPC, latência) nunca passam de alguns GHz e continuam `number`, que é mais rápido e mais simples de ler.
+**`number` ou `Decimal`?** O `number` do JavaScript é um `float64` e estoura em ~1,8 × 10³⁰⁸, o que jogos idle alcançam. Por isso a **moeda** (`balance`), a produção e o `multiplier` usam `Decimal` (break_infinity.js), que guarda mantissa e expoente separados. Já as grandezas físicas (frequência em Hz, IPC, latência) nunca passam de alguns GHz e continuam `number`, que é mais rápido e mais simples de ler.
 
-Um detalhe do `Decimal`: ele é **imutável**. `a.add(b)` devolve um número novo e não altera `a`, como as `string` em Go ou Python. Por isso o código faz `state.instructions = state.instructions.add(x)`.
+Um detalhe do `Decimal`: ele é **imutável**. `a.add(b)` devolve um número novo e não altera `a`, como as `string` em Go ou Python. Por isso o código faz `state.balance = state.balance.add(x)`.
 
 ## 5. Loop de passo fixo
 
@@ -171,7 +175,7 @@ O teste `src/sim/pacing.test.ts` roda o mesmo simulador. Se alguém mudar um nú
 
 `ui/Stage.svelte` desenha tudo em **coordenadas do protótipo** (1280×800) e aplica um `transform: scale()` para caber na janela, centralizando o resultado. Por isso dá para copiar as posições do protótipo sem conversão (o HUD em `left: 56px; top: 46px`, o processador em `left: 150px; top: 140px` etc.). A grade do papel fica fora da folha escalada e cobre a janela inteira. Ela usa o mesmo desenho SVG do protótipo e acompanha a escala e o deslocamento, então continua alinhada com o desenho em qualquer tamanho de tela.
 
-### O processador (`phases/phase1-cpu/CpuDrawing.svelte`)
+### O processador (`eras/cpu/CpuDrawing.svelte`)
 
 - **Traço de lápis:** um filtro SVG (`feTurbulence` gera um ruído e `feDisplacementMap` entorta as linhas com ele) aplicado **só no grupo das linhas estáticas**. Elementos animados ficam fora do filtro, porque recalcular o filtro a cada quadro pesaria e faria as bolinhas "tremerem".
 - **Se desenha sozinho:** cada linha tem `pathLength="1"`, o que faz o navegador tratar o comprimento dela como 1. Com `stroke-dasharray: 1`, a linha vira um único traço do tamanho dela, e animar `stroke-dashoffset` de 1 para 0 faz esse traço "entrar". Funciona igual para retângulos, linhas e polígonos de qualquer tamanho.
@@ -186,7 +190,7 @@ Abrindo o jogo com `?debug` no endereço (por exemplo `http://localhost:5173/idl
 
 ### Elas mostram a fórmula
 
-O tempo de cada animação vem das estatísticas reais (`phases/phase1-cpu/motion.ts`, com testes):
+O tempo de cada animação vem das estatísticas reais (`eras/cpu/motion.ts`, com testes):
 
 | O que anima | De onde vem o ritmo |
 |---|---|
@@ -211,7 +215,7 @@ A opção do jogo e o `prefers-reduced-motion` do sistema desligam as animaçõe
 ## 12. O mercado (etapa 4)
 
 - `ui/Market.svelte` é a aba vertical, a bolinha com o número de peças compráveis, o fundo escurecido e a gaveta de 420 px. `ui/MarketCard.svelte` é cada peça.
-- O mercado é **genérico**: ele não sabe nada da CPU. Os textos de cada card vêm de `describeUpgrade`, que cada fase fornece no seu `PhaseModule`. A Fase 2 vai trazer os textos do cache sem mexer no mercado.
+- O mercado é **genérico**: ele não sabe nada da CPU. Os textos de cada card vêm de `describeUpgrade`, e a moeda ("15 instruções", "2,5 kg de silício") vem de `currency`, os dois fornecidos por cada era no seu `EraModule`. Uma era nova traz os seus textos sem mexer no mercado.
 - Os cards só são montados quando a gaveta abre e desmontados 600 ms depois de fechar. Assim eles entram um de cada vez (o "stagger") toda vez que o mercado abre.
 - **Segurar para comprar:** ao segurar o botão, a primeira compra sai na hora e, depois de 350 ms, uma compra a cada 90 ms enquanto houver saldo. Mouse e toque compram no `pointerdown`; o `click` só é usado pelo teclado (`event.detail === 0`), senão cada clique compraria duas vezes.
 - A tremida usa a Web Animations API (`card.animate(...)`), que pode ser repetida a cada clique sem truque de classe CSS. O carimbo "OK!" é montado por 1,1 s.
@@ -228,14 +232,14 @@ A opção do jogo e o `prefers-reduced-motion` do sistema desligam as animaçõe
 
 ### O gargalo que aponta a próxima fase
 
-Cada `PhaseModule` pode ter um `nextPhase` (o "teaser" da próxima fase):
+Cada `EraModule` pode ter um `teaser` da próxima era, usado enquanto ela ainda não foi construída:
 
 - `isTeased(state)`: quando o card **"?"** aparece no mercado. Na Fase 1, é quando a eficiência da memória cai abaixo de 60% (marcador `cpu.cacheTeaser`).
 - A tela **"Em breve: Cache"** aparece quando `isComplete(state)` vira verdade (eficiência abaixo de 40%, marcador `cpu.complete`). Ela mostra uma prévia da Fase 2 (os blocos de *rubylith* e a régua "1 cm → 1 mm"), que a própria fase fornece em `Preview`.
 - A mesma tela aparece **de novo quando todas as peças são compradas** (pedido do Eduardo), com o rótulo "Todas as peças compradas". O núcleo liga o marcador `cpu.allBought` quando toda peça que não é `endless` chega ao máximo. O Clock é `endless`: os últimos dos 45 níveis custariam dias de produção. Se os dois momentos coincidem, a tela aparece uma vez só.
 - Ao fechar, o jogo liga `cpu.comingSoonSeen` (ou `cpu.allBoughtSeen`) e aquela tela não volta. O jogo continua rodando normalmente.
 
-Na v0.2, a Fase 2 vai destravar quando `cpu.complete` estiver ligado, e esse `nextPhase` dá lugar ao conteúdo de verdade.
+Quando a próxima era existir, o `teaser` dá lugar à transição de verdade (seção 16).
 
 ## 14. Save, tempo fora, Ajustes e janelinha (etapa 6)
 
@@ -277,7 +281,7 @@ O relatório, os Ajustes e o "Em breve" usam `ui/Overlay.svelte`: fundo escureci
 | `inline` | botão Janelinha sem essa API (Firefox, Safari) | "Abrir o jogo" volta ao desenho grande |
 | `compact` | tela com menos de 700 px (celular) | "Mercado" abre o mercado em tela cheia; Ajustes no topo |
 
-O desenho pequeno é de cada fase (`MiniView` no `PhaseModule`; na Fase 1, `MiniCpu.svelte`). Clicar nele é clicar no cristal do clock.
+O desenho pequeno é de cada era (`MiniView` no `EraModule`; no Processador, `MiniCpu.svelte`). Clicar nele é clicar no cristal do clock.
 
 **Como a janela flutuante funciona** (`ui/pip.ts`): `documentPictureInPicture.requestWindow()` abre uma janela vazia que fica por cima das outras. O jogo copia os estilos (e com eles as fontes) para ela e monta o `MiniWindow` lá dentro com `mount()` do Svelte. Os dois documentos rodam no mesmo JavaScript e compartilham o **mesmo objeto `Game`**, então clicar na janelinha muda o contador da aba principal na hora. Enquanto ela está aberta, o loop roda pelos timers da janelinha, que o navegador não desacelera (os da aba escondida ele desacelera).
 
@@ -288,7 +292,7 @@ O desenho pequeno é de cada fase (`MiniView` no `PhaseModule`; na Fase 1, `Mini
 | Camada | Ferramenta | O que cobre | Quando roda |
 |---|---|---|---|
 | Unidade | Vitest (`npm test`) | núcleo puro: fórmula e memory wall, custos, compras, flags, offline e limite, save e migrações, formatação, tempos das animações, e a classe `Game` com armazenamento falso | a cada push (CI) |
-| Ritmo | simulador (`npm run sim` e `src/sim/pacing.test.ts`) | as metas da Fase 1 continuam batendo | a cada push (CI) |
+| Ritmo | simulador (`npm run sim` e `src/sim/pacing.test.ts`) | as metas de ritmo de cada era continuam batendo | a cada push (CI) |
 | Ponta a ponta | Playwright (`npm run e2e`) | o jogo de verdade no Chromium: abertura, mercado (compra, tremida, segurar), save ao recarregar, relatório depois de 3 h, fim da fase, Ajustes, janelinha flutuante e celular | a cada push (CI), antes do deploy |
 
 Os testes de ponta a ponta usam `addInitScript` para escrever um save **antes** do jogo carregar (por exemplo, um save de 3 h atrás). Não dá para alterar o save e recarregar, porque o jogo salva ao fechar a página e sobrescreveria o teste.
@@ -304,7 +308,47 @@ Os testes de ponta a ponta usam `addInitScript` para escrever um save **antes** 
 
 A versão do `package.json` entra no código na hora do build (`define: { __APP_VERSION__ }` no `vite.config.ts`) e aparece no rodapé dos Ajustes.
 
-## 16. Decisões combinadas
+## 16. Eras (v0.2)
+
+A [rota nova](design/ROTA.md) transformou o jogo numa sequência de eras: cada uma é um jogo idle próprio, e a peça que ela constrói vira entrada da seguinte.
+
+### O estado
+
+| Campo | O que é |
+|---|---|
+| `era` | o id da era sendo jogada (`"cpu"`). Vazio ou desconhecido = a primeira era da rota |
+| `balance` / `eraTotal` | a moeda da era atual (instruções, gramas de silício…) e quanto ela já produziu. Voltam a zero a cada era |
+| `levels` / `flags` | como antes, com o prefixo da era nos ids. Os níveis das eras terminadas **ficam** (o desenho delas pode aparecer pequeno nas próximas) |
+| `results` | as **peças congeladas** das eras terminadas: `{ materia: { nines: 9, waferMm: 300 } }` |
+
+### Só a era atual joga
+
+`computeStats(state, eras)` chama o `computeStats` **da era atual**, passando `state.results`. A produção, o mercado, o clique e o offline são todos da era atual. As eras terminadas só existem através das suas peças, que a era seguinte lê na própria fórmula. Por exemplo, a fórmula da CPU recebe o wafer da Matéria-prima.
+
+### A transição
+
+`canAdvance` verifica se o gargalo da era foi atingido **e** se a próxima era já foi construída. `advanceEra` faz quatro coisas, nesta ordem:
+1. congela a peça da era atual em `results`;
+2. muda para a próxima era;
+3. zera a moeda;
+4. recalcula o progresso.
+
+É só de ida, como uma máquina de estados que nunca volta. A interface só oferece a transição quando `canAdvance` deixa.
+
+### A primeira migração de verdade
+
+O save passou para a **versão 2**. `MIGRATIONS[1]` transforma um save da v0.1 assim:
+- `instructions` vira `balance` e `runTotal` vira `eraTotal`;
+- `era` passa a ser `"cpu"`;
+- a peça da Matéria-prima (que não existia) entra como o wafer mínimo, que vale ×1.
+
+É o equivalente a um `ALTER TABLE` seguido de um `UPDATE` num banco de dados: o formato muda, e os dados antigos são convertidos uma única vez, no carregamento. Os testes cobrem isso com um save v0.1 de verdade (`save.test.ts`), e os testes de ponta a ponta também, porque eles começam de saves no formato da v0.1.
+
+### Uma lição desta etapa
+
+No save, a cópia das peças congeladas usava `structuredClone`. Nos testes de unidade passava, e no navegador **falhava em silêncio**: lá o estado é um *proxy* reativo do Svelte, que o `structuredClone` não sabe copiar. Os testes de unidade não pegam isso porque, no Node, o Svelte compila sem proxies. Quem pegou foram os testes de ponta a ponta, no navegador de verdade. A cópia agora é feita à mão, e falhas de save aparecem no console.
+
+## 17. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
