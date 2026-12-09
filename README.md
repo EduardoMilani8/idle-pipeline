@@ -97,11 +97,11 @@ e2e/         testes no navegador
 docs/        ARQUITETURA.md e o design original
 ```
 
-As decisões estão explicadas em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e o design completo em [docs/design/PROMPT.md](docs/design/PROMPT.md).
+As decisões estão explicadas em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e o design completo em [docs/design/PROMPT.md](docs/design/PROMPT.md). Para continuar o desenvolvimento (estado atual, testes pendentes e próximos passos), começa por [docs/CONTINUAR.md](docs/CONTINUAR.md).
 
 ## Roadmap
 
-A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 4 atos (o chip, a máquina, a rede e o espaço), construídas em ordem.
+A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 4 atos (o chip, a máquina, a rede e o espaço), construídas em ordem. O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
 
 - [x] **v0.1: o Processador** (hoje a Era 2). Lápis no papel: clock, registradores, largura, pipeline, previsor, superescalar e o memory wall.
 - [x] **v0.2: o núcleo de eras e a Era 0, Matéria-prima.** Caderno de campo a carvão: a linha de produção, a pureza, o wafer e a transição **Primeiro wafer**, que leva ao Processador.
