@@ -8,8 +8,13 @@
   - The slowest station (the bottleneck) is marked by hand, with a pile of
     material waiting in front of it.
   - The lens, top right, shows the wafer: its diameter and purity.
+  - Motion (stage 4): material rides the conveyor at the line's pace and
+    changes on the way (sand, raw silicon, polysilicon); the arc flickers,
+    the rods glow, the ingot is pulled, the saw wires run. Each click throws
+    sand onto the belt. Nothing moves with reduced motion.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { GameState } from '../../core/state';
   import { formatMass } from '../../core/format';
   import { t } from '../../i18n';
@@ -17,6 +22,20 @@
   import { formatPurity } from './describe';
   import { MATERIA_LAYOUT as L } from './layout';
   import { lineRunning, MATERIA } from './logic';
+  import { loopAnimation, playOnce } from '../../ui/loop-animation';
+  import {
+    ARC_FLICKER,
+    beltSeconds,
+    grainKeyframes,
+    INGOT_PULL,
+    MATERIA_MOTION,
+    PIECE_COLORS,
+    pieceKeyframes,
+    pileGrains,
+    ROD_GLOW,
+    SHOVEL_DIG,
+    WIRE_RUN,
+  } from './motion';
   import type { MateriaStats } from './stats';
   import { MATERIA_COLORS as C, materiaTheme as theme } from './theme';
 
@@ -28,7 +47,7 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, clicks = 0, reduceMotion = false }: Props = $props();
 
   const running = $derived(lineRunning(gameState));
   const level = (station: Station) => gameState.levels[MATERIA.station(station)] ?? 0;
@@ -45,6 +64,51 @@
   const fat = L.stations.fatiamento;
   const FW = frame.width;
   const FH = frame.height;
+  // ---- motion
+  const animate = $derived(running && !reduceMotion);
+  const beltTime = $derived(beltSeconds(stats.production.toNumber()));
+  const PIECES = Array.from({ length: MATERIA_MOTION.pieces }, (_, i) => i);
+  const PIECE_FRAMES = pieceKeyframes(
+    belt.fromX + 10,
+    belt.toX - 10,
+    Object.fromEntries(STATIONS.map((s) => [s, L.stations[s].cx])) as Record<Station, number>,
+  );
+
+  /** Material waiting in front of the bottleneck, as a small mound of grains. */
+  const pile = $derived.by(() => {
+    const count = pileGrains(stats.capacities, stats.bottleneck);
+    const right = L.stations[stats.bottleneck].x + 6;
+    const grains: { x: number; y: number }[] = [];
+    const perRow = [5, 4, 3];
+    let left = count;
+    for (let row = 0; row < perRow.length && left > 0; row++) {
+      const n = Math.min(perRow[row], left);
+      for (let i = 0; i < n; i++) grains.push({ x: right - 4.5 * row - 9 * i, y: belt.y - 5 - 8 * row });
+      left -= n;
+    }
+    return grains;
+  });
+  /** What waits there: sand before the furnace, raw silicon before the purification, then polysilicon. */
+  const pileColor = $derived(
+    [PIECE_COLORS.sand, PIECE_COLORS.sand, PIECE_COLORS.raw, PIECE_COLORS.poly, PIECE_COLORS.poly][STATIONS.indexOf(stats.bottleneck)],
+  );
+
+  // ---- clicks on the sand: the shovel digs and throws a few grains onto the belt
+  const CLICK_SECONDS = 0.7;
+  const GRAINS = [grainKeyframes(26, 34, 104), grainKeyframes(40, 46, 104), grainKeyframes(56, 28, 104)];
+  let shovel: SVGGElement | undefined = $state();
+  let pulses: number[] = $state([]);
+  let lastClicks = 0;
+  $effect(() => {
+    const count = clicks;
+    if (count > lastClicks && !untrack(() => reduceMotion)) {
+      pulses = [...untrack(() => pulses).slice(-4), count];
+      setTimeout(() => (pulses = pulses.filter((p) => p !== count)), CLICK_SECONDS * 1000 + 100);
+      untrack(() => shovel)?.animate?.(SHOVEL_DIG, { duration: 320 });
+    }
+    lastClicks = count;
+  });
+
   /** Rollers under the belt, evenly spaced. */
   const ROLLERS = Array.from({ length: 13 }, (_, i) => belt.fromX + 20 + (i * (belt.toX - belt.fromX - 40)) / 12);
   /** Stations drawn in: each line measures 1, so the draw-in covers it whole. Dashed ones keep their real length. */
@@ -90,9 +154,15 @@
 
     <!-- 1. extraction: a sand pile and a shovel -->
     <path class="traca" pathLength="1" d="M{ext.x + 18} {ext.y + 172} Q{ext.cx - 10} {ext.y + 70} {ext.x + 152} {ext.y + 172} Z" fill={C.sand} stroke-width="2.2" />
-    <path class="traca" pathLength="1" d="M{ext.cx + 30} {ext.y + 30} L{ext.cx + 8} {ext.y + 118}" stroke-width="3" />
-    <path class="traca" pathLength="1" d="M{ext.cx - 4} {ext.y + 112} L{ext.cx + 18} {ext.y + 118} L{ext.cx + 10} {ext.y + 146} L{ext.cx - 10} {ext.y + 140} Z" fill={theme.paperLight} stroke-width="2" />
-    <path class="traca" pathLength="1" d="M{ext.cx + 22} {ext.y + 26} h16" stroke-width="3" />
+    <g
+      bind:this={shovel}
+      style:transform-origin="{ext.cx + 30}px {ext.y + 30}px"
+      {@attach loopAnimation(SHOVEL_DIG, { duration: 1.8, enabled: animate })}
+    >
+      <path class="traca" pathLength="1" d="M{ext.cx + 30} {ext.y + 30} L{ext.cx + 8} {ext.y + 118}" stroke-width="3" />
+      <path class="traca" pathLength="1" d="M{ext.cx - 4} {ext.y + 112} L{ext.cx + 18} {ext.y + 118} L{ext.cx + 10} {ext.y + 146} L{ext.cx - 10} {ext.y + 140} Z" fill={theme.paperLight} stroke-width="2" />
+      <path class="traca" pathLength="1" d="M{ext.cx + 22} {ext.y + 26} h16" stroke-width="3" />
+    </g>
 
     <!-- 2. arc furnace: body, crucible and three electrodes -->
     <g class:desenha={running} class:vazio={!running}>
@@ -111,8 +181,10 @@
 
     <!-- 4. crystal: the Czochralski puller, an ingot rising out of the melt -->
     <g class:desenha={running} class:vazio={!running}>
-      <path pathLength={pl} d="M{cri.cx} {cri.y + 14} V{cri.y + 46}" stroke-width="2" />
-      <path pathLength={pl} d="M{cri.cx - 4} {cri.y + 46} L{cri.cx - 16} {cri.y + 62} V{cri.y + 118} Q{cri.cx} {cri.y + 128} {cri.cx + 16} {cri.y + 118} V{cri.y + 62} L{cri.cx + 4} {cri.y + 46} Z" fill={running ? theme.paperLight : 'none'} stroke-width="2.2" />
+      <g {@attach loopAnimation(INGOT_PULL, { duration: 3.2, enabled: animate })}>
+        <path pathLength={pl} d="M{cri.cx} {cri.y + 14} V{cri.y + 46}" stroke-width="2" />
+        <path pathLength={pl} d="M{cri.cx - 4} {cri.y + 46} L{cri.cx - 16} {cri.y + 62} V{cri.y + 118} Q{cri.cx} {cri.y + 128} {cri.cx + 16} {cri.y + 118} V{cri.y + 62} L{cri.cx + 4} {cri.y + 46} Z" fill={running ? theme.paperLight : 'none'} stroke-width="2.2" />
+      </g>
       <path pathLength={pl} d="M{cri.x + 40} {cri.y + 138} Q{cri.cx} {cri.y + 182} {cri.x + 130} {cri.y + 138}" fill={running ? C.sand : 'none'} stroke-width="2.4" />
       <path pathLength={pl} d="M{cri.x + 40} {cri.y + 138} h90" stroke-width="1.4" />
     </g>
@@ -134,6 +206,54 @@
       {/each}
     </g>
   </g>
+
+  {#if running}
+    <g class="aparece" pointer-events="none">
+      <!-- the arc under the electrodes -->
+      <ellipse cx={fur.cx} cy={fur.y + 106} rx="34" ry="8" fill={C.glow} opacity="0.6" {@attach loopAnimation(ARC_FLICKER, { duration: 0.7, enabled: animate })} />
+      <!-- the rods in the reactor, red hot -->
+      <g fill={C.glow} opacity="0.4" {@attach loopAnimation(ROD_GLOW, { duration: 2.4, enabled: animate })}>
+        <rect x={pur.cx - 20} y={pur.y + 86} width="10" height="78" />
+        <rect x={pur.cx + 10} y={pur.y + 86} width="10" height="78" />
+      </g>
+      <!-- the saw wires running -->
+      <path
+        d="M{fat.x + 40} {fat.y + 44} V{fat.y + 124} M{fat.x + 58} {fat.y + 44} V{fat.y + 124} M{fat.x + 76} {fat.y + 44} V{fat.y + 124} M{fat.x + 94} {fat.y + 44} V{fat.y + 124}"
+        stroke={theme.paper}
+        stroke-width="1.4"
+        stroke-dasharray="3 7"
+        fill="none"
+        {@attach loopAnimation(WIRE_RUN, { duration: 0.5, enabled: animate })}
+      />
+
+      <!-- material waiting in front of the bottleneck -->
+      {#each pile as grain, i (i)}
+        <circle cx={grain.x} cy={grain.y} r="4.5" fill={pileColor} stroke={theme.ink} stroke-width="1.1" />
+      {/each}
+
+      <!-- material riding the conveyor -->
+      {#each PIECES as i (i)}
+        <circle
+          class="moving"
+          cx={belt.fromX + 10}
+          cy={belt.y - 6}
+          r="5"
+          stroke={theme.ink}
+          stroke-width="1.2"
+          {@attach loopAnimation(PIECE_FRAMES, { duration: beltTime, delay: (-i * beltTime) / PIECES.length, enabled: animate })}
+        />
+      {/each}
+    </g>
+  {/if}
+
+  <!-- each click throws sand onto the belt -->
+  {#each pulses as pulse (pulse)}
+    <g pointer-events="none">
+      {#each GRAINS as frames, i (i)}
+        <circle cx={ext.cx - 30 + i * 6} cy={ext.y + 150} r="4" fill={C.sand} stroke={theme.ink} stroke-width="1.1" {@attach playOnce(frames, { duration: CLICK_SECONDS })} />
+      {/each}
+    </g>
+  {/each}
 
   <!-- capacity and level of each station; the bottleneck in ink -->
   <g class="aparece" font-family="Martian Mono, monospace" font-size="11">
@@ -254,6 +374,11 @@
 
   .aparece {
     animation: aparece 0.8s 1.2s both;
+  }
+
+  /* Moving pieces stay hidden until their animation runs (not with reduced motion). */
+  .moving {
+    opacity: 0;
   }
 
   /* The bottleneck mark moves: it fades in where the new one is. */
