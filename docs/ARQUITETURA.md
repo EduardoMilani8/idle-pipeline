@@ -20,6 +20,8 @@ src/
     logic-registry.ts   as eras na ordem da rota (só a lógica)
     registry.ts         as mesmas eras com a parte visual
     types.ts            EraModule = lógica + tema + desenho + textos
+    pieces.ts           as peças congeladas: o que uma era entrega e quanto vale na seguinte
+    materia/            Era 0, Matéria-prima (mesma estrutura da cpu/, mais layout.ts e motion.ts)
     cpu/                Era 2, Processador
       balance.ts   TODOS os números da era
       stats.ts     a fórmula de produção (IPS) e os números da CPU (CpuStats)
@@ -395,7 +397,63 @@ Como na v0.1, rodei uma busca aleatória com refinamento (~12 000 combinações)
 
 O ritmo: esperas de 4 a 30 s na maior parte da era, com o gargalo passando de estação em estação. A pureza sobe aos poucos, e cada nove derruba a produção um pouco (por exemplo, de 149 para 130 g/s), até a próxima melhoria da purificação dar um salto.
 
-## 18. Decisões combinadas
+## 18. A tela da Era 0 (v0.2, etapas 3 a 5)
+
+O visual segue o [painel do Ato I](design/referencias/estetica-ato-1.png): o **caderno de campo de um geólogo**, papel kraft e carvão.
+
+### Desenho
+
+- `materia/layout.ts` guarda **todas as posições** da página (as molduras das estações, a esteira, a lupa, a área do clique). O desenho e a área de clique usam os mesmos números, então não dá para eles se desencontrarem. É a mesma ideia de uma constante compartilhada entre dois pacotes em Go, em vez de dois números mágicos iguais.
+- As cinco estações ficam em fila sobre a esteira, cada uma com a capacidade embaixo. O **gargalo** é circulado à mão, com "← gargalo" ao lado, e a marca muda de lugar quando o gargalo muda. Embaixo da esteira, o que sai de cada estação (areia, silício bruto, polissilício, lingote, wafers) e a nota "a linha anda no ritmo da etapa mais lenta".
+- **Carvão** é o mesmo truque do lápis da Era 2 (`feTurbulence` + `feDisplacementMap`), com mais grão e um traço mais tremido.
+- O traço que se desenha usa `pathLength="1"` em **cada** linha. Antes, a animação usava um tamanho fixo (600) e as molduras, que têm 760 de perímetro, ficavam com um canto faltando. Com `pathLength="1"`, todo traço mede 1 para o navegador, seja qual for o tamanho real. As linhas tracejadas (peças não compradas) ficam **sem** `pathLength`, porque o tracejado "5 5" seria medido em frações do traço e viraria um traço só.
+
+### Animação (`materia/motion.ts`)
+
+Como na Era 2, a animação conta a verdade da fórmula, e as funções são puras e testadas:
+
+- **A esteira anda no ritmo da linha:** o tempo para atravessá-la cai de 10 s (1 g/s) para 3 s (10 kg/s), em escala logarítmica.
+- **O material muda no caminho:** areia até o forno, silício bruto até a purificação, polissilício depois. As cores mudam por keyframes da própria Web Animations API (`fill`).
+- **Material empilha na frente do gargalo:** o tamanho do monte depende de quanto as estações antes dele são mais rápidas (3 grãos por dobra de sobra, no máximo 12). Num empate, não há monte.
+- O arco do forno tremula, as barras do reator brilham (a ~1100 °C), o lingote é puxado do banho e os fios da serra correm. Cada clique sacode a pá e joga areia na esteira.
+- Com "reduzir animações" (ou a preferência do sistema), nada se mexe.
+
+### A moeda de cada era
+
+Mercado, contador, "+n", clique, relatório offline e janelinha pedem os textos à era atual (`CurrencyTexts`): `amount`, `perSecond`, `short` ("550 g", "1,10 k"), `costAria` e `produced` ("silício produzido"). Nenhum componente sabe se está mostrando instruções ou gramas. É uma interface no sentido de Go: o componente depende do comportamento, não do tipo concreto.
+
+### Um defeito antigo que apareceu
+
+Testando a Era 0, o `Esc` parou de fechar os Ajustes depois de abrir o datasheet. O defeito era da v0.1: trocar de tela dentro dos Ajustes **remove o botão que tinha o foco**, o foco cai no `<body>` e o `keydown` do diálogo nunca recebe a tecla. Duas correções: o `Overlay` escuta o `Esc` na janela toda (`<svelte:window>`) e os Ajustes levam o foco para o botão da tela nova. Um teste de ponta a ponta cobre isso agora.
+
+## 19. A transição: o Primeiro wafer (v0.2, etapa 6)
+
+### A peça congelada e o bônus (`eras/pieces.ts`)
+
+O wafer sai da Era 0 como `{ nines, waferMm }` e vale, no Processador:
+
+```
+bônus = 1,25 ^ (noves − 9) × (diâmetro ÷ 300)²
+```
+
+Cada nove além do mínimo vale ×1,25. O diâmetro entra ao quadrado porque o que conta é a **área**: mais área, mais chips por wafer. Com o mínimo (9 noves, 300 mm) o bônus é ×1, e o ritmo da Era 2 fica exatamente o que o simulador ajustou. Quem fica mais tempo na Era 0 chega mais forte: 11 noves e 450 mm dão ×3,5.
+
+As regras do wafer ficam em `pieces.ts`, fora das duas eras. Assim a CPU não importa as regras da Matéria-prima, só o que um wafer vale. Se a peça não existe (um teste que começa no Processador), ela conta como a mínima. É como uma chave estrangeira com valor padrão num banco de dados. O datasheet do Processador mostra o bônus numa linha própria.
+
+### A interface
+
+- `EraLogic.transition` (regras: quando está pronto e o que congela) e `EraModule.transitionView` (textos, desenho do wafer, nome da era) ficam separados, como as duas metades de toda era. Os nomes são diferentes de propósito: um `EraModule` é um `EraLogic` com mais campos, e o TypeScript não deixa um campo com o mesmo nome ter dois tipos.
+- Quando a transição está pronta, a aba do mercado mostra **"!"** e o mercado ganha um card no topo, "Primeiro wafer", com o botão **pronto!**.
+- A tela mostra o que tu levas (o wafer, a pureza e o bônus no Processador). O foco começa em **"Ainda não"**, e `Esc` e o fundo também querem dizer "ainda não", porque seguir é só de ida.
+- Ao seguir, o **caderno se fecha**: a capa kraft gira por cima da página (`rotateY` com perspectiva), a etiqueta diz "Matéria-prima · Era 0 completa" e a era muda **por baixo da capa** (aos 560 ms), antes de ela sumir. Quando a capa some, o Processador já está se desenhando a lápis. Com "reduzir animações", a era muda na hora.
+
+### Testes
+
+- `pieces.test.ts`: o wafer mínimo vale ×1, os noves e a área multiplicam, e a produção da CPU sobe junto.
+- `game.test.ts`: um jogo novo começa na Era 0, à mão; com o wafer pronto, `advance()` leva ao Processador, zera a moeda, guarda o wafer e salva na hora.
+- Ponta a ponta: do mercado à tela, "ainda não", e de novo até o Processador, conferindo o save.
+
+## 20. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
@@ -409,3 +467,8 @@ O ritmo: esperas de 4 a 30 s na maior parte da era, com o gargalo passando de es
 | Clique no cristal | liberado o jogo todo, vale `max(1, 0,1 s de produção)` |
 | Commits | Conventional Commits em inglês |
 | Caminho do site | `/idle-pipeline/` também no `npm run dev` (igual ao GitHub Pages) |
+| Rota do jogo | 12 eras em 4 atos ([ROTA.md](design/ROTA.md)), construídas em ordem; transição obrigatória escolhida pelo jogador |
+| Moeda da Era 0 | silício em gramas; pureza e diâmetro como aproveitamento |
+| Bônus do wafer no Processador | ×1,25 por nove acima de 9 × (diâmetro ÷ 300)² |
+| Save da v0.1 | migra e continua no Processador; para jogar a Era 0, "Apagar o progresso" |
+| Autoria dos commits | no nome do Eduardo, com o Claude como coautor |

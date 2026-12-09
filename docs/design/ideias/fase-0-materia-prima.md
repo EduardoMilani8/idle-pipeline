@@ -1,5 +1,7 @@
 # Ideia: Fase 0, matéria-prima (da areia ao silício)
 
+> **Histórico:** este rascunho virou a **Era 0** da [rota](../ROTA.md) e foi construído na v0.2. O que valeu está em [ARQUITETURA.md](../../ARQUITETURA.md), seções 17 a 19.
+
 > **Status:** ideia em aberto, ainda não decidida. Guardada no roadmap para depois da v0.2/v0.3.
 > Proposta do Eduardo (dez/2026); esta página reúne as opções para quando formos decidir.
 >
