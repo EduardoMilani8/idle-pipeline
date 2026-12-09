@@ -57,7 +57,7 @@ npm install
 npm run dev
 ```
 
-Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona `?debug` ao endereço: aparece um painel para comprar peças e aumentar o saldo da era.
+Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona `?debug` ao endereço: aparece um painel para pular para qualquer era, comprar peças e aumentar o saldo da era.
 
 ## Testes e ferramentas
 

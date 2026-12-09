@@ -2,7 +2,7 @@
 // reactive `$state`, runs the fixed-step logic loop, saves to localStorage
 // and credits the time away (closed game or hidden tab).
 import { AUTOSAVE_SECONDS, OFFLINE_REPORT_MIN_SECONDS, TICK_SECONDS } from '../core/constants';
-import type { Decimal } from '../core/decimal';
+import { ZERO, type Decimal } from '../core/decimal';
 import {
   advanceEra,
   applyOffline,
@@ -224,6 +224,21 @@ export class Game {
     this.loop.reset();
     this.save();
     return true;
+  }
+
+  /**
+   * Debug only (?debug): play another era right away, in either direction,
+   * with an empty balance. The pieces of earlier eras stay as they are (a
+   * missing one counts as the minimum); levels bought in each era are kept.
+   */
+  jumpToEra(eraId: string): void {
+    if (this.state.era === eraId || !ERA_LOGICS.some((era) => era.id === eraId)) return;
+    this.state.era = eraId;
+    this.state.balance = ZERO;
+    this.state.eraTotal = ZERO;
+    this.clicks = 0;
+    this.loop.reset();
+    this.save();
   }
 
   setReduceMotion(on: boolean): void {

@@ -15,6 +15,7 @@ O jogo agora começa na areia.
 - **Desenho a carvão** num caderno de campo, com animações que seguem a fórmula: o material anda no ritmo da linha, se acumula na frente do gargalo e muda de areia para silício.
 - Custos, ganhos, relatório offline, janelinha e datasheet na unidade de cada era (g, kg, t…).
 - Simulador de ritmo para cada era (`npm run sim -- materia`).
+- No painel do `?debug`, botões para pular para qualquer era.
 
 ### Mudou
 

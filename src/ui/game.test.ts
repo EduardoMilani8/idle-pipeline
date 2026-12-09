@@ -120,6 +120,20 @@ describe('Game: from one era to the next', () => {
     expect(JSON.parse(storage.data.get(SAVE_STORAGE_KEY)!).era).toBe('cpu'); // saved right away
     expect(game.advance()).toBe(false); // the processor has no way out yet
   });
+
+  it('jumps to any era in debug mode, with an empty balance', () => {
+    const storage = memoryStorage();
+    const game = new Game(storage, 0);
+    game.state.balance = D(500);
+    game.jumpToEra('cpu');
+    expect(game.state.era).toBe('cpu');
+    expect(game.state.balance.toNumber()).toBe(0);
+    expect(JSON.parse(storage.data.get(SAVE_STORAGE_KEY)!).era).toBe('cpu');
+    game.jumpToEra('materia'); // backwards too
+    expect(game.state.era).toBe('materia');
+    game.jumpToEra('nope');
+    expect(game.state.era).toBe('materia');
+  });
 });
 
 describe('Game: settings actions', () => {

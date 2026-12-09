@@ -1,11 +1,12 @@
 <!--
   Developer panel, only with ?debug in the URL: buy pieces without the market
-  and add to the balance. Also exposes the game as window.__game for automated
+  and add to the balance, or jump to any era. Also exposes the game as window.__game for automated
   browser checks. Not part of the game itself.
 -->
 <script lang="ts">
   import { D } from '../core/decimal';
-  import { currentEraModule } from '../eras/registry';
+  import { t } from '../i18n';
+  import { currentEraModule, ERA_MODULES } from '../eras/registry';
   import type { Game } from './game.svelte';
 
   let { game }: { game: Game } = $props();
@@ -21,6 +22,13 @@
 
 <aside class="debug" aria-label="Painel de desenvolvimento">
   <strong>debug</strong>
+  <div class="eras" role="group" aria-label="Ir para a era">
+    {#each ERA_MODULES as module (module.id)}
+      <button type="button" aria-pressed={game.state.era === module.id} onclick={() => game.jumpToEra(module.id)}>
+        {t.game.eraLabel(module.number)}
+      </button>
+    {/each}
+  </div>
   <button type="button" onclick={addMany}>saldo ×10 +1 k</button>
   {#each visible as upgrade (upgrade.def.id)}
     <button type="button" disabled={!upgrade.canBuy} onclick={() => game.buy(upgrade.def.id)}>
@@ -43,6 +51,18 @@
     font-size: 11px;
     background: rgba(255, 255, 255, 0.92);
     border: 1px dashed #3a3936;
+  }
+  .eras {
+    display: flex;
+    gap: 4px;
+  }
+  .eras button {
+    flex: 1;
+    text-align: center;
+  }
+  .eras button[aria-pressed='true'] {
+    background: #3a3936;
+    color: #fff;
   }
   button {
     text-align: left;
