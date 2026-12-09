@@ -53,6 +53,8 @@ export interface CurrencyTexts {
   toSpend(value: Decimal): string;
   /** Accessible label of a cost: "Comprar Clock por 15 instruções". */
   costAria(cost: Decimal): string;
+  /** A short rounded amount with its unit, for buttons and "+n": "1,10 k", "550 g". */
+  short(value: Decimal): string;
 }
 
 /** The area of the drawing that is the era's manual action ("tu és o clock"). */
@@ -95,8 +97,8 @@ export interface EraModule<S extends EraStats = EraStats> extends EraLogic<S> {
   MiniView: Component<EraViewProps<S>>;
   /** The production formula with the current values (Settings → datasheet). */
   Datasheet: Component<{ stats: S }>;
-  /** Market card texts for one of this era's upgrades. */
-  describeUpgrade(status: UpgradeStatus): UpgradeTexts;
+  /** Market card texts for one of this era's upgrades (the state gives current values). */
+  describeUpgrade(status: UpgradeStatus, state: GameState): UpgradeTexts;
   /** What comes after this era, while that era is not built yet. */
   teaser?: NextEraTeaser;
 }

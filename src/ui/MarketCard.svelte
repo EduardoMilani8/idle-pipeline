@@ -10,7 +10,6 @@
 -->
 <script lang="ts">
   import type { BuyResult, UpgradeStatus } from '../core/engine';
-  import { formatNumber } from '../core/format';
   import { t } from '../i18n';
   import type { UpgradeTexts } from '../eras/types';
 
@@ -19,13 +18,15 @@
     texts: UpgradeTexts;
     /** The cost with its unit, for the accessible name ("15 instruções"). */
     costText: string;
+    /** The cost on the button ("1,10 k", "550 g"). */
+    costLabel: string;
     /** Position in the list, for the staggered entrance. */
     index: number;
     reduceMotion?: boolean;
     onbuy: (id: string) => BuyResult;
   }
 
-  let { status, texts, costText, index, reduceMotion = false, onbuy }: Props = $props();
+  let { status, texts, costText, costLabel, index, reduceMotion = false, onbuy }: Props = $props();
 
   let card: HTMLDivElement | undefined = $state();
   let stamped = $state(false);
@@ -33,8 +34,7 @@
 
   const locked = $derived(!status.available);
   const disabled = $derived(status.maxed || locked);
-  const cost = $derived(formatNumber(status.cost, { round: true }));
-  const label = $derived(status.maxed ? t.market.max : locked ? t.market.locked : cost);
+  const label = $derived(status.maxed ? t.market.max : locked ? t.market.locked : costLabel);
   const aria = $derived(
     status.maxed
       ? t.market.maxAria(texts.name)

@@ -139,6 +139,7 @@
           {status}
           texts={describe(status)}
           costText={currency.costAria(status.cost)}
+          costLabel={currency.short(status.cost)}
           index={teaser ? index + 1 : index}
           {reduceMotion}
           {onbuy}

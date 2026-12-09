@@ -5,7 +5,6 @@
 -->
 <script lang="ts">
   import type { Decimal } from '../core/decimal';
-  import { formatNumber } from '../core/format';
   import type { CurrencyTexts } from '../eras/types';
   import { t } from '../i18n';
 
@@ -25,7 +24,7 @@
     {currency.amount(balance)}
     {#if production.gt(0)}
       {#key seconds}
-        <span class="gain" aria-hidden="true">{t.hud.gain(formatNumber(production, { round: true }))}</span>
+        <span class="gain" aria-hidden="true">{t.hud.gain(currency.short(production))}</span>
       {/key}
     {/if}
   </p>

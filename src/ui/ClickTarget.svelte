@@ -7,12 +7,12 @@
 -->
 <script lang="ts">
   import type { Decimal } from '../core/decimal';
-  import { formatNumber } from '../core/format';
-  import type { ClickTarget } from '../eras/types';
+  import type { ClickTarget, CurrencyTexts } from '../eras/types';
   import { t } from '../i18n';
 
   interface Props {
     target: ClickTarget;
+    currency: CurrencyTexts;
     /** No automatic production yet: show the hint. */
     manual: boolean;
     /** What the next click is worth (for the label). */
@@ -21,7 +21,7 @@
     reduceMotion?: boolean;
   }
 
-  let { target, manual, value, onclick, reduceMotion = false }: Props = $props();
+  let { target, currency, manual, value, onclick, reduceMotion = false }: Props = $props();
 
   interface Float {
     id: number;
@@ -36,7 +36,7 @@
     const gain = onclick();
     if (reduceMotion) return;
     const id = nextId++;
-    floats = [...floats.slice(-5), { id, text: t.hud.gain(formatNumber(gain, { round: true })), dx: (id % 5) * 9 - 18 }];
+    floats = [...floats.slice(-5), { id, text: t.hud.gain(currency.short(gain)), dx: (id % 5) * 9 - 18 }];
     setTimeout(() => (floats = floats.filter((f) => f.id !== id)), 900);
   }
 </script>
@@ -48,7 +48,7 @@
   style:top="{target.y}px"
   style:width="{target.width}px"
   style:height="{target.height}px"
-  aria-label={target.aria(formatNumber(value, { round: true }))}
+  aria-label={target.aria(currency.short(value))}
   onclick={click}
 ></button>
 

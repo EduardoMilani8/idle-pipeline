@@ -8,7 +8,7 @@
   The drawing is the clock: clicking it is a click on the crystal.
 -->
 <script lang="ts">
-  import { formatNumber, formatPercent } from '../core/format';
+  import { formatPercent } from '../core/format';
   import { t } from '../i18n';
   import type { AnyEraModule } from '../eras/types';
   import type { Game } from './game.svelte';
@@ -28,7 +28,7 @@
 
   const next = $derived(game.next);
   const progress = $derived(next ? Math.min(1, game.state.balance.div(next.cost).toNumber()) : 1);
-  const nextName = $derived(next ? era.describeUpgrade(next).name : null);
+  const nextName = $derived(next ? era.describeUpgrade(next, game.state).name : null);
   const buyable = $derived(game.upgrades.filter((u) => u.canBuy).length);
 
   interface Float {
@@ -41,7 +41,7 @@
     const gain = game.click();
     if (reduceMotion) return;
     const id = nextId++;
-    floats = [...floats.slice(-4), { id, text: t.hud.gain(formatNumber(gain, { round: true })) }];
+    floats = [...floats.slice(-4), { id, text: t.hud.gain(era.currency.short(gain)) }];
     setTimeout(() => (floats = floats.filter((f) => f.id !== id)), 900);
   }
 </script>
@@ -76,7 +76,7 @@
       <button
         type="button"
         class="chip"
-        aria-label={era.clickTarget.aria(formatNumber(game.clickValue, { round: true }))}
+        aria-label={era.clickTarget.aria(era.currency.short(game.clickValue))}
         onclick={click}
       ></button>
       {#each floats as float (float.id)}

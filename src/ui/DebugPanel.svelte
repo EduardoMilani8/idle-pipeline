@@ -25,7 +25,7 @@
   <button type="button" onclick={addMany}>instruções ×10 +1 k</button>
   {#each visible as upgrade (upgrade.def.id)}
     <button type="button" disabled={!upgrade.canBuy} onclick={() => game.buy(upgrade.def.id)}>
-      {era.describeUpgrade(upgrade).name} · {upgrade.maxed ? 'máx.' : formatNumber(upgrade.cost, { round: true })}
+      {era.describeUpgrade(upgrade, game.state).name} · {upgrade.maxed ? 'máx.' : formatNumber(upgrade.cost, { round: true })}
     </button>
   {/each}
 </aside>

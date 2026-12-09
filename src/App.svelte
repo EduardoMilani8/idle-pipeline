@@ -136,7 +136,7 @@
     upgrades={game.upgrades}
     balance={game.state.balance}
     currency={era.currency}
-    describe={era.describeUpgrade}
+    describe={(status) => era.describeUpgrade(status, game.state)}
     onbuy={(id) => game.buy(id)}
     {teaser}
     {reduceMotion}
@@ -196,6 +196,7 @@
     <era.View state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
     <ClickTarget
       target={era.clickTarget}
+      currency={era.currency}
       manual={game.manual}
       value={game.clickValue}
       onclick={() => game.click()}
