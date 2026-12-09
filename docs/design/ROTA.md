@@ -1,6 +1,6 @@
 # Rota do jogo: da areia às estrelas
 
-> **Status:** aprovada em geral (dez/2026): eras com zoom out, transição obrigatória e planetas como prestígio. A **lista de eras** ainda está em revisão. Esta rota substitui as partes de fases, prestígio e roadmap do [PROMPT.md](PROMPT.md) original; a Fase 1 (v0.1) continua valendo como está.
+> **Status:** aprovada (dez/2026): 12 eras em 4 atos com zoom out, transição obrigatória, planetas como prestígio e 15 a 20 min por era (ajustados jogando). A construção segue a ordem das eras, começando pelo Ato I. Esta rota substitui as partes de fases, prestígio e roadmap do [PROMPT.md](PROMPT.md) original; a Fase 1 (v0.1) continua valendo como está.
 
 ## A ideia em uma frase
 
@@ -123,15 +123,18 @@ Os elementos fixos em todas as eras são:
 
 As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato I e no Ato II.
 
+**Painel do Ato I** (paletas, desenho principal e "tu és…" de cada era): [estetica-ato-1.png](referencias/estetica-ato-1.png) · fonte em [estetica-ato-1.html](referencias/estetica-ato-1.html). A paleta de cada era é definida assim, num painel aprovado antes de a era ser construída, com o contraste do texto conferido (mínimo 4,5:1).
+
 ## Ordem de construção
 
 | Versão | O que entra |
 |---|---|
-| **v0.2** | O **núcleo de eras** (estado por era, transição, peça congelada) + o **Tape-out** + a **Era 3, Memória** |
-| **v0.3** | **Eras 0 e 1** (Matéria-prima e Transistor), o novo começo do jogo. As duas entram juntas para os saves antigos passarem por uma migração só. **Fecha o Ato I** |
-| v0.4 a v0.7 | **Ato II**, uma era por versão: Computador, Rede local, Datacenter, IA |
-| v0.8 a v0.10 | **Ato III**: Cidade, Continente, Planeta |
-| v0.11 | **Ato IV**: Órbita e a partida |
+| **v0.2** | O **núcleo de eras** (estado e moeda por era, transição, peça congelada, migração do save) + a **Era 0, Matéria-prima** (o novo começo do jogo). Enquanto o Transistor não existe, o "Primeiro wafer" leva direto ao Processador |
+| **v0.3** | **Era 1, Transistor** |
+| **v0.4** | **Era 3, Memória**, com o **Tape-out** saindo do Processador. **Fecha o Ato I** |
+| v0.5 a v0.8 | **Ato II**, uma era por versão: Computador, Rede local, Datacenter, IA |
+| v0.9 a v0.11 | **Ato III**: Cidade, Continente, Planeta |
+| v0.12 | **Ato IV**: Órbita e a partida |
 | **v1.0** | **Planetas** (prestígio), colônias e Laboratório |
 | Depois | app de janelinha (Tauri), inglês, som, eventos, mais planetas |
 
@@ -162,6 +165,6 @@ A arquitetura de fases como módulos continua. Muda o que fica em volta delas:
 
 ## Decisões em aberto
 
-1. **A lista de eras:** as 12 acima, ou cortar, juntar ou trocar alguma? (A rota em geral, os planetas e a ordem já foram aprovados.)
-2. **Duração por era:** de 15 a 20 min de jogo ativo, para a Terra inteira caber em ~4 h?
+1. **Painel do Ato I:** aprovar as paletas e os meios de desenho das eras 0 a 3.
+2. **Era 0:** aprovar a mecânica (a linha de produção limitada pela etapa mais lenta) antes da v0.2.
 
