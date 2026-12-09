@@ -147,7 +147,7 @@
 
 {#snippet overlays()}
   {#if activeOverlay === 'report' && game.offlineReport}
-    <OfflineReport report={game.offlineReport} oncontinue={() => game.dismissReport()} />
+    <OfflineReport report={game.offlineReport} currency={era.currency} oncontinue={() => game.dismissReport()} />
   {:else if activeOverlay === 'comingSoon' && era.teaser && comingSoonLabel}
     <ComingSoon teaser={era.teaser} label={comingSoonLabel} Preview={era.teaser.Preview} oncontinue={closeComingSoon} />
   {:else if activeOverlay === 'settings'}

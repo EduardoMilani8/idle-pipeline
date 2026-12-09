@@ -24,6 +24,7 @@ export const cpuEra: EraModule<CpuStats> = {
     toSpend: (value) => instructions.toSpend(formatNumber(value)),
     costAria: (cost) => instructions.cost(formatNumber(cost, { round: true })),
     short: (value) => formatNumber(value, { round: true }),
+    produced: instructions.produced,
   },
   // The CLOCK block of the drawing: SVG (184, 100, 150 × 92) + drawing offset (150, 140).
   clickTarget: {

@@ -17,11 +17,13 @@ export const ptBR = {
       perSecond: (rate: string) => `instruções · ${rate} por segundo`,
       toSpend: (amount: string) => `${amount} instruções pra gastar`,
       cost: (cost: string) => `${cost} instruções`,
+      produced: 'instruções executadas',
     },
     silicon: {
       perSecond: (rate: string) => `silício · ${rate} por segundo`,
       toSpend: (amount: string) => `${amount} de silício pra gastar`,
       cost: (cost: string) => `${cost} de silício`,
+      produced: 'silício produzido',
     },
   },
 
@@ -261,7 +263,6 @@ export const ptBR = {
   offline: {
     title: 'Relatório de execução',
     away: 'tempo fora',
-    executed: 'instruções executadas',
     capped: (cap: string) => `(a produção offline vai até ${cap})`,
     continue: 'Continuar',
   },

@@ -55,6 +55,8 @@ export interface CurrencyTexts {
   costAria(cost: Decimal): string;
   /** A short rounded amount with its unit, for buttons and "+n": "1,10 k", "550 g". */
   short(value: Decimal): string;
+  /** What was made while away, in the printed report: "instruções executadas". */
+  produced: string;
 }
 
 /** The area of the drawing that is the era's manual action ("tu és o clock"). */

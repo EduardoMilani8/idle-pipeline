@@ -5,16 +5,19 @@
 -->
 <script lang="ts">
   import type { OfflineResult } from '../core/engine';
-  import { formatDuration, formatNumber } from '../core/format';
+  import { formatDuration } from '../core/format';
+  import type { CurrencyTexts } from '../eras/types';
   import { t } from '../i18n';
   import Overlay from './Overlay.svelte';
 
   interface Props {
     report: OfflineResult;
+    /** The era's currency: what was made, in its unit. */
+    currency: CurrencyTexts;
     oncontinue: () => void;
   }
 
-  let { report, oncontinue }: Props = $props();
+  let { report, currency, oncontinue }: Props = $props();
 
   /** Width of a printed line, in characters (dot leaders fill the gap). */
   const COLUMNS = 34;
@@ -25,7 +28,7 @@
     t.game.title.toUpperCase(),
     '='.repeat(COLUMNS),
     line(t.offline.away, formatDuration(report.awaySeconds)),
-    line(t.offline.executed, formatNumber(report.gained)),
+    line(currency.produced, currency.short(report.gained)),
     ...(report.capped ? [t.offline.capped(formatDuration(report.capSeconds))] : []),
     '='.repeat(COLUMNS),
   ]);

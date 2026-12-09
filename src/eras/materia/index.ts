@@ -23,6 +23,7 @@ export const materiaEra: EraModule<MateriaStats> = {
     toSpend: (value) => silicon.toSpend(formatMass(value)),
     costAria: (cost) => silicon.cost(formatMass(cost, { round: true })),
     short: (value) => formatMass(value, { round: true }),
+    produced: silicon.produced,
   },
   // The extraction station (the sand pile and the shovel).
   clickTarget: {

@@ -1,11 +1,10 @@
 <!--
   Developer panel, only with ?debug in the URL: buy pieces without the market
-  and add instructions. Also exposes the game as window.__game for automated
+  and add to the balance. Also exposes the game as window.__game for automated
   browser checks. Not part of the game itself.
 -->
 <script lang="ts">
   import { D } from '../core/decimal';
-  import { formatNumber } from '../core/format';
   import { currentEraModule } from '../eras/registry';
   import type { Game } from './game.svelte';
 
@@ -22,10 +21,10 @@
 
 <aside class="debug" aria-label="Painel de desenvolvimento">
   <strong>debug</strong>
-  <button type="button" onclick={addMany}>instruções ×10 +1 k</button>
+  <button type="button" onclick={addMany}>saldo ×10 +1 k</button>
   {#each visible as upgrade (upgrade.def.id)}
     <button type="button" disabled={!upgrade.canBuy} onclick={() => game.buy(upgrade.def.id)}>
-      {era.describeUpgrade(upgrade, game.state).name} · {upgrade.maxed ? 'máx.' : formatNumber(upgrade.cost, { round: true })}
+      {era.describeUpgrade(upgrade, game.state).name} · {upgrade.maxed ? 'máx.' : era.currency.short(upgrade.cost)}
     </button>
   {/each}
 </aside>
