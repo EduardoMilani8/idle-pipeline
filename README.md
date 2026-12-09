@@ -1,31 +1,49 @@
 # Idle Pipeline
 
-Jogo idle sobre arquitetura de computadores: **do papel ao silício**.
+Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 **[▶ Jogar agora](https://eduardomilani8.github.io/idle-pipeline/)** · roda no navegador, no computador ou no celular.
 
-![O processador se desenha a lápis, as instruções atravessam o pipeline e as peças compradas no mercado se desenham no chip](docs/media/idle-pipeline.gif)
+![A linha de produção da Era 0 desenhada a carvão num caderno de campo: extração, forno a arco, purificação, cristal e fatiamento, com o gargalo circulado à mão](docs/media/era-0.png)
 
 ## O que é
 
-Tu projetas um processador começando de um desenho a lápis. Cada peça comprada se desenha no chip e aumenta a produção de **instruções por segundo**. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção.
+Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O visual conta como um chip nasce de verdade: **desenho → máscara → litografia → silício**. Cada fase destrava a seguinte do mesmo jeito que no hardware real: tu melhoras a máquina até ela começar a **esperar por alguma coisa**, e esse gargalo aponta a próxima peça.
+Por enquanto existem duas eras: a **Matéria-prima** (da areia ao wafer) e o **Processador** (o chip desenhado a lápis). O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
-## Como se joga (v0.1: Fase 1, a CPU)
+## Como se joga (v0.2)
+
+### Era 0: Matéria-prima
+
+- **Tu és a pá:** cada clique na pilha de areia cava 1 g de silício. Compra a **Esteira** e a linha de produção começa a andar sozinha.
+- **A linha anda no ritmo da etapa mais lenta:** extração → forno a arco → purificação → cristal → fatiamento. Melhorar uma estação que não é o gargalo não muda nada. O gargalo aparece circulado no desenho, com o material se acumulando na frente dele, e pula de estação em estação conforme tu compras.
+- **Pureza e diâmetro:** cada "nove" de pureza aproveita mais silício, mas deixa a purificação mais lenta. Wafers maiores desperdiçam menos borda, mas precisam de um cristal maior.
+- **Primeiro wafer:** com 9 noves (99,9999999%) e um wafer de 300 mm, a aba do mercado mostra "!". Tu escolhes quando seguir. Ficar mais um pouco vale a pena: cada nove a mais e um wafer maior viram bônus de produção no Processador.
+
+```
+produção = capacidade da estação mais lenta × aproveitamento
+aproveitamento = (1 − sucata) × borda aproveitada do wafer
+```
+
+### Era 2: Processador
+
+![O processador se desenha a lápis, as instruções atravessam o pipeline e as peças compradas no mercado se desenham no chip](docs/media/idle-pipeline.gif)
 
 - **Tu és o clock:** no começo, cada clique no cristal executa uma instrução. Compra o **Oscilador de cristal** e o clock passa a bater sozinho. O clique continua valendo o jogo todo, e cada clique dá 0,1 s de produção.
 - **Mercado:** Clock, Registradores, Largura de dados, Pipeline (até 5 etapas), Previsor de desvio e Superescalar. Segura o botão de compra para comprar em sequência.
 - **O memory wall:** quanto mais rápido o clock, mais a CPU espera a memória lenta (núcleo magnético, 1 µs). Dá para ver no desenho: as instruções se acumulam no IF enquanto o pacote vai até a memória e volta. Quando a espera domina, aparece a peça **"?"**, e depois a tela **"Em breve: Cache"**.
-- **Ajustes:** o *datasheet* com a fórmula e os valores atuais, reduzir animações, exportar e importar o save, apagar o progresso.
-- **Janelinha:** no Chrome e no Edge, abre uma janela flutuante que fica por cima das outras. Em telas pequenas, o jogo usa esse layout automaticamente.
-
-A fórmula, inspirada na real:
 
 ```
-IPS = frequência × IPC × eficiência da memória × largura
+IPS = frequência × IPC × eficiência da memória × largura × bônus do wafer
 eficiência da memória = 1 / (1 + acessos por instrução × latência × frequência)
 ```
+
+### Em todas as eras
+
+- **Ajustes:** o *datasheet* com a fórmula da era e os valores atuais, reduzir animações, exportar e importar o save, apagar o progresso.
+- **Janelinha:** no Chrome e no Edge, abre uma janela flutuante que fica por cima das outras. Em telas pequenas, o jogo usa esse layout automaticamente.
+- **Save da v0.1:** quem já jogava continua no Processador, com tudo o que tinha. Para jogar a Era 0 desde o começo, usa **Ajustes → Apagar o progresso** (dá para guardar o save antes com **Exportar save**).
 
 ## Rodar localmente
 
@@ -39,15 +57,15 @@ npm install
 npm run dev
 ```
 
-Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona `?debug` ao endereço: aparece um painel para comprar peças e ganhar instruções.
+Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona `?debug` ao endereço: aparece um painel para comprar peças e aumentar o saldo da era.
 
 ## Testes e ferramentas
 
 | Comando | O que faz |
 |---|---|
-| `npm test` | testes do núcleo (Vitest): fórmula, gargalo, custos, offline, save e migrações |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): mercado, save, relatório, Ajustes, janelinha e celular |
-| `npm run sim` | **simulador de ritmo**: joga a Fase 1 sem interface e mostra o tempo de cada compra |
+| `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as duas aberturas, mercado, save, relatório, Primeiro wafer, Ajustes, janelinha e celular |
+| `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- materia` joga só a Era 0) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
 
@@ -57,7 +75,12 @@ Na primeira vez, o `npm run e2e` precisa do navegador do Playwright:
 npx playwright install chromium
 ```
 
-O simulador compra sempre a peça que dá mais IPS por instrução gasta e confere três metas: primeira compra em menos de 10 s, nenhuma espera maior que 90 s e a Fase 1 em ~20 min (hoje: 2,5 s, 72 s e 19,2 min).
+O simulador compra sempre a peça que dá mais produção por moeda gasta e confere três metas por era: primeira compra em menos de 10 s, nenhuma espera maior que 90 s e a duração da era.
+
+| Era | Primeira compra | Maior espera | Duração |
+|---|---|---|---|
+| 0. Matéria-prima | 2,5 s | 74 s | 17,6 min (meta: 15 a 20) |
+| 2. Processador | 2,5 s | 72 s | 19,2 min (meta: 17 a 23) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -66,7 +89,7 @@ A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHu
 ```
 src/
   core/      regras do jogo em TypeScript puro (sem tela): fórmula, compras, offline, save
-  eras/      cada era é um módulo (regras, números, tema, desenho)
+  eras/      cada era é um módulo (regras, números, tema, desenho); pieces.ts diz o que uma era entrega à seguinte
   ui/        componentes Svelte: tela, mercado, Ajustes, relatório, janelinha
   i18n/      todos os textos do jogo (pt-BR)
   sim/       o simulador de ritmo
@@ -78,16 +101,15 @@ As decisões estão explicadas em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e 
 
 ## Roadmap
 
-- [x] **v0.1: Fase 1, CPU.** Lápis no papel: clock, registradores, largura, pipeline, previsor, superescalar e o memory wall.
-- [ ] **v0.2: Fase 2, Cache.** Filme *rubylith* na mesa de luz: L1, tamanho, associatividade, LRU, L2/L3, prefetcher.
-- [ ] **v0.3: Fase 3, RAM, programas e eventos.** A sala amarela de litografia: DRAM, pentes, canais, ECC; programas da Calculadora até a IA.
-- [ ] **v0.4: Fase 4, Datacenter e prestígio.** Silício no microscópio: núcleos (Lei de Amdahl), wafers, racks. O **Tape-out** dá Patentes para bônus permanentes, como o **No-break**, que aumenta o limite offline.
-- [ ] Depois: app desktop de janelinha (Tauri), inglês, som e fases extras.
+A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 4 atos (o chip, a máquina, a rede e o espaço), construídas em ordem.
 
-### Ideias em aberto
-
-- **[Rota nova: da areia às estrelas](docs/design/ROTA.md)** (aprovada; a construção começa pelo Ato I): 12 eras em 4 atos (o chip, a máquina, a rede e o espaço) que se sucedem com zoom out, a transição obrigatória para avançar e os planetas como prestígio.
-- **Fase 0, matéria-prima:** da areia ao silício. Uma fase *clicker* para juntar e refinar os materiais do chip. Ainda não está decidido se ela entra no começo do jogo ou como "fábrica própria" depois do Tape-out. [Rascunho com as opções](docs/design/ideias/fase-0-materia-prima.md).
+- [x] **v0.1: o Processador** (hoje a Era 2). Lápis no papel: clock, registradores, largura, pipeline, previsor, superescalar e o memory wall.
+- [x] **v0.2: o núcleo de eras e a Era 0, Matéria-prima.** Caderno de campo a carvão: a linha de produção, a pureza, o wafer e a transição **Primeiro wafer**, que leva ao Processador.
+- [ ] **v0.3: Era 1, Transistor.** A sala amarela: transistores, portas lógicas, somador e ULA.
+- [ ] **v0.4: Era 3, Memória**, com o **Tape-out** saindo do Processador. Rubylith na mesa de luz: cache, associatividade, RAM. Fecha o Ato I.
+- [ ] **v0.5 a v0.12:** Ato II (Computador, Rede local, Datacenter, IA), Ato III (Cidade, Continente, Planeta) e Ato IV (Órbita).
+- [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
+- [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 
 ## Feito com
 
