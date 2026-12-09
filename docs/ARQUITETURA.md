@@ -348,7 +348,54 @@ O save passou para a **versão 2**. `MIGRATIONS[1]` transforma um save da v0.1 a
 
 No save, a cópia das peças congeladas usava `structuredClone`. Nos testes de unidade passava, e no navegador **falhava em silêncio**: lá o estado é um *proxy* reativo do Svelte, que o `structuredClone` não sabe copiar. Os testes de unidade não pegam isso porque, no Node, o Svelte compila sem proxies. Quem pegou foram os testes de ponta a ponta, no navegador de verdade. A cópia agora é feita à mão, e falhas de save aparecem no console.
 
-## 17. Decisões combinadas
+## 17. Era 0: a linha de produção (v0.2, etapa 2)
+
+As regras ficam em `eras/materia/` (`balance.ts`, `stats.ts`, `logic.ts`), com testes em `logic.test.ts`.
+
+### A fórmula
+
+```
+produção     = capacidade da estação mais lenta × aproveitamento
+aproveitamento = (1 − sucata) × borda aproveitada do wafer
+```
+
+- **5 estações em linha:** extração → forno a arco → purificação → cristal → fatiamento. A capacidade de cada uma é medida em gramas de silício por segundo. **A linha anda no ritmo da mais lenta** (o gargalo, `stats.bottleneck`), o mesmo princípio do pipeline do processador, só que numa fábrica. Melhorar uma estação que não é o gargalo não muda nada; melhorar o gargalo faz o gargalo pular para outra estação.
+- **Pureza** (de 2 a 11 "noves"; 9 para seguir): cada nove multiplica a sucata por 0,75, aproveitando mais silício. Mas também multiplica a capacidade da purificação por 0,82, porque o silício precisa de mais passagens. Comprar pureza pode transformar a purificação no novo gargalo. É a decisão central da era.
+- **Diâmetro do wafer** (100 → 450 mm; 300 para seguir): wafers maiores desperdiçam menos borda e rendem mais silício por corte da serra (capacidade do fatiamento × diâmetro ÷ 100). Cada diâmetro precisa de um nível mínimo do cristal, porque um lingote maior pede um puxador maior.
+- **Começo à mão:** antes da **Esteira** (a primeira compra, como o Oscilador), a linha não anda, e cada clique ("tu és a pá") dá 1 g.
+- **Transição:** com 9 noves e 300 mm, o "Primeiro wafer" fica liberado, e a peça congelada é `{ nines, waferMm }`.
+
+A massa aparece como no mercado de verdade: `formatMass` mostra g, kg e, daí em diante, toneladas com prefixo (t, kt, Mt…).
+
+### O simulador agora joga qualquer era
+
+`sim/pacing.ts` ficou genérico, e `sim/eras.ts` diz como jogar cada era (`EraSimSetup`): as metas de tempo, quando a era acabou, a coluna de detalhe e mais duas coisas que a Era 0 precisou:
+
+1. **Peças-meta** (`goalUpgrades`). A pureza e o diâmetro são requisitos, mas nem sempre aumentam a produção na hora (a pureza pode até diminuir). Então o simulador persegue essas peças como um jogador faria: se uma delas fica acessível antes do alvo guloso, ele compra a peça-meta primeiro.
+2. **Pontuação suave** (`score`). Quando duas estações empatam como gargalo, melhorar só uma não muda a produção, e o simulador guloso travava vendo "ganho zero" em tudo. A pontuação da Era 0 usa um **mínimo suave**: a média potência com expoente −8 das capacidades, `(média de c⁻⁸)^(−1/8)`. Ela fica colada no mínimo de verdade, mas sobe um pouco quando qualquer estação empatada melhora. É o mesmo truque de trocar `min` por uma versão "diferenciável", comum em otimização.
+
+`npm run sim` roda todas as eras; `npm run sim -- materia` roda uma só.
+
+### Balanceamento
+
+Como na v0.1, rodei uma busca aleatória com refinamento (~12 000 combinações) e arredondei os valores. A busca mexeu em 11 parâmetros: o crescimento da capacidade e dos custos das estações, a escala e a razão dos custos entre elas, a razão das capacidades iniciais, o custo e o crescimento da pureza e do diâmetro, a lentidão da purificação por nove e o nível de cristal que cada diâmetro pede.
+
+| | Valor final |
+|---|---|
+| Capacidade das estações | 1 / 1,3 / 1,6 / 2,1 / 2,6 g/s, cada nível ×2 |
+| Custo das estações | 1,2 / 2,4 / 4,8 / 9,6 / 19,2 g, cada nível ×2,4 |
+| Pureza | 180 g, ×2,6 por nove; purificação ×0,82 por nove |
+| Diâmetro | 50 g, ×10,5 por nível; cristal nível 2 / 3 / 6 / 11 |
+
+| Meta | Resultado |
+|---|---|
+| primeira compra < 10 s | **2,5 s** (a Esteira, com 10 cliques) |
+| nenhuma espera > 90 s | **74 s** no máximo |
+| era em 15–20 min | **17,6 min**, 61 compras |
+
+O ritmo: esperas de 4 a 30 s na maior parte da era, com o gargalo passando de estação em estação. A pureza sobe aos poucos, e cada nove derruba a produção um pouco (por exemplo, de 149 para 130 g/s), até a próxima melhoria da purificação dar um salto.
+
+## 18. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
