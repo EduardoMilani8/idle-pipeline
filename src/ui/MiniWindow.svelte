@@ -1,5 +1,5 @@
 <!--
-  The mini window (docs/design/referencias/janelinha.dc.html): the phase's
+  The mini window (docs/design/referencias/janelinha.dc.html): the era's
   small drawing, the total, the next piece with a progress bar and one button.
   Fluid layout, used in three places:
   - "pip": inside the floating Picture-in-Picture window ("Abrir o jogo").
@@ -10,14 +10,13 @@
 <script lang="ts">
   import { formatNumber, formatPercent } from '../core/format';
   import { t } from '../i18n';
-  import type { PhaseModule } from '../phases/types';
+  import type { AnyEraModule } from '../eras/types';
   import type { Game } from './game.svelte';
   import { themeStyle } from './theme';
 
   interface Props {
     game: Game;
-    phase: PhaseModule;
-    phaseNumber: number;
+    era: AnyEraModule;
     mode: 'pip' | 'inline' | 'compact';
     reduceMotion?: boolean;
     /** "Abrir o jogo" (pip, inline) or "Mercado" (compact). */
@@ -25,12 +24,11 @@
     onsettings?: () => void;
   }
 
-  let { game, phase, phaseNumber, mode, reduceMotion = false, onprimary, onsettings }: Props = $props();
+  let { game, era, mode, reduceMotion = false, onprimary, onsettings }: Props = $props();
 
-  const rate = $derived(formatNumber(game.stats.ips, { round: true }));
   const next = $derived(game.next);
-  const progress = $derived(next ? Math.min(1, game.state.instructions.div(next.cost).toNumber()) : 1);
-  const nextName = $derived(next ? phase.describeUpgrade(next).name : null);
+  const progress = $derived(next ? Math.min(1, game.state.balance.div(next.cost).toNumber()) : 1);
+  const nextName = $derived(next ? era.describeUpgrade(next).name : null);
   const buyable = $derived(game.upgrades.filter((u) => u.canBuy).length);
 
   interface Float {
@@ -48,12 +46,12 @@
   }
 </script>
 
-<div class="mini" class:reduce-motion={reduceMotion} style={themeStyle(phase.theme)}>
+<div class="mini" class:reduce-motion={reduceMotion} style={themeStyle(era.theme)}>
   <div class="moldura" aria-hidden="true"></div>
   <div class="conteudo">
     <div class="topo">
       <span class="titulo">{t.game.title}</span>
-      <span class="fase">{t.game.phaseLabel(phaseNumber)}</span>
+      <span class="fase">{t.game.eraLabel(era.number)}</span>
       {#if onsettings}
         <button type="button" class="icone" aria-label={t.hud.settings} onclick={onsettings}>
           <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true">
@@ -73,25 +71,25 @@
     </div>
 
     <div class="chip-area">
-      <phase.MiniView state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
+      <era.MiniView state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
       <!-- Invisible button over the drawing: the drawing's own texts (IF, ID…) are not the button's name. -->
       <button
         type="button"
         class="chip"
-        aria-label={t.manual.clickAria(formatNumber(game.clickValue, { round: true }))}
+        aria-label={era.clickTarget.aria(formatNumber(game.clickValue, { round: true }))}
         onclick={click}
       ></button>
       {#each floats as float (float.id)}
         <span class="float" aria-hidden="true">{float.text}</span>
       {/each}
-      {#if game.manualClock}
-        <p class="dica" aria-hidden="true">{t.manual.hint.join(' ')}</p>
+      {#if game.manual}
+        <p class="dica" aria-hidden="true">{era.clickTarget.hint.join(' ')}</p>
       {/if}
     </div>
 
     <div>
-      <p class="total">{formatNumber(game.state.instructions)}</p>
-      <p class="taxa">{t.hud.perSecond(rate)}</p>
+      <p class="total">{era.currency.amount(game.state.balance)}</p>
+      <p class="taxa">{era.currency.perSecond(game.stats.production)}</p>
     </div>
 
     <div class="proxima">

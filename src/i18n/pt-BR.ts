@@ -8,11 +8,19 @@
 export const ptBR = {
   game: {
     title: 'Idle Pipeline',
-    phaseLabel: (n: number) => `FASE ${n}`,
+    eraLabel: (n: number) => `ERA ${n}`,
+  },
+
+  /** Each era's currency, as the HUD and the market say it. */
+  currency: {
+    instructions: {
+      perSecond: (rate: string) => `instruções · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} instruções pra gastar`,
+      cost: (cost: string) => `${cost} instruções`,
+    },
   },
 
   hud: {
-    perSecond: (ips: string) => `instruções · ${ips} por segundo`,
     gain: (amount: string) => `+${amount}`,
     miniWindow: 'Modo janelinha',
     settings: 'Ajustes',
@@ -40,12 +48,12 @@ export const ptBR = {
     title: 'Mercado',
     open: 'Abrir o mercado',
     close: 'Fechar o mercado',
-    toSpend: (amount: string) => `${amount} instruções pra gastar`,
     max: 'máx.',
     complete: 'completo',
     locked: 'bloq.',
     stamp: 'OK!',
-    buyAria: (name: string, cost: string) => `Comprar ${name} por ${cost} instruções`,
+    /** `cost` already carries its unit ("15 instruções", "2,5 kg de silício"). */
+    buyAria: (name: string, cost: string) => `Comprar ${name} por ${cost}`,
     // The visible button text ("máx.", "bloq.") starts the accessible name, so
     // voice control ("clicar em máx.") works.
     maxAria: (name: string) => `máx.: ${name} já está no máximo`,
@@ -93,7 +101,7 @@ export const ptBR = {
     effect: 'a CPU passa cada vez mais tempo esperando a memória…',
     soon: 'em breve',
     aria: 'Peça desconhecida: em breve',
-    phaseDone: (n: number) => `Fase ${n} completa`,
+    eraDone: (n: number) => `Era ${n} completa`,
     allBought: 'Todas as peças compradas',
     comingSoonTitle: 'Em breve: Cache',
     comingSoonBody:

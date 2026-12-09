@@ -4,9 +4,9 @@
   import { allBoughtFlag } from './core/engine';
   import { hasFlag } from './core/state';
   import { t } from './i18n';
-  import { currentPhase, phaseNumber } from './phases/registry';
-  import { allBoughtSeenFlag, comingSoonSeenFlag } from './phases/types';
-  import ClockButton from './ui/ClockButton.svelte';
+  import { currentEraModule } from './eras/registry';
+  import { allBoughtSeenFlag, comingSoonSeenFlag } from './eras/types';
+  import ClickTarget from './ui/ClickTarget.svelte';
   import ComingSoon from './ui/ComingSoon.svelte';
   import DebugPanel from './ui/DebugPanel.svelte';
   import { browserStorage, Game } from './ui/game.svelte';
@@ -21,7 +21,7 @@
   import TopButtons from './ui/TopButtons.svelte';
 
   const game = new Game(browserStorage());
-  const phase = $derived(currentPhase(game.state));
+  const era = $derived(currentEraModule(game.state));
   const debug = new URLSearchParams(location.search).has('debug');
   const reduceMotion = $derived(game.state.settings.reduceMotion || prefersReducedMotion.current);
 
@@ -37,26 +37,26 @@
   let marketOpen = $state(false);
   let settingsOpen = $state(false);
 
-  // ---- end of phase screens: when the bottleneck is reached and when every
-  // piece has been bought. Each one once.
-  const teaser = $derived(phase.nextPhase?.isTeased(game.state) ? phase.nextPhase : null);
-  const completePending = $derived(phase.isComplete(game.state) && !hasFlag(game.state, comingSoonSeenFlag(phase.id)));
+  // ---- end of an era whose next era is not built yet: when the bottleneck is
+  // reached and when every piece has been bought. Each one once.
+  const teaser = $derived(era.teaser?.isTeased(game.state) ? era.teaser : null);
+  const completePending = $derived(era.isComplete(game.state) && !hasFlag(game.state, comingSoonSeenFlag(era.id)));
   const allBoughtPending = $derived(
-    hasFlag(game.state, allBoughtFlag(phase.id)) && !hasFlag(game.state, allBoughtSeenFlag(phase.id)),
+    hasFlag(game.state, allBoughtFlag(era.id)) && !hasFlag(game.state, allBoughtSeenFlag(era.id)),
   );
   const comingSoonLabel = $derived(
-    completePending ? t.teaser.phaseDone(phaseNumber(phase)) : allBoughtPending ? t.teaser.allBought : null,
+    completePending ? t.teaser.eraDone(era.number) : allBoughtPending ? t.teaser.allBought : null,
   );
 
   function closeComingSoon() {
     // Both at once (the last piece also hit the bottleneck): one screen is enough.
-    if (completePending) game.acknowledge(comingSoonSeenFlag(phase.id));
-    if (allBoughtPending) game.acknowledge(allBoughtSeenFlag(phase.id));
+    if (completePending) game.acknowledge(comingSoonSeenFlag(era.id));
+    if (allBoughtPending) game.acknowledge(allBoughtSeenFlag(era.id));
   }
 
-  /** One screen over the game at a time: report first, then the phase screen, then settings. */
+  /** One screen over the game at a time: report first, then the era's end screen, then settings. */
   const activeOverlay = $derived(
-    game.offlineReport ? 'report' : comingSoonLabel && phase.nextPhase ? 'comingSoon' : settingsOpen ? 'settings' : null,
+    game.offlineReport ? 'report' : comingSoonLabel && era.teaser ? 'comingSoon' : settingsOpen ? 'settings' : null,
   );
 
   // ---- mini window
@@ -75,11 +75,8 @@
             target,
             props: {
               game,
-              get phase() {
-                return phase;
-              },
-              get phaseNumber() {
-                return phaseNumber(phase);
+              get era() {
+                return era;
               },
               get reduceMotion() {
                 return reduceMotion;
@@ -137,8 +134,9 @@
 {#snippet market(isCompact: boolean)}
   <Market
     upgrades={game.upgrades}
-    instructions={game.state.instructions}
-    describe={phase.describeUpgrade}
+    balance={game.state.balance}
+    currency={era.currency}
+    describe={era.describeUpgrade}
     onbuy={(id) => game.buy(id)}
     {teaser}
     {reduceMotion}
@@ -150,12 +148,13 @@
 {#snippet overlays()}
   {#if activeOverlay === 'report' && game.offlineReport}
     <OfflineReport report={game.offlineReport} oncontinue={() => game.dismissReport()} />
-  {:else if activeOverlay === 'comingSoon' && phase.nextPhase && comingSoonLabel}
-    <ComingSoon teaser={phase.nextPhase} label={comingSoonLabel} Preview={phase.nextPhase.Preview} oncontinue={closeComingSoon} />
+  {:else if activeOverlay === 'comingSoon' && era.teaser && comingSoonLabel}
+    <ComingSoon teaser={era.teaser} label={comingSoonLabel} Preview={era.teaser.Preview} oncontinue={closeComingSoon} />
   {:else if activeOverlay === 'settings'}
     <Settings
       reduceMotion={game.state.settings.reduceMotion}
       stats={game.stats}
+      Datasheet={era.Datasheet}
       onreducemotion={(on) => game.setReduceMotion(on)}
       onexport={() => game.exportSave()}
       onimport={(text) => game.importSave(text)}
@@ -169,12 +168,11 @@
 {/snippet}
 
 {#if compact || inlineMini}
-  <div class="mini-shell" style={themeStyle(phase.theme)}>
+  <div class="mini-shell" style={themeStyle(era.theme)}>
     <main class="mini-page" inert={activeOverlay !== null || marketOpen}>
       <MiniWindow
         {game}
-        {phase}
-        phaseNumber={phaseNumber(phase)}
+        {era}
         mode={compact ? 'compact' : 'inline'}
         {reduceMotion}
         onprimary={() => (compact ? (marketOpen = true) : (inlineMini = false))}
@@ -187,11 +185,22 @@
     {@render overlays()}
   </div>
 {:else}
-  <Stage theme={phase.theme} {reduceMotion} inert={activeOverlay !== null}>
-    <Hud instructions={game.state.instructions} ips={game.stats.ips} seconds={Math.floor(game.state.playTimeSeconds)} />
+  <Stage theme={era.theme} {reduceMotion} inert={activeOverlay !== null}>
+    <Hud
+      balance={game.state.balance}
+      production={game.stats.production}
+      currency={era.currency}
+      seconds={Math.floor(game.state.playTimeSeconds)}
+    />
     <TopButtons onMiniWindow={openMiniWindow} onSettings={() => (settingsOpen = true)} />
-    <phase.View state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
-    <ClockButton manual={game.manualClock} value={game.clickValue} onclick={() => game.click()} {reduceMotion} />
+    <era.View state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
+    <ClickTarget
+      target={era.clickTarget}
+      manual={game.manual}
+      value={game.clickValue}
+      onclick={() => game.click()}
+      {reduceMotion}
+    />
     {@render market(false)}
     {#snippet overlay()}
       {@render overlays()}

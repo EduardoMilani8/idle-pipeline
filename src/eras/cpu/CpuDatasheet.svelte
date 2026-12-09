@@ -3,11 +3,11 @@
   understand where the numbers come from.
 -->
 <script lang="ts">
-  import type { Stats } from '../core/stats';
-  import { formatDecimal, formatHz, formatNumber, formatPercent, formatSmall, formatUnit } from '../core/format';
-  import { t } from '../i18n';
+  import type { CpuStats } from './stats';
+  import { formatDecimal, formatHz, formatNumber, formatPercent, formatSmall, formatUnit } from '../../core/format';
+  import { t } from '../../i18n';
 
-  let { stats }: { stats: Stats } = $props();
+  let { stats }: { stats: CpuStats } = $props();
 
   const rows = $derived([
     { label: t.datasheet.frequency, value: stats.clockHz > 0 ? formatHz(stats.clockHz) : '—' },
@@ -39,7 +39,7 @@
     <tfoot>
       <tr>
         <th scope="row">{t.datasheet.ips}</th>
-        <td>{stats.clockHz > 0 ? formatNumber(stats.ips, { round: true }) : t.datasheet.noClock}</td>
+        <td>{stats.clockHz > 0 ? formatNumber(stats.production, { round: true }) : t.datasheet.noClock}</td>
       </tr>
     </tfoot>
   </table>

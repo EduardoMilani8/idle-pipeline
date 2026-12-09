@@ -1,8 +1,8 @@
-// Every number of Phase 1 in one place, so the pacing simulator
+// Every number of the processor era in one place, so the pacing simulator
 // (`npm run sim`) can be used to tune them. See docs/ARQUITETURA.md for the
 // tuning log.
 
-export const PHASE1_BALANCE = {
+export const CPU_BALANCE = {
   /** Magnetic-core memory: slow, fixed latency. */
   memoryLatencySeconds: 1e-6,
 
@@ -55,9 +55,9 @@ export const PHASE1_BALANCE = {
     revealRegisters: 0.95,
     /** The "?" card (Cache) appears. */
     cacheTeaser: 0.6,
-    /** Phase 1 is complete: "Coming soon: Cache". */
-    phaseComplete: 0.4,
+    /** The era is complete: "Coming soon: Memory". */
+    eraComplete: 0.4,
   },
 };
 
-export type Phase1Balance = typeof PHASE1_BALANCE;
+export type CpuBalance = typeof CPU_BALANCE;

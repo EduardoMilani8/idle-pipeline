@@ -1,5 +1,5 @@
 <!--
-  Phase 1 drawing: the processor in pencil. Coordinates come straight from the
+  Processor era drawing: the CPU in pencil. Coordinates come straight from the
   prototype (docs/design/referencias/tela-principal.dc.html).
 
   - Static lines go through the pencil filter (feTurbulence + feDisplacementMap).
@@ -11,16 +11,16 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { GameState } from '../../core/state';
-  import type { Stats } from '../../core/stats';
   import { t } from '../../i18n';
   import { loopAnimation, playOnce } from '../../ui/loop-animation';
   import { dataWidthBits, issueWidth, pipelineStages, registerCount } from './logic';
   import { ALU_KEYFRAMES, packetKeyframes, pipelineTiming, pulseSeconds, tokenKeyframes } from './motion';
-  import { phase1Theme as theme } from './theme';
+  import type { CpuStats } from './stats';
+  import { cpuTheme as theme } from './theme';
 
   interface Props {
     state: GameState;
-    stats: Stats;
+    stats: CpuStats;
     clicks?: number;
     reduceMotion?: boolean;
   }

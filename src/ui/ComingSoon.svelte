@@ -1,16 +1,16 @@
 <!--
-  End of a phase in v0.1: the bottleneck has been reached (or every piece was
-  bought), the next phase is not built yet. Each moment shows this once; the
+  End of an era whose next era is not built yet: the bottleneck has been
+  reached (or every piece was bought). Each moment shows this once; the
   game keeps running.
 -->
 <script lang="ts">
   import type { Component } from 'svelte';
   import { t } from '../i18n';
-  import type { NextPhaseTeaser } from '../phases/types';
+  import type { NextEraTeaser } from '../eras/types';
   import Overlay from './Overlay.svelte';
 
   interface Props {
-    teaser: NextPhaseTeaser;
+    teaser: NextEraTeaser;
     /** Small caps line above the title ("Fase 1 completa"). */
     label: string;
     Preview?: Component;

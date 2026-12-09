@@ -6,7 +6,7 @@
 <script lang="ts">
   import { D } from '../core/decimal';
   import { formatNumber } from '../core/format';
-  import { describeUpgrade } from '../phases/phase1-cpu/describe';
+  import { currentEraModule } from '../eras/registry';
   import type { Game } from './game.svelte';
 
   let { game }: { game: Game } = $props();
@@ -16,7 +16,8 @@
   });
 
   const visible = $derived(game.upgrades.filter((u) => u.revealed));
-  const addMany = () => (game.state.instructions = game.state.instructions.mul(10).add(D(1000)));
+  const era = $derived(currentEraModule(game.state));
+  const addMany = () => (game.state.balance = game.state.balance.mul(10).add(D(1000)));
 </script>
 
 <aside class="debug" aria-label="Painel de desenvolvimento">
@@ -24,7 +25,7 @@
   <button type="button" onclick={addMany}>instruções ×10 +1 k</button>
   {#each visible as upgrade (upgrade.def.id)}
     <button type="button" disabled={!upgrade.canBuy} onclick={() => game.buy(upgrade.def.id)}>
-      {describeUpgrade(upgrade).name} · {upgrade.maxed ? 'máx.' : formatNumber(upgrade.cost, { round: true })}
+      {era.describeUpgrade(upgrade).name} · {upgrade.maxed ? 'máx.' : formatNumber(upgrade.cost, { round: true })}
     </button>
   {/each}
 </aside>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { D } from './decimal';
 import {
+  LEGACY_MATERIALS_RESULT,
   SAVE_VERSION,
   SaveError,
   deserialize,
@@ -16,12 +17,14 @@ import { createInitialState } from './state';
 
 function sampleState() {
   const state = createInitialState(1_000);
-  state.instructions = D('1.5e40');
-  state.runTotal = D(123_456.75);
+  state.balance = D('1.5e40');
+  state.eraTotal = D(123_456.75);
   state.levels = { 'cpu.oscillator': 1, 'cpu.clock': 12 };
   state.flags = { 'cpu.registersRevealed': true };
   state.settings.reduceMotion = true;
   state.playTimeSeconds = 321.5;
+  state.era = 'cpu';
+  state.results = { materia: { nines: 10, waferMm: 450 } };
   return state;
 }
 
@@ -29,13 +32,15 @@ describe('save round trip', () => {
   it('restores every field, big numbers included', () => {
     const { state, savedAt } = deserialize(serialize(sampleState(), 5_000));
     expect(savedAt).toBe(5_000);
-    expect(state.instructions.eq(D('1.5e40'))).toBe(true);
-    expect(state.runTotal.toNumber()).toBeCloseTo(123_456.75);
+    expect(state.balance.eq(D('1.5e40'))).toBe(true);
+    expect(state.eraTotal.toNumber()).toBeCloseTo(123_456.75);
     expect(state.levels).toEqual({ 'cpu.oscillator': 1, 'cpu.clock': 12 });
     expect(state.flags).toEqual({ 'cpu.registersRevealed': true });
     expect(state.settings.reduceMotion).toBe(true);
     expect(state.playTimeSeconds).toBe(321.5);
     expect(state.createdAt).toBe(1_000);
+    expect(state.era).toBe('cpu');
+    expect(state.results).toEqual({ materia: { nines: 10, waferMm: 450 } });
   });
 
   it('writes the current version number', () => {
@@ -83,12 +88,47 @@ describe('damaged saves', () => {
         playTimeSeconds: 'NaN',
       }),
     );
-    expect(state.instructions.toNumber()).toBe(0);
-    expect(state.runTotal.toNumber()).toBe(0);
+    expect(state.balance.toNumber()).toBe(0);
+    expect(state.eraTotal.toNumber()).toBe(0);
     expect(state.levels).toEqual({ 'cpu.width': 2 });
     expect(state.flags).toEqual({ a: true });
     expect(state.settings.reduceMotion).toBe(false);
     expect(state.playTimeSeconds).toBe(0);
+  });
+});
+
+describe('v0.1 saves (version 1)', () => {
+  const v1 = {
+    v: 1,
+    instructions: '12345',
+    runTotal: '99999',
+    levels: { 'cpu.oscillator': 1, 'cpu.clock': 7 },
+    flags: { 'cpu.registersRevealed': true },
+    settings: { reduceMotion: true },
+    playTimeSeconds: 600,
+    createdAt: 1_000,
+    savedAt: 2_000,
+  };
+
+  it('keep playing the processor era with everything they had', () => {
+    const { state, savedAt } = deserialize(JSON.stringify(v1));
+    expect(state.era).toBe('cpu');
+    expect(state.balance.toNumber()).toBe(12345);
+    expect(state.eraTotal.toNumber()).toBe(99999);
+    expect(state.levels).toEqual({ 'cpu.oscillator': 1, 'cpu.clock': 7 });
+    expect(state.flags).toEqual({ 'cpu.registersRevealed': true });
+    expect(state.settings.reduceMotion).toBe(true);
+    expect(savedAt).toBe(2_000);
+  });
+
+  it('get the minimum wafer of the raw materials era, which did not exist yet', () => {
+    const { state } = deserialize(JSON.stringify(v1));
+    expect(state.results).toEqual({ materia: { ...LEGACY_MATERIALS_RESULT } });
+  });
+
+  it('import from an old export too', () => {
+    const { state } = importSave(btoa(JSON.stringify(v1)));
+    expect(state.era).toBe('cpu');
   });
 });
 

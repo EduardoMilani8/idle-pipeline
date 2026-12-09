@@ -3,27 +3,29 @@
   button with the cost.
   - Buying: the button sinks, an "OK!" stamp falls on the card (the piece
     draws itself on the CPU behind the drawer).
-  - Not enough instructions: the card shakes.
+  - Not enough currency: the card shakes.
   - Locked or maxed: dashed button, disabled.
   - Hold the button to keep buying (about 11 per second) while there are
-    instructions; it stops by itself when they run out.
+    currency; it stops by itself when it runs out.
 -->
 <script lang="ts">
   import type { BuyResult, UpgradeStatus } from '../core/engine';
   import { formatNumber } from '../core/format';
   import { t } from '../i18n';
-  import type { UpgradeTexts } from '../phases/types';
+  import type { UpgradeTexts } from '../eras/types';
 
   interface Props {
     status: UpgradeStatus;
     texts: UpgradeTexts;
+    /** The cost with its unit, for the accessible name ("15 instruções"). */
+    costText: string;
     /** Position in the list, for the staggered entrance. */
     index: number;
     reduceMotion?: boolean;
     onbuy: (id: string) => BuyResult;
   }
 
-  let { status, texts, index, reduceMotion = false, onbuy }: Props = $props();
+  let { status, texts, costText, index, reduceMotion = false, onbuy }: Props = $props();
 
   let card: HTMLDivElement | undefined = $state();
   let stamped = $state(false);
@@ -38,7 +40,7 @@
       ? t.market.maxAria(texts.name)
       : locked
         ? t.market.lockedAria(texts.name, texts.requirement ?? '')
-        : t.market.buyAria(texts.name, cost),
+        : t.market.buyAria(texts.name, costText),
   );
   /** Level as dots (●●○○); long upgrades like the clock use text instead. */
   const pips = $derived(

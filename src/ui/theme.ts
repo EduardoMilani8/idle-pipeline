@@ -1,6 +1,6 @@
-// Phase theme tokens → CSS custom properties, set on a wrapper element so
+// Era theme tokens → CSS custom properties, set on a wrapper element so
 // every component inside can use var(--ink), var(--paper)…
-import type { ThemeTokens } from '../phases/types';
+import type { ThemeTokens } from '../eras/types';
 
 export function themeStyle(theme: ThemeTokens): string {
   const vars: Record<string, string> = {

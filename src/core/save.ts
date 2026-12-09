@@ -1,23 +1,32 @@
 // Save format with a version number and a migration chain, so saves from
-// v0.1 keep loading when later versions add phases and fields.
+// v0.1 keep loading when later versions add eras and fields.
 //
 //   raw JSON ──migrateSave()──▶ current format ──fromSave()──▶ GameState
 //
 // To change the format: bump SAVE_VERSION and add MIGRATIONS[old] that turns
 // a version `old` save into a version `old + 1` save.
 import { D } from './decimal';
+import type { EraResults } from './era';
 import { createInitialState, type GameState } from './state';
 
-export const SAVE_VERSION = 1;
+/**
+ * History of the format:
+ * - v1 (v0.1): one game, the processor. `instructions` and `runTotal`.
+ * - v2 (v0.2): eras. `era`, `balance` and `eraTotal` (currency of the current
+ *   era) and `results` (frozen pieces of finished eras).
+ */
+export const SAVE_VERSION = 2;
 export const SAVE_STORAGE_KEY = 'idle-pipeline:save';
 
 /** What is written to localStorage (as JSON). */
 export interface SaveData {
   v: number;
-  instructions: string;
-  runTotal: string;
+  era: string;
+  balance: string;
+  eraTotal: string;
   levels: Record<string, number>;
   flags: Record<string, boolean>;
+  results: EraResults;
   settings: { reduceMotion: boolean };
   playTimeSeconds: number;
   createdAt: number;
@@ -28,8 +37,24 @@ export interface SaveData {
 type RawSave = Record<string, unknown>;
 export type Migration = (save: RawSave) => RawSave;
 
+/**
+ * The piece a v0.1 player is assumed to bring from the raw materials era,
+ * which did not exist then: the minimum wafer (9 nines, 300 mm), worth ×1.
+ */
+export const LEGACY_MATERIALS_RESULT = { nines: 9, waferMm: 300 } as const;
+
 /** MIGRATIONS[n] upgrades a version n save to version n + 1. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  // v0.1 → v0.2: the game becomes a sequence of eras. A v0.1 player was in the
+  // processor era, with the raw materials era already behind them.
+  1: ({ instructions, runTotal, ...rest }) => ({
+    ...rest,
+    era: 'cpu',
+    balance: instructions,
+    eraTotal: runTotal,
+    results: { materia: { ...LEGACY_MATERIALS_RESULT } },
+  }),
+};
 
 export type SaveErrorCode = 'invalid' | 'newer-version' | 'missing-migration';
 
@@ -71,10 +96,14 @@ export function migrateSave(
 export function toSaveData(state: GameState, now: number = Date.now()): SaveData {
   return {
     v: SAVE_VERSION,
-    instructions: state.instructions.toString(),
-    runTotal: state.runTotal.toString(),
+    era: state.era,
+    balance: state.balance.toString(),
+    eraTotal: state.eraTotal.toString(),
     levels: { ...state.levels },
     flags: { ...state.flags },
+    // A plain copy: in the browser the state is a Svelte reactive proxy, which
+    // structuredClone cannot copy.
+    results: Object.fromEntries(Object.entries(state.results).map(([era, piece]) => [era, { ...piece }])),
     settings: { ...state.settings },
     playTimeSeconds: state.playTimeSeconds,
     createdAt: state.createdAt,
@@ -107,6 +136,18 @@ function readLevels(value: unknown): Record<string, number> {
   return levels;
 }
 
+function readResults(value: unknown): EraResults {
+  const results: EraResults = {};
+  if (!isRecord(value)) return results;
+  for (const [era, piece] of Object.entries(value)) {
+    if (!isRecord(piece)) continue;
+    const clean: Record<string, number> = {};
+    for (const [key, number] of Object.entries(piece)) if (typeof number === 'number' && Number.isFinite(number)) clean[key] = number;
+    results[era] = clean;
+  }
+  return results;
+}
+
 function readFlags(value: unknown): Record<string, boolean> {
   const flags: Record<string, boolean> = {};
   if (!isRecord(value)) return flags;
@@ -122,11 +163,12 @@ export interface LoadedSave {
 /** Migrates and validates any raw save object into a GameState. */
 export function fromSaveData(raw: unknown, now: number = Date.now()): LoadedSave {
   const save = migrateSave(raw);
-  const state = createInitialState(readNumber(save.createdAt, now));
-  state.instructions = readDecimal(save.instructions);
-  state.runTotal = readDecimal(save.runTotal);
+  const state = createInitialState(readNumber(save.createdAt, now), typeof save.era === 'string' ? save.era : '');
+  state.balance = readDecimal(save.balance);
+  state.eraTotal = readDecimal(save.eraTotal);
   state.levels = readLevels(save.levels);
   state.flags = readFlags(save.flags);
+  state.results = readResults(save.results);
   const settings = isRecord(save.settings) ? save.settings : {};
   state.settings = { reduceMotion: settings.reduceMotion === true };
   state.playTimeSeconds = Math.max(0, readNumber(save.playTimeSeconds, 0));

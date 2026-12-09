@@ -4,15 +4,17 @@
 import { AUTOSAVE_SECONDS, OFFLINE_REPORT_MIN_SECONDS, TICK_SECONDS } from '../core/constants';
 import type { Decimal } from '../core/decimal';
 import {
+  advanceEra,
   applyOffline,
   buyUpgrade,
-  clickClock,
+  canAdvance,
+  click,
   clickGain,
   computeStats,
-  isManualClock,
+  isManual,
   listUpgrades,
   nextUpgrade,
-  normalizeLevels,
+  normalizeState,
   tick,
   updateProgress,
   type BuyResult,
@@ -21,7 +23,7 @@ import {
 import { FixedStepLoop } from '../core/loop';
 import { exportSave, importSave, loadFromStorage, SAVE_STORAGE_KEY, writeToStorage } from '../core/save';
 import { createInitialState, setFlag, type GameState } from '../core/state';
-import { PHASE_LOGICS } from '../phases/logic-registry';
+import { ERA_LOGICS } from '../eras/logic-registry';
 
 export type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -43,13 +45,16 @@ export type TimerHost = {
 export class Game {
   state: GameState = $state(createInitialState());
 
-  /** Recomputed only when what the formula reads (levels) changes. */
-  stats = $derived(computeStats(this.state, PHASE_LOGICS));
-  upgrades = $derived(listUpgrades(this.state, PHASE_LOGICS));
-  next = $derived(nextUpgrade(this.state, PHASE_LOGICS));
-  manualClock = $derived(isManualClock(this.state, PHASE_LOGICS));
-  /** What the next click on the crystal is worth. */
-  clickValue = $derived(clickGain(this.state, PHASE_LOGICS));
+  /** The current era's numbers. Recomputed only when what the formula reads (levels, era) changes. */
+  stats = $derived(computeStats(this.state, ERA_LOGICS));
+  upgrades = $derived(listUpgrades(this.state, ERA_LOGICS));
+  next = $derived(nextUpgrade(this.state, ERA_LOGICS));
+  /** No automatic production yet: the player does it by hand ("tu é o clock"). */
+  manual = $derived(isManual(this.state, ERA_LOGICS));
+  /** What the next click on the era's manual action is worth. */
+  clickValue = $derived(clickGain(this.state, ERA_LOGICS));
+  /** The bottleneck is reached and the next era is built: the transition can happen. */
+  advanceReady = $derived(canAdvance(this.state, ERA_LOGICS));
   /** Clicks in this session (not saved): drives the click animations. */
   clicks = $state(0);
 
@@ -61,7 +66,7 @@ export class Game {
   /** While the mini window is open the game keeps running with the tab hidden. */
   keepRunningWhenHidden = false;
 
-  private loop = new FixedStepLoop((dt) => tick(this.state, PHASE_LOGICS, dt), TICK_SECONDS);
+  private loop = new FixedStepLoop((dt) => tick(this.state, ERA_LOGICS, dt), TICK_SECONDS);
   private host: TimerHost | null = null;
   private timer: number | null = null;
   private saveTimer: ReturnType<typeof setInterval> | null = null;
@@ -86,8 +91,8 @@ export class Game {
         if (raw !== null) storage.setItem(`${SAVE_STORAGE_KEY}:backup-${now}`, raw);
       }
     }
-    normalizeLevels(this.state, PHASE_LOGICS);
-    updateProgress(this.state, PHASE_LOGICS);
+    normalizeState(this.state, ERA_LOGICS);
+    updateProgress(this.state, ERA_LOGICS);
     if (savedAt !== null) this.creditAway((now - savedAt) / 1000);
   }
 
@@ -144,7 +149,7 @@ export class Game {
   /** Offline production (capped at 2 h); a report when it was long enough to matter. */
   creditAway(seconds: number): void {
     if (!(seconds > 1)) return;
-    const result = applyOffline(this.state, PHASE_LOGICS, seconds);
+    const result = applyOffline(this.state, ERA_LOGICS, seconds);
     if (seconds < OFFLINE_REPORT_MIN_SECONDS || !result.gained.gt(0)) return;
     // Several absences before the player reads the report add up.
     const previous = this.offlineReport;
@@ -170,8 +175,9 @@ export class Game {
     try {
       writeToStorage(this.storage, this.state, now);
       this.lastSavedAt = now;
-    } catch {
+    } catch (error) {
       // Storage full or blocked: keep playing, try again at the next autosave.
+      console.warn('Idle Pipeline: could not save', error);
     }
   }
 
@@ -194,8 +200,8 @@ export class Game {
 
   private replaceState(state: GameState): void {
     this.state = state;
-    normalizeLevels(this.state, PHASE_LOGICS);
-    updateProgress(this.state, PHASE_LOGICS);
+    normalizeState(this.state, ERA_LOGICS);
+    updateProgress(this.state, ERA_LOGICS);
     this.loop.reset();
     this.save();
   }
@@ -204,11 +210,20 @@ export class Game {
 
   click(): Decimal {
     this.clicks += 1;
-    return clickClock(this.state, PHASE_LOGICS);
+    return click(this.state, ERA_LOGICS);
   }
 
   buy(id: string): BuyResult {
-    return buyUpgrade(this.state, PHASE_LOGICS, id);
+    return buyUpgrade(this.state, ERA_LOGICS, id);
+  }
+
+  /** Moves to the next era (one way) and saves. Returns false when it is not allowed yet. */
+  advance(): boolean {
+    if (!advanceEra(this.state, ERA_LOGICS)) return false;
+    this.clicks = 0;
+    this.loop.reset();
+    this.save();
+    return true;
   }
 
   setReduceMotion(on: boolean): void {

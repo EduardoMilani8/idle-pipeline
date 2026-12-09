@@ -1,4 +1,5 @@
-// Pacing simulator: plays Phase 1 with no UI, using the same core as the game.
+// Pacing simulator: plays the processor era with no UI, using the same core as
+// the game. (Stage 2 of v0.2 turns it into one simulator per era.)
 //
 // Strategy (from the design doc): always buy the upgrade that gives the most
 // extra IPS per instruction spent, waiting until it is affordable. Before the
@@ -11,15 +12,16 @@ import { D, type Decimal } from '../core/decimal';
 import {
   buyUpgrade,
   computeStats,
-  isManualClock,
+  isManual,
   listUpgrades,
   updateProgress,
   type UpgradeStatus,
 } from '../core/engine';
-import type { PhaseLogic } from '../core/phase';
+import type { AnyEraLogic } from '../core/era';
 import { createInitialState, hasFlag, type GameState } from '../core/state';
-import { PHASE1_BALANCE, type Phase1Balance } from '../phases/phase1-cpu/balance';
-import { CPU_FLAGS, createPhase1Logic } from '../phases/phase1-cpu/logic';
+import { CPU_BALANCE, type CpuBalance } from '../eras/cpu/balance';
+import { CPU_FLAGS, createCpuLogic } from '../eras/cpu/logic';
+import type { CpuStats } from '../eras/cpu/stats';
 
 export interface PacingGoals {
   firstPurchaseMaxSeconds: number;
@@ -64,7 +66,7 @@ export interface PacingResult {
 }
 
 export interface PacingOptions {
-  balance?: Phase1Balance;
+  balance?: CpuBalance;
   /** Clicks per second on the clock crystal before the oscillator. */
   clicksPerSecond?: number;
   /** Safety stop, in simulated seconds. */
@@ -72,16 +74,16 @@ export interface PacingOptions {
 }
 
 /** Extra IPS that buying `status` would give right now. */
-function ipsGain(state: GameState, phases: readonly PhaseLogic[], status: UpgradeStatus, current: Decimal): Decimal {
+function ipsGain(state: GameState, phases: readonly AnyEraLogic[], status: UpgradeStatus, current: Decimal): Decimal {
   const trial: GameState = { ...state, levels: { ...state.levels, [status.def.id]: status.level + 1 } };
-  return computeStats(trial, phases).ips.sub(current);
+  return computeStats(trial, phases).production.sub(current);
 }
 
-function chooseNext(state: GameState, phases: readonly PhaseLogic[]): UpgradeStatus | null {
+function chooseNext(state: GameState, phases: readonly AnyEraLogic[]): UpgradeStatus | null {
   const candidates = listUpgrades(state, phases).filter((u) => u.revealed && u.available && !u.maxed);
   if (candidates.length === 0) return null;
 
-  const current = computeStats(state, phases).ips;
+  const current = computeStats(state, phases).production;
   let best: UpgradeStatus | null = null;
   let bestRatio = -Infinity;
   for (const candidate of candidates) {
@@ -98,12 +100,12 @@ function chooseNext(state: GameState, phases: readonly PhaseLogic[]): UpgradeSta
 }
 
 export function simulatePhase1(options: PacingOptions = {}): PacingResult {
-  const balance = options.balance ?? PHASE1_BALANCE;
+  const balance = options.balance ?? CPU_BALANCE;
   const clicksPerSecond = options.clicksPerSecond ?? 4;
   const maxSeconds = options.maxSeconds ?? 4 * 60 * 60;
-  const phases = [createPhase1Logic(balance)];
+  const phases = [createCpuLogic(balance)];
 
-  const state = createInitialState(0);
+  const state = createInitialState(0, 'cpu');
   updateProgress(state, phases);
 
   const rows: PurchaseRow[] = [];
@@ -117,22 +119,22 @@ export function simulatePhase1(options: PacingOptions = {}): PacingResult {
     if (!next) break;
 
     // Wait until the chosen upgrade is affordable.
-    const missing = next.cost.sub(state.instructions);
+    const missing = next.cost.sub(state.balance);
     if (missing.gt(0)) {
-      const manual = isManualClock(state, phases);
-      const rate = manual ? D(clicksPerSecond * CLICK_GAIN) : computeStats(state, phases).ips;
+      const manual = isManual(state, phases);
+      const rate = manual ? D(clicksPerSecond * CLICK_GAIN) : computeStats(state, phases).production;
       if (rate.lte(0)) break;
       const wait = missing.div(rate).toNumber();
       time += wait;
-      state.instructions = state.instructions.add(rate.mul(wait));
+      state.balance = state.balance.add(rate.mul(wait));
       // Float error can leave us a hair short of the price.
-      if (state.instructions.lt(next.cost)) state.instructions = next.cost;
+      if (state.balance.lt(next.cost)) state.balance = next.cost;
     }
 
     const result = buyUpgrade(state, phases, next.def.id);
     if (result !== 'bought') throw new Error(`Simulator could not buy ${next.def.id}: ${result}`);
 
-    const stats = computeStats(state, phases);
+    const stats = computeStats(state, phases) as CpuStats;
     rows.push({
       index: rows.length + 1,
       time,
@@ -140,7 +142,7 @@ export function simulatePhase1(options: PacingOptions = {}): PacingResult {
       upgradeId: next.def.id,
       level: next.level + 1,
       cost: next.cost,
-      ipsAfter: stats.ips,
+      ipsAfter: stats.production,
       clockHzAfter: stats.clockHz,
       efficiencyAfter: stats.memEfficiency,
     });

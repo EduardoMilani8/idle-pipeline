@@ -7,19 +7,20 @@
   import { tick } from 'svelte';
   import type { BuyResult, UpgradeStatus } from '../core/engine';
   import type { Decimal } from '../core/decimal';
-  import { formatNumber } from '../core/format';
   import { t } from '../i18n';
-  import type { NextPhaseTeaser, UpgradeTexts } from '../phases/types';
+  import type { CurrencyTexts, NextEraTeaser, UpgradeTexts } from '../eras/types';
   import MarketCard from './MarketCard.svelte';
   import TeaserCard from './TeaserCard.svelte';
 
   interface Props {
     upgrades: UpgradeStatus[];
-    instructions: Decimal;
+    /** The current era's balance and how its currency reads. */
+    balance: Decimal;
+    currency: CurrencyTexts;
     describe: (status: UpgradeStatus) => UpgradeTexts;
     onbuy: (id: string) => BuyResult;
-    /** The "?" card, when the next phase is being hinted. */
-    teaser?: NextPhaseTeaser | null;
+    /** The "?" card, when the next era is being hinted. */
+    teaser?: NextEraTeaser | null;
     reduceMotion?: boolean;
     open?: boolean;
     /** Narrow screens: no tab (the mini view has a button), full-screen drawer. */
@@ -28,7 +29,8 @@
 
   let {
     upgrades,
-    instructions,
+    balance,
+    currency,
     describe,
     onbuy,
     teaser = null,
@@ -126,14 +128,21 @@
       </svg>
     </button>
   </div>
-  <p class="saldo">{t.market.toSpend(formatNumber(instructions))}</p>
+  <p class="saldo">{currency.toSpend(balance)}</p>
   {#if listShown}
     <div class="lista">
       {#if teaser}
         <TeaserCard {teaser} />
       {/if}
       {#each cards as status, index (status.def.id)}
-        <MarketCard {status} texts={describe(status)} index={teaser ? index + 1 : index} {reduceMotion} {onbuy} />
+        <MarketCard
+          {status}
+          texts={describe(status)}
+          costText={currency.costAria(status.cost)}
+          index={teaser ? index + 1 : index}
+          {reduceMotion}
+          {onbuy}
+        />
       {/each}
     </div>
   {/if}

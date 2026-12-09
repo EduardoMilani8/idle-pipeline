@@ -1,7 +1,7 @@
 import type { ThemeTokens } from '../types';
 
-/** Phase 1: pencil on paper. */
-export const phase1Theme: ThemeTokens = {
+/** The processor era: pencil on paper. */
+export const cpuTheme: ThemeTokens = {
   paper: '#F4F0E6',
   paperLight: '#F8F4EB',
   ink: '#3A3936',

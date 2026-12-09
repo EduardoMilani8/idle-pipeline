@@ -1,16 +1,19 @@
 <!--
-  The clock crystal is clickable all game long: an invisible button covers
-  the CLOCK block of the drawing (design coordinates). Each click shows a
-  handwritten "+n" rising from the crystal. Before the crystal oscillator
-  ("tu é o clock"), a handwritten hint points at it.
+  The era's manual action ("tu é o clock", "tu és a pá"), clickable all game
+  long: an invisible button covers that part of the drawing (design
+  coordinates, given by the era). Each click shows a handwritten "+n" rising
+  from it. While the era has no automatic production, a handwritten hint
+  points at it.
 -->
 <script lang="ts">
   import type { Decimal } from '../core/decimal';
   import { formatNumber } from '../core/format';
+  import type { ClickTarget } from '../eras/types';
   import { t } from '../i18n';
 
   interface Props {
-    /** Before the oscillator: show the "tu é o clock" hint. */
+    target: ClickTarget;
+    /** No automatic production yet: show the hint. */
     manual: boolean;
     /** What the next click is worth (for the label). */
     value: Decimal;
@@ -18,7 +21,7 @@
     reduceMotion?: boolean;
   }
 
-  let { manual, value, onclick, reduceMotion = false }: Props = $props();
+  let { target, manual, value, onclick, reduceMotion = false }: Props = $props();
 
   interface Float {
     id: number;
@@ -40,29 +43,35 @@
 
 <button
   type="button"
-  class="crystal"
-  aria-label={t.manual.clickAria(formatNumber(value, { round: true }))}
+  class="alvo"
+  style:left="{target.x}px"
+  style:top="{target.y}px"
+  style:width="{target.width}px"
+  style:height="{target.height}px"
+  aria-label={target.aria(formatNumber(value, { round: true }))}
   onclick={click}
 ></button>
 
+<!-- "+n" rising from the top of the target, a little in from its left edge. -->
 {#each floats as float (float.id)}
-  <span class="float" aria-hidden="true" style:translate="{float.dx}px 0">{float.text}</span>
+  <span
+    class="float"
+    aria-hidden="true"
+    style:left="{target.x + 26}px"
+    style:top="{target.y - 26}px"
+    style:translate="{float.dx}px 0">{float.text}</span
+  >
 {/each}
 
 {#if manual}
-  <p class="hint" aria-hidden="true">
-    {#each t.manual.hint as line (line)}<span>{line}</span>{/each}
+  <p class="hint" aria-hidden="true" style:left="{target.hintAt.x}px" style:top="{target.hintAt.y}px">
+    {#each target.hint as line (line)}<span>{line}</span>{/each}
   </p>
 {/if}
 
 <style>
-  /* CLOCK block: SVG (184, 100, 150 × 92) + drawing offset (150, 140). */
-  .crystal {
+  .alvo {
     position: absolute;
-    left: 334px;
-    top: 240px;
-    width: 150px;
-    height: 92px;
     padding: 0;
     background: transparent;
     border: 0;
@@ -72,19 +81,16 @@
       background 0.15s ease,
       transform 0.1s ease;
   }
-  .crystal:hover {
+  .alvo:hover {
     background: rgba(58, 57, 54, 0.04);
   }
-  .crystal:active {
+  .alvo:active {
     background: rgba(58, 57, 54, 0.1);
     transform: scale(0.98);
   }
 
-  /* "+n" rising from the crystal (crystal top centre ≈ 374, 264). */
   .float {
     position: absolute;
-    left: 360px;
-    top: 214px;
     white-space: nowrap;
     pointer-events: none;
     font-family: var(--font-hand);
@@ -110,8 +116,6 @@
 
   .hint {
     position: absolute;
-    left: 64px;
-    top: 262px;
     margin: 0;
     display: flex;
     flex-direction: column;

@@ -1,20 +1,20 @@
 <!--
-  Phase 1 in the mini window (docs/design/referencias/janelinha.dc.html):
+  The processor era in the mini window (docs/design/referencias/janelinha.dc.html):
   a small chip with the pipeline stages; bought ones solid, the rest dashed.
   Instructions run through it at the same rhythm as the big drawing.
 -->
 <script lang="ts">
   import type { GameState } from '../../core/state';
-  import type { Stats } from '../../core/stats';
   import { t } from '../../i18n';
   import { loopAnimation } from '../../ui/loop-animation';
   import { pipelineStages } from './logic';
   import { pipelineTiming, tokenKeyframes } from './motion';
-  import { phase1Theme as theme } from './theme';
+  import type { CpuStats } from './stats';
+  import { cpuTheme as theme } from './theme';
 
   interface Props {
     state: GameState;
-    stats: Stats;
+    stats: CpuStats;
     clicks?: number;
     reduceMotion?: boolean;
   }

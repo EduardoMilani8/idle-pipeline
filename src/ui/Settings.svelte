@@ -3,15 +3,17 @@
   erase the progress (with confirmation).
 -->
 <script lang="ts">
+  import type { Component } from 'svelte';
+  import type { EraStats } from '../core/era';
   import { SaveError } from '../core/save';
-  import type { Stats } from '../core/stats';
   import { t } from '../i18n';
-  import Datasheet from './Datasheet.svelte';
   import Overlay from './Overlay.svelte';
 
   interface Props {
     reduceMotion: boolean;
-    stats: Stats;
+    stats: EraStats;
+    /** The current era's datasheet (its formula with the current values). */
+    Datasheet: Component<{ stats: EraStats }>;
     onreducemotion: (on: boolean) => void;
     /** Returns the save as a copyable string. */
     onexport: () => string;
@@ -21,7 +23,7 @@
     onclose: () => void;
   }
 
-  let { reduceMotion, stats, onreducemotion, onexport, onimport, onreset, onclose }: Props = $props();
+  let { reduceMotion, stats, Datasheet, onreducemotion, onexport, onimport, onreset, onclose }: Props = $props();
 
   let view: 'main' | 'datasheet' = $state('main');
   let exported: string | null = $state(null);

@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { ThemeTokens } from '../phases/types';
+  import type { ThemeTokens } from '../eras/types';
   import { themeStyle } from './theme';
 
   interface Props {

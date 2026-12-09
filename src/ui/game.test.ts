@@ -4,8 +4,8 @@ import { D } from '../core/decimal';
 import { computeStats } from '../core/engine';
 import { SAVE_STORAGE_KEY, serialize } from '../core/save';
 import { createInitialState } from '../core/state';
-import { PHASE_LOGICS } from '../phases/logic-registry';
-import { CPU } from '../phases/phase1-cpu/logic';
+import { ERA_LOGICS } from '../eras/logic-registry';
+import { CPU } from '../eras/cpu/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
 function memoryStorage(initial: Record<string, string> = {}): SaveStorage & { data: Map<string, string> } {
@@ -22,8 +22,8 @@ function memoryStorage(initial: Record<string, string> = {}): SaveStorage & { da
 function savedGame(savedAt: number) {
   const state = createInitialState(0);
   state.levels = { [CPU.oscillator]: 1, [CPU.clock]: 10 };
-  state.instructions = D(100);
-  const ips = computeStats(state, PHASE_LOGICS).ips.toNumber();
+  state.balance = D(100);
+  const ips = computeStats(state, ERA_LOGICS).production.toNumber();
   return { storage: memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, savedAt) }), ips };
 }
 
@@ -32,7 +32,7 @@ const HOUR = 3600 * 1000;
 describe('Game: loading and time away', () => {
   it('starts a new game when there is no save', () => {
     const game = new Game(memoryStorage(), 0);
-    expect(game.state.instructions.toNumber()).toBe(0);
+    expect(game.state.balance.toNumber()).toBe(0);
     expect(game.offlineReport).toBeNull();
   });
 
@@ -41,14 +41,14 @@ describe('Game: loading and time away', () => {
     const game = new Game(storage, 3 * HOUR);
     expect(game.offlineReport?.capped).toBe(true);
     expect(game.offlineReport?.awaySeconds).toBe(3 * 3600);
-    expect(game.state.instructions.toNumber()).toBeCloseTo(100 + ips * OFFLINE_CAP_SECONDS, 0);
+    expect(game.state.balance.toNumber()).toBeCloseTo(100 + ips * OFFLINE_CAP_SECONDS, 0);
   });
 
   it('credits short absences silently (no report under a minute)', () => {
     const { storage, ips } = savedGame(0);
     const game = new Game(storage, 30_000);
     expect(game.offlineReport).toBeNull();
-    expect(game.state.instructions.toNumber()).toBeCloseTo(100 + ips * 30, 3);
+    expect(game.state.balance.toNumber()).toBeCloseTo(100 + ips * 30, 3);
   });
 
   it('keeps a damaged save aside instead of overwriting it', () => {
@@ -66,11 +66,11 @@ describe('Game: hidden tab', () => {
     const { storage, ips } = savedGame(0);
     const game = new Game(storage, 0);
     game.start(fakeHost);
-    const before = game.state.instructions.toNumber();
+    const before = game.state.balance.toNumber();
     game.pause(1_000);
     game.resume(1_000 + 10 * 60 * 1000);
     expect(game.offlineReport?.awaySeconds).toBe(600);
-    expect(game.state.instructions.toNumber()).toBeCloseTo(before + ips * 600, 0);
+    expect(game.state.balance.toNumber()).toBeCloseTo(before + ips * 600, 0);
     game.stop();
   });
 
@@ -108,7 +108,7 @@ describe('Game: settings actions', () => {
     const game = new Game(storage, 0);
     game.reset();
     expect(game.state.levels).toEqual({});
-    expect(game.state.instructions.toNumber()).toBe(0);
+    expect(game.state.balance.toNumber()).toBe(0);
     expect(JSON.parse(storage.data.get(SAVE_STORAGE_KEY)!).levels).toEqual({});
   });
 

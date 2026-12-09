@@ -1,12 +1,12 @@
 <!--
   The "?" card: appears in the market when the CPU starts to wait too much
-  for memory. It cannot be bought; it points at the next phase.
+  for memory. It cannot be bought; it points at the next era.
 -->
 <script lang="ts">
   import { t } from '../i18n';
-  import type { NextPhaseTeaser } from '../phases/types';
+  import type { NextEraTeaser } from '../eras/types';
 
-  let { teaser }: { teaser: NextPhaseTeaser } = $props();
+  let { teaser }: { teaser: NextEraTeaser } = $props();
 </script>
 
 <div class="entra">

@@ -1,10 +1,11 @@
-// Phase 1 rules: the CPU drawn in pencil. Pure logic, no UI.
-import type { PhaseLogic, UpgradeDef } from '../../core/phase';
+// The processor era (era 2 of the route): the CPU drawn in pencil.
+// Pure logic, no UI.
+import type { EraLogic, EraResults, UpgradeDef } from '../../core/era';
 import { getLevel, hasFlag, setFlag, type GameState } from '../../core/state';
-import type { Stats } from '../../core/stats';
-import { PHASE1_BALANCE, type Phase1Balance } from './balance';
+import { CPU_BALANCE, type CpuBalance } from './balance';
+import { baseCpuStats, deriveCpuStats, type CpuStats } from './stats';
 
-export const PHASE1_ID = 'cpu';
+export const CPU_ERA_ID = 'cpu';
 
 export const CPU = {
   oscillator: 'cpu.oscillator',
@@ -34,34 +35,34 @@ export function hasOscillator(state: GameState): boolean {
   return getLevel(state, CPU.oscillator) > 0;
 }
 
-export function pipelineStages(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+export function pipelineStages(state: GameState, b: CpuBalance = CPU_BALANCE): number {
   return at(b.pipeline.stages, getLevel(state, CPU.pipeline));
 }
 
-export function registerCount(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+export function registerCount(state: GameState, b: CpuBalance = CPU_BALANCE): number {
   return at(b.registers.counts, getLevel(state, CPU.registers));
 }
 
-export function dataWidthBits(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+export function dataWidthBits(state: GameState, b: CpuBalance = CPU_BALANCE): number {
   return at(b.width.bits, getLevel(state, CPU.width));
 }
 
-export function issueWidth(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+export function issueWidth(state: GameState, b: CpuBalance = CPU_BALANCE): number {
   return at(b.superscalar.issueWidth, getLevel(state, CPU.superscalar));
 }
 
-export function clockHz(state: GameState, b: Phase1Balance = PHASE1_BALANCE): number {
+export function clockHz(state: GameState, b: CpuBalance = CPU_BALANCE): number {
   if (!hasOscillator(state)) return 0;
   return b.oscillator.baseHz * b.clock.hzMultiplier ** getLevel(state, CPU.clock);
 }
 
-// ----------------------------------------------------------------- the phase
+// ------------------------------------------------------------------- the era
 
 /**
- * Builds Phase 1 from a balance table. The game uses PHASE1_BALANCE; the
- * simulator can build variants with other numbers to tune the pacing.
+ * Builds the processor era from a balance table. The game uses CPU_BALANCE;
+ * the simulator can build variants with other numbers to tune the pacing.
  */
-export function createPhase1Logic(b: Phase1Balance = PHASE1_BALANCE): PhaseLogic {
+export function createCpuLogic(b: CpuBalance = CPU_BALANCE): EraLogic<CpuStats> {
   const always = () => true;
   const afterOscillator = (state: GameState) => hasOscillator(state);
 
@@ -128,34 +129,36 @@ export function createPhase1Logic(b: Phase1Balance = PHASE1_BALANCE): PhaseLogic
   ];
 
   return {
-    id: PHASE1_ID,
+    id: CPU_ERA_ID,
     upgrades,
-    isUnlocked: always,
 
-    applyStats(state: GameState, stats: Stats): Stats {
+    // `inputs` holds the pieces of earlier eras; the wafer bonus comes in the
+    // transition stage of v0.2.
+    computeStats(state: GameState, _inputs: EraResults): CpuStats {
       const ipc =
         at(b.pipeline.ipc, getLevel(state, CPU.pipeline)) *
         at(b.predictor.ipcMultiplier, getLevel(state, CPU.predictor)) *
         at(b.superscalar.ipcMultiplier, getLevel(state, CPU.superscalar));
-      return {
-        ...stats,
+      const base = baseCpuStats();
+      return deriveCpuStats({
+        ...base,
         clockHz: clockHz(state, b),
         ipc,
         memAccessesPerInstruction: at(b.registers.accessesPerInstruction, getLevel(state, CPU.registers)),
         memLatencySeconds: b.memoryLatencySeconds,
-        multiplier: stats.multiplier.mul(b.width.multiplierPerLevel ** getLevel(state, CPU.width)),
-      };
+        multiplier: base.multiplier.mul(b.width.multiplierPerLevel ** getLevel(state, CPU.width)),
+      });
     },
 
-    updateProgress(state: GameState, stats: Stats): void {
+    updateProgress(state: GameState, stats: CpuStats): void {
       const efficiency = stats.memEfficiency;
       if (efficiency < b.thresholds.revealRegisters) setFlag(state, CPU_FLAGS.registersRevealed);
       if (efficiency < b.thresholds.cacheTeaser) setFlag(state, CPU_FLAGS.cacheTeaser);
-      if (efficiency < b.thresholds.phaseComplete) setFlag(state, CPU_FLAGS.complete);
+      if (efficiency < b.thresholds.eraComplete) setFlag(state, CPU_FLAGS.complete);
     },
 
     isComplete: (state) => hasFlag(state, CPU_FLAGS.complete),
   };
 }
 
-export const phase1Logic: PhaseLogic = createPhase1Logic();
+export const cpuLogic: EraLogic<CpuStats> = createCpuLogic();

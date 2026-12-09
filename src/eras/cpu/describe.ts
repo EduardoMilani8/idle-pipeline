@@ -3,7 +3,7 @@ import type { UpgradeStatus } from '../../core/engine';
 import { formatHz } from '../../core/format';
 import { t } from '../../i18n';
 import type { UpgradeTexts } from '../types';
-import { PHASE1_BALANCE as B } from './balance';
+import { CPU_BALANCE as B } from './balance';
 import { CPU } from './logic';
 
 const multiplier = (value: number) => String(value).replace('.', ',');

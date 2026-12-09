@@ -1,34 +1,35 @@
 <!--
-  Top-left counter: total instructions (big) and the per-second line.
+  Top-left counter: the current era's balance (big) and the per-second line.
   Once per second a handwritten "+n" rises beside the number and fades.
+  The texts come from the era (instructions, grams of silicon…).
 -->
 <script lang="ts">
   import type { Decimal } from '../core/decimal';
   import { formatNumber } from '../core/format';
+  import type { CurrencyTexts } from '../eras/types';
   import { t } from '../i18n';
 
   interface Props {
-    instructions: Decimal;
-    ips: Decimal;
+    balance: Decimal;
+    production: Decimal;
+    currency: CurrencyTexts;
     /** Whole seconds of play; each new value replays the "+n". */
     seconds: number;
   }
 
-  let { instructions, ips, seconds }: Props = $props();
-
-  const rate = $derived(formatNumber(ips, { round: true }));
+  let { balance, production, currency, seconds }: Props = $props();
 </script>
 
 <div class="hud">
   <p class="total">
-    {formatNumber(instructions)}
-    {#if ips.gt(0)}
+    {currency.amount(balance)}
+    {#if production.gt(0)}
       {#key seconds}
-        <span class="gain" aria-hidden="true">{t.hud.gain(rate)}</span>
+        <span class="gain" aria-hidden="true">{t.hud.gain(formatNumber(production, { round: true }))}</span>
       {/key}
     {/if}
   </p>
-  <p class="rate">{t.hud.perSecond(rate)}</p>
+  <p class="rate">{currency.perSecond(production)}</p>
 </div>
 
 <style>

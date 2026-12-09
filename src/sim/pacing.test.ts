@@ -1,7 +1,7 @@
 // Guards the tuned balance: if someone changes a cost or effect in
 // phases/phase1-cpu/balance.ts and breaks the pacing goals, this fails.
 import { describe, expect, it } from 'vitest';
-import { CPU } from '../phases/phase1-cpu/logic';
+import { CPU } from '../eras/cpu/logic';
 import { checkGoals, simulatePhase1 } from './pacing';
 
 describe('Phase 1 pacing (same strategy as `npm run sim`)', () => {
