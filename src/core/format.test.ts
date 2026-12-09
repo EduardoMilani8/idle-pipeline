@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { D } from './decimal';
-import { formatDecimal, formatDuration, formatHz, formatNumber, formatPercent, formatSmall } from './format';
+import { formatDecimal, formatDuration, formatHz, formatMass, formatNumber, formatPercent, formatSmall } from './format';
 
 describe('formatNumber', () => {
   it('uses the pt-BR decimal comma and computing prefixes', () => {
@@ -73,6 +73,18 @@ describe('other formats', () => {
     expect(formatSmall(0.00472)).toBe('0,0047');
     expect(formatSmall(0.5)).toBe('0,5');
     expect(formatSmall(5.44)).toBe('5,4');
+  });
+
+  it('formats mass from grams to kilotonnes', () => {
+    expect(formatMass(0)).toBe('0 g');
+    expect(formatMass(0.35)).toBe('0,3 g');
+    expect(formatMass(850)).toBe('850 g');
+    expect(formatMass(3400)).toBe('3,4 kg');
+    expect(formatMass(250_000)).toBe('250 kg');
+    expect(formatMass(12e6)).toBe('12 t');
+    expect(formatMass(1.25e9)).toBe('1,25 kt');
+    expect(formatMass(3e12)).toBe('3,00 Mt');
+    expect(formatMass(0.349, { round: true })).toBe('0,3 g');
   });
 
   it('formats percentages', () => {

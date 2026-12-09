@@ -111,6 +111,17 @@ export function formatSmall(value: number): string {
   return String(Number(value.toPrecision(2))).replace('.', DECIMAL_SEPARATOR);
 }
 
+/**
+ * Mass from grams: "850 g", "3,4 kg", then tonnes with prefixes ("12 t",
+ * "1,25 kt", "3,00 Mt"…), the way the industry writes big masses.
+ */
+export function formatMass(grams: DecimalSource, options: FormatOptions = {}): string {
+  const g = D(grams);
+  if (g.lt(1000)) return `${formatNumber(g, options)} g`;
+  if (g.lt(1e6)) return `${formatNumber(g.div(1000), options)} kg`;
+  return formatUnit(g.div(1e6), 't', options);
+}
+
 /** Frequencies are rounded: 1,6 Hz × 1,6 = "2,6 Hz". */
 export function formatHz(hz: DecimalSource): string {
   return formatUnit(hz, 'Hz', { round: true });
