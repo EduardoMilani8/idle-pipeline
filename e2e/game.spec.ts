@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { savedLevels, seedSave } from './helpers';
+import { SAVE_KEY, savedLevels, seedSave } from './helpers';
 
 test('the opening: be the clock, buy the oscillator, production starts', async ({ page }) => {
   await page.goto('./');
@@ -45,12 +45,15 @@ test('holding a buy button keeps buying until the money runs out', async ({ page
   await expect.poll(async () => (await savedLevels(page))['cpu.clock'] ?? 0, { timeout: 12_000 }).toBe(11);
 });
 
-test('progress survives a reload', async ({ page }) => {
+test('progress survives a reload, and a v0.1 save is migrated to eras', async ({ page }) => {
+  // seedSave writes the v0.1 format (version 1).
   await seedSave(page, { levels: { 'cpu.oscillator': 1, 'cpu.clock': 5 } });
   await page.goto('./');
   await page.reload();
   await expect(page.getByText('tu é o clock:')).toBeHidden();
   expect((await savedLevels(page))['cpu.clock']).toBe(5);
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), SAVE_KEY);
+  expect(saved).toMatchObject({ v: 2, era: 'cpu', results: { materia: { nines: 9, waferMm: 300 } } });
 });
 
 test('coming back after 3 hours prints the report, capped at 2 hours', async ({ page }) => {
@@ -64,7 +67,7 @@ test('coming back after 3 hours prints the report, capped at 2 hours', async ({ 
   await expect(report).toBeHidden();
 });
 
-test('the "?" card and the coming-soon screen at the end of Phase 1', async ({ page }) => {
+test('the "?" card and the coming-soon screen at the end of the processor era', async ({ page }) => {
   const all = { 'cpu.oscillator': 1, 'cpu.pipeline': 4, 'cpu.width': 4, 'cpu.registers': 5, 'cpu.predictor': 2, 'cpu.superscalar': 2 };
   await seedSave(page, {
     levels: { ...all, 'cpu.clock': 33 },
@@ -75,6 +78,7 @@ test('the "?" card and the coming-soon screen at the end of Phase 1', async ({ p
   // Loading the save crosses both thresholds and finds every piece bought: one screen.
   const screen = page.getByRole('dialog', { name: 'Em breve: Cache' });
   await expect(screen).toBeVisible();
+  await expect(screen).toContainText('Era 2 completa');
   await screen.getByRole('button', { name: 'Continuar' }).click();
   await expect(screen).toBeHidden();
 
