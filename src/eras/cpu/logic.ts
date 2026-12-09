@@ -3,6 +3,7 @@
 import type { EraLogic, EraResults, UpgradeDef } from '../../core/era';
 import { getLevel, hasFlag, setFlag, type GameState } from '../../core/state';
 import { CPU_BALANCE, type CpuBalance } from './balance';
+import { readWafer, waferBonus } from '../pieces';
 import { baseCpuStats, deriveCpuStats, type CpuStats } from './stats';
 
 export const CPU_ERA_ID = 'cpu';
@@ -132,21 +133,23 @@ export function createCpuLogic(b: CpuBalance = CPU_BALANCE): EraLogic<CpuStats> 
     id: CPU_ERA_ID,
     upgrades,
 
-    // `inputs` holds the pieces of earlier eras; the wafer bonus comes in the
-    // transition stage of v0.2.
-    computeStats(state: GameState, _inputs: EraResults): CpuStats {
+    // `inputs` holds the pieces of earlier eras: the wafer from Era 0
+    // multiplies everything (more nines, bigger wafer).
+    computeStats(state: GameState, inputs: EraResults): CpuStats {
       const ipc =
         at(b.pipeline.ipc, getLevel(state, CPU.pipeline)) *
         at(b.predictor.ipcMultiplier, getLevel(state, CPU.predictor)) *
         at(b.superscalar.ipcMultiplier, getLevel(state, CPU.superscalar));
       const base = baseCpuStats();
+      const wafer = waferBonus(readWafer(inputs));
       return deriveCpuStats({
         ...base,
         clockHz: clockHz(state, b),
         ipc,
         memAccessesPerInstruction: at(b.registers.accessesPerInstruction, getLevel(state, CPU.registers)),
         memLatencySeconds: b.memoryLatencySeconds,
-        multiplier: base.multiplier.mul(b.width.multiplierPerLevel ** getLevel(state, CPU.width)),
+        multiplier: base.multiplier.mul(b.width.multiplierPerLevel ** getLevel(state, CPU.width)).mul(wafer),
+        waferBonus: wafer,
       });
     },
 

@@ -29,6 +29,7 @@ export const ptBR = {
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
   materia: {
+    eraName: 'Matéria-prima',
     ariaLabel:
       'A linha de produção desenhada a carvão: extração, forno a arco, purificação, cristal e fatiamento, ligados por uma esteira',
     stations: {
@@ -217,6 +218,8 @@ export const ptBR = {
     open: (name: string) => `Ver o ${name}`,
     later: 'Ainda não',
     piece: 'O que tu levas',
+    notebook: 'caderno de campo',
+    previewAria: (mm: number) => `O wafer, com ${mm} mm de diâmetro`,
     bonus: (multiplier: string) => `bônus no Processador: produção ×${multiplier}`,
     materia: {
       name: 'Primeiro wafer',
@@ -244,6 +247,7 @@ export const ptBR = {
     waitCycles: 'ciclos de espera por acesso',
     efficiency: 'eficiência da memória',
     width: 'multiplicador (largura de dados)',
+    wafer: 'bônus do wafer (Era 0)',
     ips: 'instruções por segundo',
     materia: {
       intro: 'A conta que a linha faz, com os valores de agora.',
