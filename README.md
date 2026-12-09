@@ -84,6 +84,10 @@ As decisões estão explicadas em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e 
 - [ ] **v0.4: Fase 4, Datacenter e prestígio.** Silício no microscópio: núcleos (Lei de Amdahl), wafers, racks. O **Tape-out** dá Patentes para bônus permanentes, como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e fases extras.
 
+### Ideias em aberto
+
+- **Fase 0, matéria-prima:** da areia ao silício. Uma fase *clicker* para juntar e refinar os materiais do chip. Ainda não está decidido se ela entra no começo do jogo ou como "fábrica própria" depois do Tape-out. [Rascunho com as opções](docs/design/ideias/fase-0-materia-prima.md).
+
 ## Feito com
 
 [Svelte 5](https://svelte.dev), [TypeScript](https://www.typescriptlang.org), [Vite](https://vite.dev), [break_infinity.js](https://github.com/Patashu/break_infinity.js) (números enormes), [Vitest](https://vitest.dev) e [Playwright](https://playwright.dev). Fontes [Fraunces](https://fonts.google.com/specimen/Fraunces), [Martian Mono](https://fonts.google.com/specimen/Martian+Mono) e [Caveat](https://fonts.google.com/specimen/Caveat) (SIL Open Font License), servidas pelo próprio site via [Fontsource](https://fontsource.org).
