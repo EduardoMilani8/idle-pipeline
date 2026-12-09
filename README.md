@@ -86,7 +86,7 @@ As decisões estão explicadas em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e 
 
 ### Ideias em aberto
 
-- **[Rota nova: da areia às estrelas](docs/design/ROTA.md)** (em discussão): eras que se sucedem com zoom out (matéria-prima, processador, memória, computador, datacenter, planeta), a transição obrigatória para avançar e os planetas como prestígio.
+- **[Rota nova: da areia às estrelas](docs/design/ROTA.md)** (aprovada em geral, lista de eras em revisão): 12 eras em 4 atos (o chip, a máquina, a rede e o espaço) que se sucedem com zoom out, a transição obrigatória para avançar e os planetas como prestígio.
 - **Fase 0, matéria-prima:** da areia ao silício. Uma fase *clicker* para juntar e refinar os materiais do chip. Ainda não está decidido se ela entra no começo do jogo ou como "fábrica própria" depois do Tape-out. [Rascunho com as opções](docs/design/ideias/fase-0-materia-prima.md).
 
 ## Feito com

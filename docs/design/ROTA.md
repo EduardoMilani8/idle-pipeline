@@ -1,6 +1,6 @@
 # Rota do jogo: da areia às estrelas
 
-> **Status:** proposta em discussão (dez/2026). Quando for aprovada, substitui as partes de fases, prestígio e roadmap do [PROMPT.md](PROMPT.md) original. A Fase 1 (v0.1) continua valendo como está.
+> **Status:** aprovada em geral (dez/2026): eras com zoom out, transição obrigatória e planetas como prestígio. A **lista de eras** ainda está em revisão. Esta rota substitui as partes de fases, prestígio e roadmap do [PROMPT.md](PROMPT.md) original; a Fase 1 (v0.1) continua valendo como está.
 
 ## A ideia em uma frase
 
@@ -10,7 +10,7 @@ Cada era é um jogo idle diferente numa escala maior. Tu começas cavando areia 
 
 | | Plano original (PROMPT.md) | Rota nova |
 |---|---|---|
-| Fases | 4 fases que se somam: CPU, Cache, RAM, Datacenter | **Eras** que se sucedem: cada uma é um jogo novo, com o mesmo núcleo idle e outro tema |
+| Fases | 4 fases que se somam: CPU, Cache, RAM, Datacenter | **12 eras em 4 atos** que se sucedem: cada uma é um jogo novo, com o mesmo núcleo idle e outro tema |
 | Fases anteriores | Continuam no mercado (o Clock continua sendo comprado) | **Ficam prontas e congeladas.** A peça construída vira uma entrada da era seguinte |
 | Prestígio | Tape-out no fim de tudo: recomeça no papel com Patentes | **Duas camadas:** a transição de era é obrigatória para avançar, e os **planetas** são o prestígio de verdade |
 | Tape-out | Nome do prestígio | Nome da transição **Processador → Memória**: na vida real, é quando o projeto do chip vai para a fábrica |
@@ -19,32 +19,69 @@ Cada era é um jogo idle diferente numa escala maior. Tu começas cavando areia 
 
 ## Pilares
 
-1. **Zoom out a cada era.** O que tu construíste vira uma peça pequena na tela seguinte. O processador da Era 1 aparece como um bloco na placa da Era 2. A régua cresce a cada era.
+1. **Zoom out a cada era.** O que tu construíste vira uma peça pequena na tela seguinte. O processador da Era 2 aparece como um bloco na placa da Era 3. A régua cresce a cada era.
 2. **Cada era começa à mão.** "Tu és a pá", "tu és o clock"… até a primeira automação. É a assinatura do jogo: a cada escala, tu sentes a máquina antes de ela trabalhar sozinha.
 3. **Cada era termina num gargalo real**, e esse gargalo aponta a próxima escala, como o memory wall aponta a memória. Cada era ensina um conceito de verdade.
 4. **A transição é obrigatória, mas tu escolhes o momento.** Tu podes ir para a próxima era assim que o gargalo aparece, ou ficar mais um pouco para levar uma peça melhor. É a decisão clássica de prestígio ("vale a pena esperar?"), só que com sentido físico.
 5. **Planetas são o prestígio.** Ao sair da Terra, tu recomeças na Era 0 de outro planeta, com regras um pouco diferentes. O planeta anterior não some: vira uma colônia.
 
-## A rota na Terra
+## A rota na Terra: 12 eras em 4 atos
 
-| Era | Escala (régua) | Começo à mão | O que se constrói | Conceito real | Gargalo que leva à próxima | Transição |
+Indo de 10 em 10 na escala, sem saltos grandes, cabem 12 eras. Elas se agrupam em **4 atos**, e cada ato tem uma linguagem visual própria. Assim uma era nova do mesmo ato aproveita o estilo das outras e não precisa de um visual do zero.
+
+### Ato I: O chip (do papel ao silício)
+
+| Era | Escala | Começo à mão | O que se constrói | Conceito real | Gargalo que leva à próxima | Transição |
 |---|---|---|---|---|---|---|
-| **0. Matéria-prima** | 1 mm (grão de areia na lupa) | tu és a pá | areia → silício → lingote → wafer | pureza ("nove noves"), Czochralski | wafers perfeitos e nada para gravar neles | **Primeiro wafer** |
-| **1. Processador** ✅ (v0.1) | 1 cm | tu és o clock | clock, pipeline, registradores, largura, previsor, superescalar | frequência × IPC, memory wall | a CPU passa o tempo esperando a memória | **Tape-out** |
-| **2. Memória** | 10 cm (o chip e as memórias em volta) | tu és o barramento (levas os dados à mão) | cache L1–L3, associatividade, LRU, prefetcher, RAM, canais | hierarquia de memória, tempo médio de acesso | o computador não guarda nem roda programas grandes | **Primeiro boot** |
-| **3. Computador** | 1 m | tu és o usuário (cada clique roda um programa) | placa, armazenamento (HD → SSD), GPU, sistema operacional, programas (Calculadora → IA) | E/S, paralelismo, programas | um programa grande demais para uma máquina | **Deploy** |
-| **4. Datacenter** | 100 m | tu ligas os cabos | racks, rede interna, refrigeração, energia | Lei de Amdahl, calor, energia | o prédio não aguenta mais energia e calor | **Conexão** |
-| **5. Planeta** | 10 000 km | tu acendes as cidades | rede global, cabos submarinos, satélites, usinas, energia orbital | latência da luz, escala de Kardashev | a Terra chega no limite de energia | **Lançamento** |
+| **0. Matéria-prima** | 1 mm (grão de areia na lupa) | tu és a pá | areia → silício → lingote → wafer | pureza ("nove noves"), cristal de Czochralski | o wafer está pronto, mas liso: falta gravar os transistores | **Primeiro wafer** |
+| **1. Transistor** | 10 µm | tu és o interruptor (cada clique liga e desliga) | transistor → portas lógicas (NOT, NAND) → somador → flip-flop → ULA | lógica booleana, "tudo sai da NAND", Lei de Moore | milhares de portas soltas precisam de alguém que as coordene: um processador | **Circuito integrado** |
+| **2. Processador** ✅ (v0.1) | 1 cm | tu és o clock | clock, pipeline, registradores, largura, previsor, superescalar | frequência × IPC, memory wall | a CPU passa o tempo esperando a memória | **Tape-out** |
+| **3. Memória** | 10 cm | tu és o barramento (levas os dados à mão) | cache L1–L3, associatividade, LRU, prefetcher, RAM, canais | hierarquia de memória, tempo médio de acesso | ao desligar, tudo se perde, e os programas não cabem | **Primeiro boot** |
 
-São 6 eras, que dão umas 2,5 a 3 h de jogo ativo na Terra (20 a 30 min por era), mais o tempo idle. Fiz menos eras do que as ideias permitem de propósito, porque cada era é um jogo com visual próprio, e isso é muito trabalho. Dá para crescer depois.
+### Ato II: A máquina
+
+| Era | Escala | Começo à mão | O que se constrói | Conceito real | Gargalo que leva à próxima | Transição |
+|---|---|---|---|---|---|---|
+| **4. Computador** | 1 m | tu és o usuário (cada clique roda um comando) | placa-mãe, armazenamento (fita → disquete → HD → SSD), sistema operacional, GPU, programas (Calculadora → Compilador) | entrada e saída, disco lento, escalonamento | o computador sozinho não fala com ninguém | **Conexão** |
+| **5. Rede local** | 10 m (um escritório) | tu és o pacote (cada clique leva um pacote) | cabos, hub → switch → roteador, servidor, modem discado → banda larga | pacotes, largura de banda × latência, TCP/IP | gente demais acessando um servidor de escritório | **Online** |
+| **6. Datacenter** | 100 m | tu ligas os cabos | racks, virtualização, rede interna, refrigeração, energia | Lei de Amdahl, calor, eficiência de energia (PUE) | um treino de IA precisa de milhares de máquinas trabalhando juntas | **Deploy** |
+| **7. Inteligência artificial** | 1 km (um campus de GPUs) | tu ajustas os pesos (cada clique é um passo de treino) | GPUs, interconexão, precisão numérica (FP32 → FP8), dados, parâmetros | treino, paralelismo massivo, a curva de erro descendo | o treino consome a energia de uma cidade inteira | **Treino concluído** |
+
+### Ato III: A rede
+
+| Era | Escala | Começo à mão | O que se constrói | Conceito real | Gargalo que leva à próxima | Transição |
+|---|---|---|---|---|---|---|
+| **8. Cidade** | 10 km | tu acendes os postes | fibra óptica, torres 4G → 5G, sensores, rede elétrica inteligente, usinas | latência da última milha, computação de borda (*edge*) | os dados precisam atravessar o país | **Cidade conectada** |
+| **9. Continente** | 1 000 km | tu és o sinal na fibra | backbone, regiões da nuvem, CDN, replicação | velocidade da luz na fibra (5 µs por km), consistência (teorema CAP) | os oceanos separam os continentes | **Cabo submarino** (o primeiro, de 1858) |
+| **10. Planeta** | 10 000 km | tu acendes as cidades vistas do espaço | cabos submarinos, constelações de satélites, energia global (solar, fusão) | latência global, escala de Kardashev | a Terra chega no limite de energia e calor | **Órbita** |
+
+### Ato IV: O espaço
+
+| Era | Escala | Começo à mão | O que se constrói | Conceito real | Gargalo que leva à próxima | Transição |
+|---|---|---|---|---|---|---|
+| **11. Órbita** | 100 000 km | tu és o foguete (cada clique é um lançamento) | satélites, estações, datacenters em órbita, base na Lua | órbita baixa × geoestacionária (latência de 240 ms), radiação que vira bits (e o ECC que corrige) | os recursos da Terra não bastam: hora de partir | **Partida**, e o próximo planeta |
+
+**Duração:** com 12 eras, cada uma deveria durar de **15 a 20 min** de jogo ativo, não 20 a 30. A Terra inteira fica em umas 3,5 a 4 h, mais o tempo idle.
+
+### Se o escopo apertar
+
+Dá para juntar eras sem quebrar a escada: Transistor dentro da Matéria-prima, IA dentro do Datacenter e Continente dentro do Planeta. Isso volta a 9 eras.
+
+### Banco de ideias (não entraram, mas podem voltar)
+
+- **Energia** como era própria (hidrelétrica → nuclear → solar → fusão). Hoje ela aparece como gargalo em várias eras.
+- **Celular e dispositivos** (bateria, sistema em um chip, sem fio). Encaixaria como evento ou peça na Cidade.
+- **Supercomputador** separado do Datacenter (FLOPS, exaescala).
+- **Segurança e criptografia**: ataques como eventos na Rede local e no Continente.
+- **Elevador espacial** como peça final da Órbita.
 
 ## Como funciona a transição de era
 
-1. **Requisito:** o gargalo da era foi atingido. Na Era 1, é a eficiência da memória abaixo de 40%, o ponto em que a v0.1 mostra "Em breve: Cache".
+1. **Requisito:** o gargalo da era foi atingido. No Processador, é a eficiência da memória abaixo de 40%, o ponto em que a v0.1 mostra "Em breve: Cache".
 2. **O botão de transição aparece**, com o nome real (Tape-out). Ele mostra o que tu vais levar: "Teu processador: 5,4 MHz, IPC 3,3, 64 bits".
 3. **Tu escolhes quando apertar.** Ficar mais tempo melhora a peça, mas o gargalo faz cada melhoria render menos. Por isso, em algum momento, vale seguir.
 4. **Cerimônia:** uma tela como o "Em breve" da v0.1, mas de verdade. O desenho encolhe, a câmera se afasta e a era nova começa à mão.
-5. **A peça congelada vira entrada da era seguinte.** Exemplo: na Era 2 (Memória), a frequência e o IPC do processador que tu fizeste entram na fórmula. Um processador mais rápido produz mais, mas também sofre mais com a memória lenta. A peça é o bônus, com sentido físico, e não um "+10%" abstrato.
+5. **A peça congelada vira entrada da era seguinte.** Exemplo: na Memória, a frequência e o IPC do processador que tu fizeste entram na fórmula. Um processador mais rápido produz mais, mas também sofre mais com a memória lenta. A peça é o bônus, com sentido físico, e não um "+10%" abstrato.
 
 A transição é **só de ida dentro de um planeta**. Para não frustrar quem foi cedo demais, o requisito garante uma peça mínima decente, e o próximo planeta é a chance de fazer melhor.
 
@@ -67,32 +104,36 @@ Ao sair da Terra, tu chegas a um planeta novo e recomeças na Era 0. A resposta 
 
 **Um gargalo novo e muito didático entre planetas:** a luz leva de 3 a 22 minutos entre a Terra e Marte, então colônias distantes não conversam em tempo real. Isso pode virar a mecânica do fim de jogo (computação interplanetária).
 
-## Visual por era (proposta)
+## Visual por ato
 
-A régua cresce e o meio do desenho muda com a escala, sempre com "o círculo" (lupa, ocular, janela) e a cruz de alinhamento:
+Cada ato tem uma linguagem. As eras do mesmo ato variam dentro dela:
 
-| Era | Direção visual | Paleta |
+| Ato | Linguagem | Eras |
 |---|---|---|
-| 0. Matéria-prima | caderno de campo de geologia: papel kraft, carvão, amostras em saquinhos | nova |
-| 1. Processador | lápis no papel ✅ | `#F4F0E6` `#3A3936` |
-| 2. Memória | filme *rubylith* na mesa de luz (do design original) | `#FBFAF5` `#C42B2B` `#E9958D` `#1E1B18` |
-| 3. Computador | sala amarela de litografia, a placa sendo fabricada (do design original) | `#F2C230` `#5B2DD6` `#C9CCD4` `#2B2108` |
-| 4. Datacenter | a sala escura com LEDs, com as cores de silício do design original | `#07080A` `#E7C04A` `#D9468F` `#3FC1B0` `#6C7BFF` |
-| 5. Planeta | a Terra à noite vista do espaço, com as luzes das cidades | nova |
+| **I. O chip** | os meios em que um chip é feito (o "do papel ao silício" original) | 0: caderno de campo de geologia (kraft, carvão) · 1: **sala amarela**, a luz UV gravando os transistores (original) · 2: **lápis no papel** ✅ · 3: **rubylith** na mesa de luz (original) |
+| **II. A máquina** | plantas técnicas | 4: placa de circuito (verde da máscara de solda e cobre) · 5: planta baixa em cianotipia (azul) · 6: sala escura com LEDs, nas cores de silício "sob a lente" (original) · 7: papel milimetrado com a curva de erro do treino |
+| **III. A rede** | cartografia | 8: mapa da cidade · 9: mapa do continente com as rotas de fibra · 10: a Terra à noite vista do espaço |
+| **IV. O espaço** | carta celeste | 11: órbitas e trajetórias |
 
-As quatro direções do `estetica-fases.dc.html` são todas aproveitadas, só mudam de lugar.
+Os elementos fixos em todas as eras são:
+- **o círculo**, que cresce junto com a escala: lupa → ocular → janela → globo → órbita;
+- **a cruz de alinhamento**;
+- **a régua que cresce**;
+- **o "tu és…"** no começo de cada era.
+
+As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato I e no Ato II.
 
 ## Ordem de construção
 
-| Versão | O que entra | Por quê nessa ordem |
-|---|---|---|
-| **v0.2** | O **núcleo de eras** (estado por era, transição, peça congelada) + o **Tape-out** + a **Era 2, Memória** | A Era 1 já existe, então dá para testar o conceito novo da transição logo |
-| **v0.3** | **Era 0, Matéria-prima** (o novo começo do jogo) | Muda a abertura, então vem depois de a transição estar testada. Os saves antigos ganham migração |
-| **v0.4** | **Era 3, Computador** | |
-| **v0.5** | **Era 4, Datacenter** | |
-| **v0.6** | **Era 5, Planeta** e a saída da Terra | |
-| **v1.0** | **Planetas** (prestígio), colônias e Laboratório | Fecha o ciclo |
-| Depois | app de janelinha (Tauri), inglês, som, eventos (raio cósmico, ECC…), mais planetas | |
+| Versão | O que entra |
+|---|---|
+| **v0.2** | O **núcleo de eras** (estado por era, transição, peça congelada) + o **Tape-out** + a **Era 3, Memória** |
+| **v0.3** | **Eras 0 e 1** (Matéria-prima e Transistor), o novo começo do jogo. As duas entram juntas para os saves antigos passarem por uma migração só. **Fecha o Ato I** |
+| v0.4 a v0.7 | **Ato II**, uma era por versão: Computador, Rede local, Datacenter, IA |
+| v0.8 a v0.10 | **Ato III**: Cidade, Continente, Planeta |
+| v0.11 | **Ato IV**: Órbita e a partida |
+| **v1.0** | **Planetas** (prestígio), colônias e Laboratório |
+| Depois | app de janelinha (Tauri), inglês, som, eventos, mais planetas |
 
 Antes de cada era, uma conversa de design como a da v0.1 (visual, peças e números) e o simulador ajustando o ritmo.
 
@@ -106,7 +147,7 @@ A arquitetura de fases como módulos continua. Muda o que fica em volta delas:
   - `result(state)`: a peça que a era entrega.
   - `applyInputs(results)`: como as peças das eras anteriores entram na fórmula.
 - **Planeta:** um modificador de regras aplicado como mais uma camada no `applyStats`, igual às fases. As colônias e as Patentes ficam num estado à parte, que sobrevive ao recomeço.
-- **Save:** migração da versão 1 para a 2. Quem está na v0.1 continua na Era 1 com tudo o que já tinha.
+- **Save:** migração da versão 1 para a 2. Quem está na v0.1 continua no Processador com tudo o que já tinha.
 - **Simulador:** joga cada era e decide quando fazer a transição. As metas passam a ser por era (~20–30 min).
 - **v0.1:** o card "?" e a tela "Em breve: Cache" dão lugar ao botão **Tape-out** e à transição de verdade.
 
@@ -114,15 +155,13 @@ A arquitetura de fases como módulos continua. Muda o que fica em volta delas:
 
 | Risco | Como evitar |
 |---|---|
-| Escopo: cada era é um jogo com visual próprio | Começar com 6 eras, uma por versão, e só aumentar se o ritmo pedir |
+| Escopo: 12 eras, cada uma um jogo novo | Uma linguagem visual por ato (eras do mesmo ato reaproveitam o estilo); uma era por versão; dá para juntar eras e voltar a 9 |
 | Ir cedo demais e ficar com uma peça fraca | O requisito garante uma peça mínima; a tela de transição mostra o que tu vais levar; o próximo planeta é a chance de fazer melhor |
 | O tema didático (arquitetura de computadores) se diluir nas eras grandes | Toda era ancorada num conceito real: Amdahl no datacenter, latência da luz no planeta, energia e calor no fim |
 | Visual perder a unidade entre eras muito diferentes | Elementos fixos em todas as eras: o círculo, a cruz de alinhamento, a régua que cresce e o "tu és…" no começo |
 
 ## Decisões em aberto
 
-1. **Aprovar a rota em geral:** eras sucessivas com zoom out, transição obrigatória e planetas como prestígio.
-2. **Planetas:** recomeço + colônia que produz Patentes + Laboratório (o híbrido proposto)? Ou outra forma?
-3. **Lista de eras:** as 6 acima, ou mudar ou juntar alguma?
-4. **Ordem:** v0.2 com o núcleo de eras + Memória, e a Era 0 na v0.3? Ou a Era 0 primeiro?
-5. **Visual da Era 3:** reaproveitar a sala amarela ou criar algo novo (placa de circuito)?
+1. **A lista de eras:** as 12 acima, ou cortar, juntar ou trocar alguma? (A rota em geral, os planetas e a ordem já foram aprovados.)
+2. **Duração por era:** de 15 a 20 min de jogo ativo, para a Terra inteira caber em ~4 h?
+
