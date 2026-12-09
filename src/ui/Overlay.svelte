@@ -4,6 +4,8 @@
   (not scaled with the drawing, so it also works on phones).
   Escape and a click on the background call `onclose`. Focus moves to the
   first button inside; the rest of the game is made inert by the App.
+  Escape is heard on the whole window: it still closes when the focus was
+  lost (a button that had it disappeared).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -34,8 +36,9 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="overlay" {onkeydown}>
+<svelte:window {onkeydown} />
+
+<div class="overlay">
   <button
     type="button"
     class="fundo"

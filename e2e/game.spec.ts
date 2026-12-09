@@ -112,6 +112,13 @@ test('settings: datasheet, export, import and reset', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Ajustes' }).click();
 
+  // The focus follows the view switch, so Escape still closes from the datasheet.
+  await page.getByRole('button', { name: /Ver o datasheet/ }).click();
+  await expect(page.getByRole('button', { name: /Voltar/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+
   await page.getByRole('button', { name: /Ver o datasheet/ }).click();
   await expect(page.getByRole('rowheader', { name: 'eficiência da memória' })).toBeVisible();
   await page.getByRole('button', { name: /Voltar/ }).click();

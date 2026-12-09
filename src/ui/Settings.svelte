@@ -26,6 +26,18 @@
   let { reduceMotion, stats, Datasheet, onreducemotion, onexport, onimport, onreset, onclose }: Props = $props();
 
   let view: 'main' | 'datasheet' = $state('main');
+
+  // Switching views removes the button that had the keyboard focus. The focus
+  // goes to the button that leads back instead (not on the first view: the
+  // overlay already places it).
+  let switched = false;
+  function show(next: 'main' | 'datasheet') {
+    switched = true;
+    view = next;
+  }
+  const focusOnShow = (element: HTMLElement) => {
+    if (switched) element.focus();
+  };
   let exported: string | null = $state(null);
   let copied = $state(false);
   let importOpen = $state(false);
@@ -65,7 +77,7 @@
   <div class="folha">
     <div class="topo">
       {#if view === 'datasheet'}
-        <button type="button" class="voltar" onclick={() => (view = 'main')}>← {t.settings.back}</button>
+        <button type="button" class="voltar" onclick={() => show('main')} {@attach focusOnShow}>← {t.settings.back}</button>
       {/if}
       <h2 id="settings-title">{view === 'main' ? t.settings.title : t.datasheet.title}</h2>
       <button type="button" class="icon" aria-label={t.settings.close} onclick={onclose}>
@@ -101,7 +113,7 @@
       </section>
 
       <section>
-        <button type="button" class="botao largo" onclick={() => (view = 'datasheet')}>{t.settings.datasheet} →</button>
+        <button type="button" class="botao largo" onclick={() => show('datasheet')} {@attach focusOnShow}>{t.settings.datasheet} →</button>
       </section>
 
       <section>
