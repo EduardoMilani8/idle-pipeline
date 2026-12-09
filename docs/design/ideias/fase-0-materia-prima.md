@@ -2,6 +2,8 @@
 
 > **Status:** ideia em aberto, ainda não decidida. Guardada no roadmap para depois da v0.2/v0.3.
 > Proposta do Eduardo (dez/2026); esta página reúne as opções para quando formos decidir.
+>
+> **Atualização:** a [proposta de rota nova](../ROTA.md) põe a Fase 0 no começo do jogo (a opção A), como a **Era 0**, e o prestígio passa a ser feito com planetas.
 
 ## A ideia
 
