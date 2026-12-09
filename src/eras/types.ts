@@ -103,6 +103,31 @@ export interface EraModule<S extends EraStats = EraStats> extends EraLogic<S> {
   describeUpgrade(status: UpgradeStatus, state: GameState): UpgradeTexts;
   /** What comes after this era, while that era is not built yet. */
   teaser?: NextEraTeaser;
+  /** How this era's way out looks (the rules are in `transition`, from EraLogic). */
+  transitionView?: EraTransitionView<S>;
+}
+
+/**
+ * The texts and drawing of an era's way out: the market card when it is ready
+ * and the screen that shows what the player takes along.
+ */
+export interface EraTransitionView<S extends EraStats = EraStats> {
+  /** The card and the screen's title: "Primeiro wafer". */
+  name: string;
+  /** Handwritten line on the card. */
+  effect: string;
+  body: string;
+  /** What the player takes along, from the current stats ("wafer de 300 mm"). */
+  piece(stats: S): string[];
+  /** What it is worth in the next era ("bônus no Processador: produção ×1,25"). */
+  bonus(stats: S): string;
+  /** Why staying a bit longer can pay off. */
+  later: string;
+  confirm: string;
+  /** The era's name on the notebook cover when it closes ("Matéria-prima"). */
+  eraName: string;
+  /** A drawing of the piece. */
+  Preview?: Component<{ stats: S }>;
 }
 
 /** Eras with different stats in one list (each era's own code stays typed). */

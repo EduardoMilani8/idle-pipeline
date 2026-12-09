@@ -5,14 +5,16 @@
   import { hasFlag } from './core/state';
   import { t } from './i18n';
   import { currentEraModule } from './eras/registry';
-  import { allBoughtSeenFlag, comingSoonSeenFlag } from './eras/types';
+  import { allBoughtSeenFlag, comingSoonSeenFlag, type ThemeTokens } from './eras/types';
   import ClickTarget from './ui/ClickTarget.svelte';
   import ComingSoon from './ui/ComingSoon.svelte';
   import DebugPanel from './ui/DebugPanel.svelte';
+  import EraTransition from './ui/EraTransition.svelte';
   import { browserStorage, Game } from './ui/game.svelte';
   import Hud from './ui/Hud.svelte';
   import Market from './ui/Market.svelte';
   import MiniWindow from './ui/MiniWindow.svelte';
+  import NotebookCover from './ui/NotebookCover.svelte';
   import OfflineReport from './ui/OfflineReport.svelte';
   import { openPip, pipSupported } from './ui/pip';
   import Settings from './ui/Settings.svelte';
@@ -54,9 +56,40 @@
     if (allBoughtPending) game.acknowledge(allBoughtSeenFlag(era.id));
   }
 
-  /** One screen over the game at a time: report first, then the era's end screen, then settings. */
+  // ---- the way out of an era ("Primeiro wafer"): a card in the market opens
+  // the screen; going on closes the old era's notebook over the page.
+  let transitionOpen = $state(false);
+  const transitionCard = $derived(
+    game.advanceReady && era.transitionView ? { name: era.transitionView.name, effect: era.transitionView.effect } : null,
+  );
+  /** Time for the cover to swing shut before the era changes under it (see NotebookCover). */
+  const COVER_SHUT_MS = 560;
+  const COVER_MS = 1600;
+  let cover: { theme: ThemeTokens; number: number; name: string } | null = $state(null);
+
+  function goOn() {
+    transitionOpen = false;
+    marketOpen = false;
+    if (reduceMotion || !era.transitionView) {
+      game.advance();
+      return;
+    }
+    cover = { theme: era.theme, number: era.number, name: era.transitionView.eraName };
+    setTimeout(() => game.advance(), COVER_SHUT_MS);
+    setTimeout(() => (cover = null), COVER_MS);
+  }
+
+  /** One screen over the game at a time: report, the era's end, the way out, settings. */
   const activeOverlay = $derived(
-    game.offlineReport ? 'report' : comingSoonLabel && era.teaser ? 'comingSoon' : settingsOpen ? 'settings' : null,
+    game.offlineReport
+      ? 'report'
+      : comingSoonLabel && era.teaser
+        ? 'comingSoon'
+        : transitionOpen && transitionCard
+          ? 'transition'
+          : settingsOpen
+            ? 'settings'
+            : null,
   );
 
   // ---- mini window
@@ -139,6 +172,8 @@
     describe={(status) => era.describeUpgrade(status, game.state)}
     onbuy={(id) => game.buy(id)}
     {teaser}
+    transition={transitionCard}
+    ontransition={() => (transitionOpen = true)}
     {reduceMotion}
     compact={isCompact}
     bind:open={marketOpen}
@@ -150,6 +185,8 @@
     <OfflineReport report={game.offlineReport} currency={era.currency} oncontinue={() => game.dismissReport()} />
   {:else if activeOverlay === 'comingSoon' && era.teaser && comingSoonLabel}
     <ComingSoon teaser={era.teaser} label={comingSoonLabel} Preview={era.teaser.Preview} oncontinue={closeComingSoon} />
+  {:else if activeOverlay === 'transition'}
+    <EraTransition {era} stats={game.stats} onconfirm={goOn} onlater={() => (transitionOpen = false)} />
   {:else if activeOverlay === 'settings'}
     <Settings
       reduceMotion={game.state.settings.reduceMotion}
@@ -207,6 +244,10 @@
       {@render overlays()}
     {/snippet}
   </Stage>
+{/if}
+
+{#if cover}
+  <NotebookCover theme={cover.theme} number={cover.number} name={cover.name} />
 {/if}
 
 {#if debug}

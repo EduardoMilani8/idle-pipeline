@@ -11,6 +11,7 @@
   import type { CurrencyTexts, NextEraTeaser, UpgradeTexts } from '../eras/types';
   import MarketCard from './MarketCard.svelte';
   import TeaserCard from './TeaserCard.svelte';
+  import TransitionCard from './TransitionCard.svelte';
 
   interface Props {
     upgrades: UpgradeStatus[];
@@ -21,6 +22,9 @@
     onbuy: (id: string) => BuyResult;
     /** The "?" card, when the next era is being hinted. */
     teaser?: NextEraTeaser | null;
+    /** The way out of the era, once it is ready ("Primeiro wafer"). */
+    transition?: { name: string; effect: string } | null;
+    ontransition?: () => void;
     reduceMotion?: boolean;
     open?: boolean;
     /** Narrow screens: no tab (the mini view has a button), full-screen drawer. */
@@ -34,6 +38,8 @@
     describe,
     onbuy,
     teaser = null,
+    transition = null,
+    ontransition,
     reduceMotion = false,
     open = $bindable(false),
     compact = false,
@@ -44,6 +50,19 @@
     upgrades.filter((u) => u.revealed).sort((a, b) => Number(a.maxed) - Number(b.maxed)),
   );
   const buyable = $derived(upgrades.filter((u) => u.canBuy).length);
+  const tabLabel = $derived(
+    [
+      t.market.open,
+      transition ? ` (${t.transition.readyAria(transition.name)})` : '',
+      buyable > 0 ? ` (${t.market.badgeAria(buyable)})` : '',
+    ].join(''),
+  );
+
+  /** The way out: close the drawer, then the screen opens over the game. */
+  function openTransition() {
+    closeMarket();
+    ontransition?.();
+  }
 
   // The list is mounted on open (so the cards enter one by one every time)
   // and unmounted after the drawer has slid away.
@@ -88,14 +107,14 @@
   type="button"
   class="aba"
   class:hidden={open}
-  aria-label={buyable > 0 ? `${t.market.open} (${t.market.badgeAria(buyable)})` : t.market.open}
+  aria-label={tabLabel}
   aria-expanded={open}
   onclick={openMarket}
 >
   <span>{t.market.title}</span>
 </button>
-{#if buyable > 0 && !open}
-  <span class="badge" aria-hidden="true">{buyable}</span>
+{#if (buyable > 0 || transition) && !open}
+  <span class="badge" aria-hidden="true">{transition ? '!' : buyable}</span>
 {/if}{/if}
 
 <button
@@ -131,6 +150,9 @@
   <p class="saldo">{currency.toSpend(balance)}</p>
   {#if listShown}
     <div class="lista">
+      {#if transition}
+        <TransitionCard name={transition.name} effect={transition.effect} onopen={openTransition} />
+      {/if}
       {#if teaser}
         <TeaserCard {teaser} />
       {/if}
@@ -140,7 +162,7 @@
           texts={describe(status)}
           costText={currency.costAria(status.cost)}
           costLabel={currency.short(status.cost)}
-          index={teaser ? index + 1 : index}
+          index={index + (teaser ? 1 : 0) + (transition ? 1 : 0)}
           {reduceMotion}
           {onbuy}
         />

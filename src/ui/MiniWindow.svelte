@@ -93,6 +93,10 @@
     </div>
 
     <div class="proxima">
+      {#if game.advanceReady && era.transitionView}
+        <!-- the era's way out is ready: it waits in the market -->
+        <p class="pronto">{t.transition.readyAria(era.transitionView.name)}</p>
+      {/if}
       {#if next && nextName}
         <p class="rotulo">{t.mini.nextPiece} <span class="nome">{nextName}</span></p>
         <div
@@ -113,14 +117,20 @@
 
     <button type="button" class="principal" onclick={onprimary}>
       {mode === 'compact' ? t.mini.market : t.mini.back}
-      {#if mode === 'compact' && buyable > 0}
-        <span class="badge" aria-hidden="true">{buyable}</span>
+      {#if mode === 'compact' && (buyable > 0 || game.advanceReady)}
+        <span class="badge" aria-hidden="true">{game.advanceReady ? '!' : buyable}</span>
       {/if}
     </button>
   </div>
 </div>
 
 <style>
+  .pronto {
+    margin: 0 0 10px;
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: 20px;
+  }
   .mini {
     position: relative;
     min-height: 100%;

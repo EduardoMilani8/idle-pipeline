@@ -6,6 +6,7 @@ import { SAVE_STORAGE_KEY, serialize } from '../core/save';
 import { createInitialState } from '../core/state';
 import { ERA_LOGICS } from '../eras/logic-registry';
 import { CPU } from '../eras/cpu/logic';
+import { MATERIA } from '../eras/materia/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
 function memoryStorage(initial: Record<string, string> = {}): SaveStorage & { data: Map<string, string> } {
@@ -91,6 +92,33 @@ describe('Game: hidden tab', () => {
     game.pause(5_000);
     expect(JSON.parse(storage.data.get(SAVE_STORAGE_KEY)!).savedAt).toBe(5_000);
     expect(game.lastSavedAt).toBe(5_000);
+  });
+});
+
+describe('Game: from one era to the next', () => {
+  it('starts a new game in the raw materials era, by hand', () => {
+    const game = new Game(memoryStorage(), 0);
+    expect(game.state.era).toBe('materia');
+    expect(game.manual).toBe(true);
+    expect(game.advanceReady).toBe(false);
+  });
+
+  it('goes on to the processor with the first wafer, and keeps the wafer', () => {
+    const state = createInitialState(0, 'materia');
+    // 10 nines (one more than needed), a 300 mm wafer (the crystal can pull it)
+    state.levels = { [MATERIA.conveyor]: 1, [MATERIA.purity]: 8, [MATERIA.diameter]: 3, [MATERIA.station('cristal')]: 11 };
+    state.balance = D(5000);
+    const storage = memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) });
+    const game = new Game(storage, 0);
+    expect(game.advanceReady).toBe(true);
+
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('cpu');
+    expect(game.state.balance.toNumber()).toBe(0);
+    expect(game.manual).toBe(true); // "tu é o clock" again
+    expect(game.state.results.materia).toEqual({ nines: 10, waferMm: 300 });
+    expect(JSON.parse(storage.data.get(SAVE_STORAGE_KEY)!).era).toBe('cpu'); // saved right away
+    expect(game.advance()).toBe(false); // the processor has no way out yet
   });
 });
 

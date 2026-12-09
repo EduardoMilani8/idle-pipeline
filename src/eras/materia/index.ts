@@ -1,17 +1,20 @@
 // The raw materials era as the UI sees it: rules + theme + drawing + texts.
-import { formatMass } from '../../core/format';
+import { formatDecimal, formatMass } from '../../core/format';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
 import MateriaDatasheet from './MateriaDatasheet.svelte';
 import MateriaDrawing from './MateriaDrawing.svelte';
 import MiniMateria from './MiniMateria.svelte';
-import { describeUpgrade } from './describe';
+import { waferBonus } from '../pieces';
+import WaferPreview from './WaferPreview.svelte';
+import { describeUpgrade, formatPurity } from './describe';
 import { materiaLogic } from './logic';
 import { MATERIA_LAYOUT } from './layout';
 import type { MateriaStats } from './stats';
 import { materiaTheme } from './theme';
 
 const silicon = t.currency.silicon;
+const wafer = t.transition.materia;
 
 export const materiaEra: EraModule<MateriaStats> = {
   ...materiaLogic,
@@ -36,4 +39,16 @@ export const materiaEra: EraModule<MateriaStats> = {
   MiniView: MiniMateria,
   Datasheet: MateriaDatasheet,
   describeUpgrade,
+  // "Primeiro wafer": the wafer, frozen, goes to the processor as a bonus.
+  transitionView: {
+    name: wafer.name,
+    effect: wafer.effect,
+    body: wafer.body,
+    piece: (stats) => [wafer.wafer(stats.waferMm), wafer.purity(formatPurity(stats.nines), stats.nines)],
+    bonus: (stats) => t.transition.bonus(formatDecimal(waferBonus({ nines: stats.nines, waferMm: stats.waferMm }))),
+    later: wafer.later,
+    confirm: wafer.confirm,
+    eraName: t.materia.eraName,
+    Preview: WaferPreview,
+  },
 };

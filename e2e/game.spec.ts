@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { SAVE_KEY, savedLevels, seedSave } from './helpers';
+import { SAVE_KEY, savedLevels, seedEraSave, seedSave } from './helpers';
 
 test('a new game starts in the sand: dig, buy the conveyor, the line runs', async ({ page }) => {
   await page.goto('./');
@@ -165,4 +165,36 @@ test('layout: tab on the right edge, crystal over the CLOCK block, backdrop clos
   await expect(market).toBeVisible();
   await page.mouse.click(200, 400); // the dimmed background, left of the drawer
   await expect(market).toBeHidden();
+});
+
+test('the first wafer: from the sand to the processor, with the wafer as a bonus', async ({ page }) => {
+  // Era 0 with 10 nines and a 300 mm wafer: ready to go on
+  await seedEraSave(page, {
+    era: 'materia',
+    levels: { 'materia.esteira': 1, 'materia.pureza': 8, 'materia.diametro': 3, 'materia.cristal': 11 },
+    balance: '5000',
+  });
+  await page.goto('./');
+  const tab = page.getByRole('button', { name: /Abrir o mercado/ });
+  await expect(tab).toHaveAccessibleName(/Primeiro wafer: pronto para seguir/);
+  await tab.click();
+  await page.getByRole('button', { name: /Ver o Primeiro wafer/ }).click();
+
+  const screen = page.getByRole('dialog', { name: 'Primeiro wafer' });
+  await expect(screen).toContainText('wafer de 300 mm');
+  await expect(screen).toContainText('(10 noves)');
+  await expect(screen).toContainText('produção ×1,25');
+  // going on is one way: the focus is on "not yet", and Escape means not yet
+  await expect(page.getByRole('button', { name: 'Ainda não' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(screen).toBeHidden();
+
+  await tab.click();
+  await page.getByRole('button', { name: /Ver o Primeiro wafer/ }).click();
+  await page.getByRole('button', { name: 'Seguir para o Processador' }).click();
+  await expect(page.getByText('tu é o clock:')).toBeVisible();
+  await expect(page.getByText(/^instruções · 0 por segundo$/)).toBeVisible();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
+  expect(saved.era).toBe('cpu');
+  expect(saved.results.materia).toEqual({ nines: 10, waferMm: 300 });
 });
