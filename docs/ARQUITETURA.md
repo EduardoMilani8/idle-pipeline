@@ -20,7 +20,8 @@ src/
     logic-registry.ts   as eras na ordem da rota (só a lógica)
     registry.ts         as mesmas eras com a parte visual
     types.ts            EraModule = lógica + tema + desenho + textos
-    pieces.ts           as peças congeladas: o que uma era entrega e quanto vale na seguinte
+    ids.ts              o id de cada era, como o save guarda (nunca mudar)
+    pieces.ts           as peças congeladas: o que uma era entrega e quanto vale nas seguintes
     materia/            Era 0, Matéria-prima (mesma estrutura da cpu/, mais layout.ts e motion.ts)
     transistor/         Era 1, Transistor (v0.3, em construção; MaskSchematic.svelte desenha os circuitos)
     cpu/                Era 2, Processador
@@ -479,7 +480,16 @@ A peça congelada da Era 0 (`eras/pieces.ts`) agora vale onde faz sentido físic
 
 ### A transição: "Circuito integrado"
 
-Fica pronta com a ULA de 4 bits funcionando em pelo menos 50% dos chips, num processo de 3 µm ou menor (o do 8086, de 1978). A peça congelada é o tamanho do processo, `{ featureUm }`, que o Processador vai usar na etapa 4. Cada nível de lente além de 3 µm vira bônus lá, do mesmo jeito que os noves extras do wafer.
+Fica pronta com a ULA de 4 bits funcionando em pelo menos 50% dos chips, num processo de 3 µm ou menor (o do 8086, de 1978). A peça congelada é o tamanho do processo, `{ featureUm }`.
+
+**No Processador (etapa 4):** `pieceBonus` em `pieces.ts` decide o que multiplica a produção da CPU:
+- com a peça da Era 1, **×1,25 por lente além de 3 µm** (1,5 µm vale ×1,25; 0,8 µm vale ×1,95);
+- sem ela, mas com o wafer, o bônus antigo do wafer. É o caso dos saves que chegaram ao Processador antes de a Era 1 existir: ninguém perde o que tinha;
+- sem nenhuma das duas, ×1.
+
+O datasheet do Processador mostra de onde vem o bônus ("bônus do processo (Era 1)" ou "bônus do wafer (Era 0)"). Os ids das eras foram para `eras/ids.ts`: assim o `pieces.ts` pode citar a Era 1 sem importar as regras dela, que por sua vez importam o `pieces.ts`. Seria um import circular, como dois pacotes Go que se importam e não compilam.
+
+**A tela:** a mesma da Era 0, com o desenho do chip da ULA (`ChipPreview.svelte`, a fiação mais fina num processo menor), o processo, o rendimento da ULA e o bônus no Processador. A capa que se fecha diz "sala amarela", e cada era tem a sua (`coverLabel`).
 
 ### Balanceamento
 
@@ -541,3 +551,4 @@ Com a Era 1 registrada entre a Era 0 e o Processador, o "Primeiro wafer" passou 
 | Autoria dos commits | no nome do Eduardo, com o Claude como coautor |
 | Era 1 | tamanho do circuito × rendimento; o stepper usa sozinho a máscara que mais rende |
 | O wafer da Era 0 | vale na Era 1 (pureza → defeitos, diâmetro → cópias); o Processador recebe a peça da Era 1, e quem já está nele mantém o bônus do wafer |
+| A peça da Era 1 | o processo (µm): ×1,25 no Processador por lente além de 3 µm |

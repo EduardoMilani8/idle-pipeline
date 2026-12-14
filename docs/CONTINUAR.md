@@ -12,9 +12,9 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
   1. ✅ regras da Era 1 e o simulador (17,5 min);
   2. ✅ a tela da sala amarela (a Era 1 já entra no jogo depois da Era 0);
   3. ✅ as animações;
-  4. a transição "Circuito integrado", o "Primeiro wafer" levando ao Transistor e a peça da Era 1 no Processador;
+  4. ✅ a transição "Circuito integrado", o "Primeiro wafer" levando ao Transistor e a peça da Era 1 no Processador;
   5. testes, documentação e versão 0.3.0.
-- O "Primeiro wafer" já leva à Era 1. Até a etapa 4, a Era 1 ainda não tem saída: a transição "Circuito integrado" para o Processador vem nela.
+- A rota já está inteira no jogo: Era 0 → "Primeiro wafer" → Era 1 → "Circuito integrado" → Processador.
 
 ## Preparar a máquina
 
