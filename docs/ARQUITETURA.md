@@ -645,6 +645,13 @@ Os cards dos programas e da RAM dizem quantos programas caberiam depois da compr
 
 As cores de texto passam em 4,5:1 tanto no verde da placa quanto no verde um pouco mais claro dos diálogos.
 
+### Animação (etapa 3, `computador/motion.ts`)
+
+- **O escalonador, passo a passo:** um ciclo de 24 instantes. Em cada um, cada programa na memória está pronto (o dado chegou do disco) com chance 1 − p, ou ainda esperando. A CPU roda o próximo programa pronto, em rodízio (*round robin*), ou fica parada se nenhum está pronto. Na média, a CPU fica ocupada 1 − pⁿ dos instantes: a mesma conta da fórmula, agora acontecendo. Um teste confere isso com 4.000 instantes para vários valores de p e n.
+- Os "dados" vêm de um número pseudoaleatório fixo para cada par (programa, instante), feito com multiplicações e deslocamentos de bits (um *hash*), então o desenho é sempre o mesmo para os mesmos números, sem `Math.random()`.
+- No terminal, cada programa mostra "● rodando", "· pronto" ou "◌ disco" a cada instante, e a linha do que está rodando se acende. A CPU no soquete acende quando roda alguma coisa, e na janelinha também.
+- A fita gira os dois carretéis, o prato do HD gira e o braço procura, os chips do SSD piscam. O clique aperta uma tecla.
+
 ### O simulador agora olha compras em par
 
 O sistema operacional e a RAM se completam. Um SO que permite 4 programas não ajuda se só cabe 1, e mais RAM não ajuda se o SO só deixa rodar 1. Comprando uma peça de cada vez, o simulador guloso nunca via ganho e ficava preso. A opção `lookaheadPairs` em `EraSimSetup` faz ele pesar também **pares de compras** (o ganho dos dois juntos dividido pela soma dos custos), comprando o mais barato do par primeiro. Ela é ligada só na Era 4: as eras anteriores foram balanceadas sem ela, e mudar a estratégia mudaria os números delas.

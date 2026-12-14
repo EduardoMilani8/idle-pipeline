@@ -11,7 +11,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 - **v0.5 (Primeiro boot e Era 4, Computador) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 22). Etapas:
   1. ✅ regras do Primeiro boot e da Era 4, e o simulador (17,3 min);
   2. ✅ a tela da placa de circuito, o tema escuro nas telas do jogo e a Era 4 entrando no jogo;
-  3. as animações (os programas se revezando entre a CPU e o disco);
+  3. ✅ as animações (os programas se revezando entre a CPU e o disco);
   4. a transição Primeiro boot e o fim da Era 4 ("Em breve: Rede local");
   5. testes, documentação e versão 0.5.0.
 - A Era 4 já está no jogo depois da Memória, mas o Primeiro boot só ganha card e tela na etapa 4. Até lá, dá para chegar nela pelo botão ERA 4 do `?debug`.
