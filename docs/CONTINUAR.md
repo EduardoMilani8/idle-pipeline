@@ -7,7 +7,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 ## Estado (14 de dezembro de 2026)
 
 - **v0.4.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **O Ato I está completo:** Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória, que termina em "Em breve: Computador".
-- **Falta:** o Eduardo testar as eras novas (lista abaixo) e criar as releases `v0.2.0`, `v0.3.0` e `v0.4.0` no GitHub.
+- **Pausa em 14/12, para testes:** o Eduardo vai testar as eras novas (lista abaixo) e criar as releases `v0.2.0`, `v0.3.0` e `v0.4.0` no GitHub. Na volta, a v0.5 segue pela **etapa 4**.
 - **v0.5 (Primeiro boot e Era 4, Computador) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 22). Etapas:
   1. ✅ regras do Primeiro boot e da Era 4, e o simulador (17,3 min);
   2. ✅ a tela da placa de circuito, o tema escuro nas telas do jogo e a Era 4 entrando no jogo;
@@ -52,9 +52,9 @@ git config user.name "EduardoMilani8"
 git config user.email "175561191+EduardoMilani8@users.noreply.github.com"
 ```
 
-## Testar as eras novas (v0.2 a v0.4)
+## Testar as eras novas (v0.2 a v0.5)
 
-Usa uma **janela anônima** para jogar do zero sem perder o save da janela normal. Para ir mais rápido, `?debug` no fim do endereço mostra o painel com os botões ERA 0 a ERA 3 e o "saldo ×10 +1 k".
+Usa uma **janela anônima** para jogar do zero sem perder o save da janela normal. Para ir mais rápido, `?debug` no fim do endereço mostra o painel com os botões ERA 0 a ERA 4 e o "saldo ×10 +1 k".
 
 **Era 0, Matéria-prima**
 - [ ] **Abertura:** aparece "tu és a pá". 10 cliques na areia dão 10 g, e a Esteira fica comprável.
@@ -79,6 +79,14 @@ Usa uma **janela anônima** para jogar do zero sem perder o save da janela norma
 - [ ] **Os cards** dos caches, da associatividade e do prefetcher mostram o tempo médio depois da compra. Comprar clock aumenta o tempo médio (a RAM fica para trás).
 - [ ] **Animações:** as palavras voltam no nível que as tem; um cache novo é cortado no filme.
 - [ ] **Fim:** com o L3 e o tempo médio até 1,5 ciclo, aparece "Em breve: Computador"; depois de "Continuar", o "?" fica no mercado.
+
+**Era 4, Computador (em construção: só pelo botão ERA 4 do `?debug`)**
+- [ ] **Tema escuro:** a placa verde, o mercado, os Ajustes, o datasheet e o relatório offline legíveis, no computador e no celular.
+- [ ] **Abertura:** "tu és o usuário". Cada clique no teclado roda um comando. 10 cliques compram o Monitor de lote, e a CPU fica ocupada só 20% do tempo (1 − 0,8¹).
+- [ ] **Multiprogramação:** o sistema operacional deixa rodar mais programas (1 → 2 → 4 → 8), mas só cabem os que a RAM comporta. O terminal mostra a conta da utilização.
+- [ ] **Lei de Wirth:** cada programa novo é maior. O card diz quantos vão caber depois da compra, e às vezes cabe menos; mais RAM traz de volta.
+- [ ] **Animações:** no terminal, a marca "rodando" passa de um programa para outro; os outros ficam "prontos" ou esperando o disco. A CPU acende quando roda algo. O disco gira.
+- [ ] **Ainda não tem:** o card do Primeiro boot no fim da Memória e o fim da Era 4. Ambos vêm na etapa 4.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.
