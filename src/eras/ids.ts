@@ -5,4 +5,5 @@ export const ERA_IDS = {
   materia: 'materia',
   transistor: 'transistor',
   cpu: 'cpu',
+  memoria: 'memoria',
 } as const;

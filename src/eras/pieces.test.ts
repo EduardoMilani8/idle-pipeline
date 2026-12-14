@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../core/state';
-import { CPU, cpuLogic } from './cpu/logic';
-import { processBonus, readProcess, readWafer, waferBonus } from './pieces';
+import { CPU, CPU_FLAGS, cpuLogic } from './cpu/logic';
+import { setFlag } from '../core/state';
+import { processBonus, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
 
 describe('the wafer from Era 0', () => {
   it('counts as the minimum wafer when there is none', () => {
@@ -52,5 +53,39 @@ describe('the process from Era 1', () => {
     expect(stats.pieceBonusFrom).toBe('process');
     expect(stats.pieceBonus).toBeCloseTo(1.25);
     expect(stats.production.div(plain.production).toNumber()).toBeCloseTo(1.25);
+  });
+});
+
+describe('the processor from the Tape-out', () => {
+  // a full processor: 64 bits, 32 registers, 5 stages, predictor, superscalar
+  const cpuAt = (clock: number) => {
+    const state = createInitialState(0, 'cpu');
+    state.levels = { [CPU.oscillator]: 1, [CPU.clock]: clock, [CPU.width]: 4, [CPU.registers]: 5, [CPU.pipeline]: 4, [CPU.predictor]: 2, [CPU.superscalar]: 2 };
+    return state;
+  };
+  /** The lowest clock level at which this processor hits the memory wall (efficiency < 40%). */
+  const wall = (() => {
+    for (let level = 0; ; level++) if (cpuLogic.computeStats(cpuAt(level), {}).memEfficiency < 0.4) return level;
+  })();
+
+  it('is ready at the memory wall, not before', () => {
+    const state = cpuAt(wall - 1);
+    expect(cpuLogic.transition!.isReady(state, cpuLogic.computeStats(state, {}))).toBe(false);
+    setFlag(state, CPU_FLAGS.complete);
+    expect(cpuLogic.transition!.isReady(state, cpuLogic.computeStats(state, {}))).toBe(true);
+  });
+
+  it('freezes the processor with the clock levels bought after the wall', () => {
+    const atWall = cpuAt(wall);
+    expect(cpuLogic.transition!.result(atWall, cpuLogic.computeStats(atWall, {}))).toMatchObject({ widthBits: 64, extraClockLevels: 0 });
+    const beyond = cpuAt(wall + 2);
+    const piece = cpuLogic.transition!.result(beyond, cpuLogic.computeStats(beyond, {}));
+    expect(piece.extraClockLevels).toBe(2);
+    expect(tapeoutInMemory(readTapeout({ cpu: piece }))).toEqual({ wordBytes: 8, bonus: 1.25 ** 2 });
+  });
+
+  it('counts as a 64-bit processor with no extra clock when there is none', () => {
+    expect(readTapeout({})).toBeNull();
+    expect(tapeoutInMemory(null)).toEqual({ wordBytes: 8, bonus: 1 });
   });
 });

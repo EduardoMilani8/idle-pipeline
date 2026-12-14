@@ -88,3 +88,33 @@ export function pieceBonus(results: EraResults): { multiplier: number; from: 'pr
   if (wafer) return { multiplier: waferBonus(wafer), from: 'wafer' };
   return { multiplier: 1, from: null };
 }
+
+/**
+ * The processor from Era 2 (the Tape-out): its numbers, and how many clock
+ * levels were bought after the memory wall. Each of those is worth ×1,25 in
+ * the memory era; its data width sets the size of a word there.
+ */
+export const TAPEOUT = { perExtraClockLevel: 1.25, defaultWidthBits: 64 } as const;
+
+export interface TapeoutPiece {
+  clockHz: number;
+  ipc: number;
+  widthBits: number;
+  extraClockLevels: number;
+}
+
+/** The processor frozen at the Tape-out, if there is one. */
+export function readTapeout(results: EraResults): TapeoutPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.cpu];
+  if (!piece || !(piece.widthBits > 0)) return null;
+  return { clockHz: piece.clockHz, ipc: piece.ipc, widthBits: piece.widthBits, extraClockLevels: piece.extraClockLevels ?? 0 };
+}
+
+/** In the memory era: bytes per word (64 bits = 8 bytes) and the production bonus. */
+export function tapeoutInMemory(piece: TapeoutPiece | null): { wordBytes: number; bonus: number } {
+  const widthBits = piece?.widthBits ?? TAPEOUT.defaultWidthBits;
+  return {
+    wordBytes: widthBits / 8,
+    bonus: TAPEOUT.perExtraClockLevel ** Math.max(0, piece?.extraClockLevels ?? 0),
+  };
+}

@@ -130,14 +130,10 @@ export function createCpuLogic(b: CpuBalance = CPU_BALANCE): EraLogic<CpuStats> 
     },
   ];
 
-  return {
-    id: CPU_ERA_ID,
-    upgrades,
-
-    // `inputs` holds the pieces of earlier eras: the process from Era 1
-    // multiplies everything (each lens beyond 3 µm). Saves that reached the
-    // processor before Era 1 existed count their wafer instead.
-    computeStats(state: GameState, inputs: EraResults): CpuStats {
+  // `inputs` holds the pieces of earlier eras: the process from Era 1
+  // multiplies everything (each lens beyond 3 µm). Saves that reached the
+  // processor before Era 1 existed count their wafer instead.
+  function computeStats(state: GameState, inputs: EraResults): CpuStats {
       const ipc =
         at(b.pipeline.ipc, getLevel(state, CPU.pipeline)) *
         at(b.predictor.ipcMultiplier, getLevel(state, CPU.predictor)) *
@@ -154,7 +150,24 @@ export function createCpuLogic(b: CpuBalance = CPU_BALANCE): EraLogic<CpuStats> 
         pieceBonus: bonus.multiplier,
         pieceBonusFrom: bonus.from,
       });
-    },
+  }
+
+  /**
+   * The lowest clock level at which this processor (its registers, pipeline…)
+   * hits the memory wall. Clock levels above it are bought "after the wall".
+   */
+  function wallClockLevel(state: GameState, inputs: EraResults): number {
+    for (let level = 0; level <= b.clock.maxLevel; level++) {
+      const atLevel = { ...state, levels: { ...state.levels, [CPU.clock]: level } };
+      if (computeStats(atLevel, inputs).memEfficiency < b.thresholds.eraComplete) return level;
+    }
+    return b.clock.maxLevel;
+  }
+
+  return {
+    id: CPU_ERA_ID,
+    upgrades,
+    computeStats,
 
     updateProgress(state: GameState, stats: CpuStats): void {
       const efficiency = stats.memEfficiency;
@@ -164,6 +177,18 @@ export function createCpuLogic(b: CpuBalance = CPU_BALANCE): EraLogic<CpuStats> 
     },
 
     isComplete: (state) => hasFlag(state, CPU_FLAGS.complete),
+
+    // The Tape-out: at the memory wall, the design goes to the fab. The
+    // processor is frozen as it is, with the clock levels bought after the wall.
+    transition: {
+      isReady: (state) => hasFlag(state, CPU_FLAGS.complete),
+      result: (state, stats) => ({
+        clockHz: stats.clockHz,
+        ipc: stats.ipc,
+        widthBits: dataWidthBits(state, b),
+        extraClockLevels: Math.max(0, getLevel(state, CPU.clock) - wallClockLevel(state, state.results)),
+      }),
+    },
   };
 }
 
