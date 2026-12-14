@@ -11,7 +11,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 - **v0.4 (Tape-out e Era 3, Memória) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 21). Etapas:
   1. ✅ regras do Tape-out e da Era 3, e o simulador (17,5 min);
   2. ✅ a tela da mesa de luz (rubylith) e a Era 3 entrando no jogo;
-  3. as animações (os dados pela hierarquia, cortar e descascar o filme);
+  3. ✅ as animações (os dados pela hierarquia, cortar e descascar o filme);
   4. a transição Tape-out, a peça do Processador e o fim da Era 3 ("Em breve: Computador");
   5. testes, documentação e versão 0.4.0, que fecha o Ato I.
 - A Era 3 já está no jogo depois do Processador, mas o Tape-out só ganha card e tela na etapa 4. Até lá, dá para chegar nela pelo botão ERA 3 do `?debug`.

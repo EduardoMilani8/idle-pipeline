@@ -568,6 +568,13 @@ A mesa de luz com o filme *rubylith*, com as posições em `memoria/layout.ts`:
 - **A lupa:** o L1 de perto, com os conjuntos em linhas e as vias em colunas. Mais vias, mais colunas.
 - **O clique** é na RAM ("tu és o barramento: ↑ leva cada palavra até a CPU").
 
+### Animação (etapa 3, `memoria/motion.ts`)
+
+- **As palavras andam no barramento até o nível que as tem e voltam.** Para onde cada uma vai segue as taxas de erro reais (`wordDestinations`): com 10 palavras e um L1 que acerta 70%, 7 voltam no L1. A palavra *i* vai para o nível em que a parte dos acessos atendidos até ali passa de (i + 0,5) ÷ 10. São os quantis da distribuição, como um histograma desenhado com 10 pontos. Com uma hierarquia boa, todas as 10 voltam no L1, e a RAM fica parada.
+- Cada viagem espera no nível o tempo da latência dele (mais na RAM), e o barramento fica mais rápido com o clock da memória.
+- **Um cache novo é cortado no filme:** a faca contorna o bloco, o vermelho aparece no corte e a ponta se levanta. O bloco é criado quando o cache passa a existir (`{#if built}`), então a animação toca só nessa hora, e também ao abrir o jogo.
+- O clique leva uma palavra da RAM até a CPU num arco, como uma coisa carregada à mão.
+
 Os cards dos caches, da associatividade e do prefetcher dizem qual seria o tempo médio depois da compra ("8 → 16 KB, médio 3,74"). O card recalcula a era com um nível a mais da peça, a mesma conta que o simulador usa para escolher.
 
 ### Balanceamento
