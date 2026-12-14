@@ -24,7 +24,7 @@ src/
     pieces.ts           as peças congeladas: o que uma era entrega e quanto vale nas seguintes
     materia/            Era 0, Matéria-prima (mesma estrutura da cpu/, mais layout.ts e motion.ts)
     transistor/         Era 1, Transistor (MaskSchematic.svelte desenha os circuitos)
-    memoria/            Era 3, Memória (v0.4, em construção)
+    memoria/            Era 3, Memória (v0.4)
     cpu/                Era 2, Processador
       balance.ts   TODOS os números da era
       stats.ts     a fórmula de produção (IPS) e os números da CPU (CpuStats)
@@ -557,6 +557,18 @@ tempo médio  = L1 + erros do L1 × (L2 + erros do L2 × (L3 + erros do L3 × RA
 **É diferente das outras eras:** na Era 0 só a estação mais lenta importa (um mínimo); na Era 1 há um tamanho ótimo de circuito; aqui o tempo é uma **soma**, então toda melhoria ajuda, mas a fatia maior ajuda muito mais. E comprar clock piora o tempo médio, mesmo aumentando a produção: a tensão da era.
 
 **Fim (v0.4):** com o L3 construído e o tempo médio até 1,5 ciclo, a hierarquia esconde a RAM. Aparecem o card "?" e "Em breve: Computador". A transição "Primeiro boot" fica para a v0.5.
+
+### A tela (etapa 2)
+
+A mesa de luz com o filme *rubylith*, com as posições em `memoria/layout.ts`:
+
+- **A tua CPU, embaixo:** o processador da Era 2 desenhado em cinza, como se estivesse embaixo do filme, com a frequência e a largura da peça do Tape-out.
+- **A hierarquia recortada em vermelho,** da CPU para a direita, cada bloco maior que o anterior: L1, L2, L3 e RAM. Um cache ainda não construído é um contorno tracejado, e o próximo a construir tem a nota "↑ cortar aqui". Cada bloco mostra o tamanho, a latência e quanto erra. O barramento tem uma linha por canal.
+- **Onde vai o tempo:** embaixo, a barra do tempo médio dividida por nível (as fatias de `share`), com a maior circulada. Embaixo dela, os "3 Cs" do L1.
+- **A lupa:** o L1 de perto, com os conjuntos em linhas e as vias em colunas. Mais vias, mais colunas.
+- **O clique** é na RAM ("tu és o barramento: ↑ leva cada palavra até a CPU").
+
+Os cards dos caches, da associatividade e do prefetcher dizem qual seria o tempo médio depois da compra ("8 → 16 KB, médio 3,74"). O card recalcula a era com um nível a mais da peça, a mesma conta que o simulador usa para escolher.
 
 ### Balanceamento
 
