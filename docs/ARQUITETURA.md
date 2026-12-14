@@ -22,6 +22,7 @@ src/
     types.ts            EraModule = lógica + tema + desenho + textos
     pieces.ts           as peças congeladas: o que uma era entrega e quanto vale na seguinte
     materia/            Era 0, Matéria-prima (mesma estrutura da cpu/, mais layout.ts e motion.ts)
+    transistor/         Era 1, Transistor (v0.3, em construção)
     cpu/                Era 2, Processador
       balance.ts   TODOS os números da era
       stats.ts     a fórmula de produção (IPS) e os números da CPU (CpuStats)
@@ -453,7 +454,53 @@ As regras do wafer ficam em `pieces.ts`, fora das duas eras. Assim a CPU não im
 - `game.test.ts`: um jogo novo começa na Era 0, à mão; com o wafer pronto, `advance()` leva ao Processador, zera a moeda, guarda o wafer e salva na hora.
 - Ponta a ponta: do mercado à tela, "ainda não", e de novo até o Processador, conferindo o save.
 
-## 20. Decisões combinadas
+## 21. Era 1: fotolitografia (v0.3, etapa 1)
+
+As regras ficam em `eras/transistor/` (`balance.ts`, `stats.ts`, `logic.ts`), com testes em `logic.test.ts`. A tela vem na etapa 2.
+
+### A fórmula
+
+```
+produção   = exposições/s × cópias por exposição × transistores do circuito × rendimento
+rendimento = e^(−defeitos por transistor × transistores do circuito)
+```
+
+- **A máscara** carrega o circuito que cada exposição grava. São 9, cada uma feita das anteriores ("tudo sai da NAND"): transistor (1), NOT (2), NAND (4), XOR (16 = 4 NANDs), meio somador (20), flip-flop (24), somador completo (36 = 9 NANDs), somador de 4 bits (144) e ULA de 4 bits (300, como a 74181 de 1970).
+- **O rendimento** vem do modelo de Poisson, o mesmo das fábricas de verdade: um circuito só funciona se **todos** os transistores dele saírem bons. Por isso o que conta é `transistores × e^(−p × transistores)`, que tem um máximo em `1/p` transistores. Com 1 defeito a cada 20 transistores (`p = 0,05`), a melhor máscara é o meio somador, e uma ULA quase nunca sai inteira.
+- **O stepper usa sozinho a máscara que mais rende** entre as compradas (`bestMask`). Comprar uma máscara grande cedo demais não estraga nada, só não ajuda até a sala ficar mais limpa. É como um `max()` sobre as opções em vez de "a última comprada".
+- **A sala limpa** segue as classes da norma americana FED-STD-209 (de 100 000 a 1 partícula por pé cúbico). Cada classe divide os defeitos por 2, e é ela que libera as máscaras maiores.
+- **A lente** é a Lei de Moore: 10 → 8 → 6 → 3 → 1,5 → 1 → 0,8 µm, com os anos reais (1971 a 1989). Transistores menores cabem mais vezes no mesmo campo: cópias × (10 ÷ tamanho)².
+- **A lâmpada UV** dá as exposições por segundo. É a peça "sem fim" da era, como o Clock.
+- **Começo à mão:** antes do **Obturador automático**, cada clique ("tu és o interruptor") acende a luz e grava 1 transistor.
+
+### O wafer da Era 0 entra aqui
+
+A peça congelada da Era 0 (`eras/pieces.ts`) agora vale onde faz sentido físico. Cada nove de pureza acima de 9 multiplica os defeitos por 0,8, e o diâmetro multiplica as cópias pela área, ×(diâmetro ÷ 300)². Com o wafer mínimo, ou sem wafer, nada muda. Um wafer de 11 noves deixa a ULA passar de 50% de rendimento uma classe de sala limpa antes, e há um teste que confere isso.
+
+### A transição: "Circuito integrado"
+
+Fica pronta com a ULA de 4 bits funcionando em pelo menos 50% dos chips, num processo de 3 µm ou menor (o do 8086, de 1978). A peça congelada é o tamanho do processo, `{ featureUm }`, que o Processador vai usar na etapa 4. Cada nível de lente além de 3 µm vira bônus lá, do mesmo jeito que os noves extras do wafer.
+
+### Balanceamento
+
+Busca aleatória com refinamento, como nas outras eras, e depois uma grade de valores redondos em volta do melhor resultado. A grade foi necessária porque arredondar o resultado direto mudava demais o fim da era: de 17,5 para 13,9 min. O simulador persegue o requisito como um jogador: a lente até 3 µm, a próxima máscara quando ela compensa e a sala limpa quando não compensa.
+
+| | Valor final |
+|---|---|
+| Lâmpada | 1 exposição/s, ×1,75 por nível; custo 20, ×2,2 |
+| Máscara | custo 9, ×17,5 por nível |
+| Sala limpa | custo 20 k, ×150 por classe; defeitos de 0,05 a 0,0015 por transistor |
+| Lente | custo 150 k, ×300 por nível |
+
+| Meta | Resultado |
+|---|---|
+| primeira compra < 10 s | **2,5 s** (o Obturador, com 10 cliques) |
+| nenhuma espera > 90 s | **70 s** no máximo |
+| era em 15–20 min | **17,5 min**, 53 compras |
+
+O ritmo: NOT, NAND e XOR nos primeiros 2,5 min; cada classe de sala limpa libera a próxima máscara; a ULA chega aos 15 min. Cada lente é o salto grande (×4 de 6 para 3 µm), seguido de uma sequência rápida de lâmpadas que ficaram baratas.
+
+## 22. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
@@ -472,3 +519,5 @@ As regras do wafer ficam em `pieces.ts`, fora das duas eras. Assim a CPU não im
 | Bônus do wafer no Processador | ×1,25 por nove acima de 9 × (diâmetro ÷ 300)² |
 | Save da v0.1 | migra e continua no Processador; para jogar a Era 0, "Apagar o progresso" |
 | Autoria dos commits | no nome do Eduardo, com o Claude como coautor |
+| Era 1 | tamanho do circuito × rendimento; o stepper usa sozinho a máscara que mais rende |
+| O wafer da Era 0 | vale na Era 1 (pureza → defeitos, diâmetro → cópias); o Processador recebe a peça da Era 1, e quem já está nele mantém o bônus do wafer |

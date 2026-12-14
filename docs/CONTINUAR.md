@@ -2,13 +2,19 @@
 
 Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou numa conversa nova com o Claude. Ele diz o estado atual, o que falta fazer e como a gente trabalha.
 
-> **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3, 16 a 20).
+> **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3 e 16 a 22).
 
-## Estado (9 de dezembro de 2026)
+## Estado (14 de dezembro de 2026)
 
-- **v0.2.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/ (deploy com todos os testes passando, inclusive contra o site publicado).
-- Um jogo novo começa na **Era 0, Matéria-prima**. O "Primeiro wafer" leva direto ao **Processador** (Era 2), porque a Era 1 ainda não existe.
-- **Falta:** o Eduardo testar a v0.2 (lista abaixo) e criar a release `v0.2.0` no GitHub.
+- **v0.2.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. Um jogo novo começa na **Era 0, Matéria-prima**, e o "Primeiro wafer" leva direto ao **Processador** (Era 2).
+- **Falta da v0.2:** o Eduardo testar (lista abaixo) e criar a release `v0.2.0` no GitHub.
+- **v0.3 (Era 1, Transistor) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 21). Etapas:
+  1. ✅ regras da Era 1 e o simulador (17,5 min);
+  2. a tela da sala amarela;
+  3. as animações;
+  4. a transição "Circuito integrado", o "Primeiro wafer" levando ao Transistor e a peça da Era 1 no Processador;
+  5. testes, documentação e versão 0.3.0.
+- Enquanto a etapa 2 não fica pronta, a Era 1 só existe no simulador (`npm run sim -- transistor`) e nos testes. O jogo ainda não a mostra.
 
 ## Preparar a máquina
 
@@ -75,22 +81,17 @@ O envio de tags não funciona a partir das sessões do Claude na nuvem, então a
 
 Se o teste mostrar algum problema, corrige antes e depois cria a release (o `package.json` já está em `0.2.0`).
 
-## Próximo: v0.3, Era 1, Transistor
+## v0.3: Era 1, Transistor (design aprovado em 14/12)
 
-Antes de programar, uma conversa de design, como nas outras eras: mecânica, peças, números e o plano em etapas. O que já está decidido na [rota](design/ROTA.md):
+- **Visual:** a sala amarela de litografia, 10 µm ([painel do Ato I](design/referencias/estetica-ato-1.png)). A sala é amarela porque a resina do wafer reage à luz azul e UV, e a luz amarela não grava nada.
+- **Moeda:** transistores gravados. **Começo à mão:** "tu és o interruptor": cada clique acende a luz UV. O **Obturador automático** faz a luz piscar sozinha.
+- **Decisão central:** tamanho do circuito × rendimento. Um circuito só funciona se todos os transistores dele saírem bons, então máscara maior só compensa com a sala mais limpa.
+- **Peças:** Obturador, Lâmpada UV (sem fim), Máscara (9 circuitos, do transistor à ULA de 4 bits), Sala limpa (classes 100 000 → 1) e Lente (Lei de Moore, 10 → 0,8 µm).
+- **O stepper usa sozinho a máscara que mais rende** entre as compradas.
+- **O wafer da Era 0 vale na Era 1:** a pureza reduz os defeitos e o diâmetro dá mais cópias. O Processador passa a receber a peça da Era 1 (o tamanho do processo). Quem já está no Processador mantém o bônus do wafer que tem.
+- **Transição "Circuito integrado":** a ULA de 4 bits funcionando em pelo menos 50% dos chips, num processo de 3 µm ou menor.
 
-- **Escala:** 10 µm. **Visual:** a sala amarela de litografia, com a luz UV gravando os transistores ([painel do Ato I](design/referencias/estetica-ato-1.png)).
-- **Começo à mão:** "tu és o interruptor" (cada clique liga e desliga).
-- **O que se constrói:** transistor → portas lógicas (NOT, NAND) → somador → flip-flop → ULA.
-- **Conceitos:** lógica booleana, "tudo sai da NAND", Lei de Moore.
-- **Gargalo:** milhares de portas soltas precisam de alguém que as coordene. **Transição:** "Circuito integrado", para o Processador.
-
-Perguntas para essa conversa:
-
-1. **A mecânica:** a Era 0 é uma linha limitada pela etapa mais lenta. O que faz a Era 1 jogar diferente? Por exemplo, construir portas a partir de NANDs, com a contagem de transistores de cada porta como custo.
-2. **O wafer:** quando a Era 1 existir, o wafer vale lá, no Processador ou nas duas? O `eras/pieces.ts` deixa qualquer era ler as peças de qualquer era anterior.
-3. **A peça da Era 1:** o que ela entrega ao Processador e quanto vale.
-4. **Saves:** quem já está no Processador continua lá (a peça do Transistor que falta conta como a mínima, como o wafer na v0.1). Quem estiver na Era 0 passa pelo Transistor.
+Os detalhes e os números estão na seção 21 da ARQUITETURA.
 
 ### Como se adiciona uma era
 
