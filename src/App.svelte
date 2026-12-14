@@ -43,7 +43,7 @@
   // reached and when every piece has been bought. Each one once.
   // The "?" card gives way to the way out once there is one (the Tape-out);
   // the "coming soon" screen is only for an era whose next era is not built yet.
-  const teaser = $derived(era.teaser?.isTeased(game.state) && !game.advanceReady ? era.teaser : null);
+  const teaser = $derived(era.teaser?.isTeased(game.state) && !(game.advanceReady && era.transitionView) ? era.teaser : null);
   const completePending = $derived(
     !era.transitionView && era.isComplete(game.state) && !hasFlag(game.state, comingSoonSeenFlag(era.id)),
   );
@@ -264,6 +264,8 @@
     inset: 0;
     overflow-y: auto;
     background: var(--paper);
+    /* The era's ink, not the page's: dark eras have light text. */
+    color: var(--ink);
   }
   .mini-page {
     min-height: 100%;

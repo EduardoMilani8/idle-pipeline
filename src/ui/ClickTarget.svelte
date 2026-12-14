@@ -82,10 +82,10 @@
       transform 0.1s ease;
   }
   .alvo:hover {
-    background: rgba(58, 57, 54, 0.04);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
   .alvo:active {
-    background: rgba(58, 57, 54, 0.1);
+    background: color-mix(in srgb, var(--ink) 11%, transparent);
     transform: scale(0.98);
   }
 

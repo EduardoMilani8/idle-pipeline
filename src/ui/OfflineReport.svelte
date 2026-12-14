@@ -65,6 +65,12 @@
     padding-top: 10px;
   }
   /* The printer's paper slot. */
+  /* The printer and its paper keep their own colors in every era (dark eras too). */
+  .impressora {
+    --tinta: #1e1b18;
+    --tinta-clara: #57524a;
+    --folha: #fbf8f0;
+  }
   .boca {
     position: absolute;
     left: -14px;
@@ -72,7 +78,7 @@
     top: 0;
     height: 14px;
     border-radius: 7px;
-    background: var(--ink);
+    background: var(--tinta);
     z-index: 1;
   }
 
@@ -87,7 +93,7 @@
         transparent 0 36px,
         rgba(207, 200, 184, 0.28) 36px 72px
       ),
-      #fbf8f0;
+      var(--folha);
     box-shadow: 0 18px 40px rgba(46, 45, 42, 0.22);
     transform-origin: top;
     /* Feeds out of the printer in small mechanical steps. */
@@ -129,14 +135,14 @@
     font-weight: 400;
     letter-spacing: 0.3em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--tinta-clara);
   }
   .linhas {
     margin: 0;
     font-family: var(--font-mono);
     font-size: 12px;
     line-height: 2;
-    color: var(--ink-strong);
+    color: var(--tinta);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -159,10 +165,10 @@
     min-width: 150px;
     height: 46px;
     padding: 0 22px;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--tinta);
     border-radius: 6px;
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--tinta);
+    color: var(--folha);
     font-family: var(--font-mono);
     font-size: 14px;
     cursor: pointer;

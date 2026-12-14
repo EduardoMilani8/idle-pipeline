@@ -338,7 +338,7 @@
     font-size: 12px;
   }
   .mensagem.erro {
-    color: #a3322a;
+    color: var(--danger);
   }
 
   .versao {

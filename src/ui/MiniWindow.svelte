@@ -201,7 +201,7 @@
     transition: background 0.1s ease;
   }
   .chip:active {
-    background: rgba(58, 57, 54, 0.08);
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
   }
   .float {
     position: absolute;

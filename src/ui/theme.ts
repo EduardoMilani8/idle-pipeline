@@ -13,6 +13,7 @@ export function themeStyle(theme: ThemeTokens): string {
     '--dashed': theme.dashed,
     '--track': theme.track,
     '--grid': theme.grid,
+    '--danger': theme.danger ?? '#a3322a',
     '--font-display': theme.fontDisplay,
     '--font-mono': theme.fontMono,
     '--font-hand': theme.fontHand,

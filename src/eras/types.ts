@@ -22,6 +22,8 @@ export interface ThemeTokens {
   fontDisplay: string;
   fontMono: string;
   fontHand: string;
+  /** Warnings ("apagar tudo"). Optional: a dark red by default; dark eras need a lighter one. */
+  danger?: string;
 }
 
 /** Props every era drawing receives. */
