@@ -61,6 +61,11 @@ export interface EraLogic<S extends EraStats = EraStats> {
   updateProgress(state: GameState, stats: S): void;
   /** The era's content is over (its bottleneck has been reached). */
   isComplete(state: GameState): boolean;
+  /**
+   * What one click gives at least, in the era's currency. Defaults to 1
+   * (one instruction, one gram); the memory era carries a whole word (8 bytes).
+   */
+  clickBase?(state: GameState, inputs: EraResults): number;
   /** How to move on. Absent while the next era is not built yet. */
   transition?: EraTransition<S>;
 }

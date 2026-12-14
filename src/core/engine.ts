@@ -65,7 +65,8 @@ export function isManual(state: GameState, eras: Eras): boolean {
 /** What one click on the era's manual action is worth: 1, or 0,1 s of production if more. */
 export function clickGain(state: GameState, eras: Eras): Decimal {
   const fromProduction = computeStats(state, eras).production.mul(CLICK_PRODUCTION_SECONDS);
-  return fromProduction.gt(CLICK_GAIN) ? fromProduction : D(CLICK_GAIN);
+  const base = D(currentEra(state, eras).clickBase?.(state, state.results) ?? CLICK_GAIN);
+  return fromProduction.gt(base) ? fromProduction : base;
 }
 
 /** A click on the era's manual action (the clock crystal, the shovel…). Returns what it gave. */
