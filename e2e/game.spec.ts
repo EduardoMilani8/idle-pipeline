@@ -248,3 +248,42 @@ test('the integrated circuit: from the yellow room to the processor, taking the 
   expect(saved.era).toBe('cpu');
   expect(saved.results.transistor).toEqual({ featureUm: 1.5 });
 });
+
+test('the whole route so far: sand → yellow room → processor, by hand and through both screens', async ({ page }) => {
+  // ?debug exposes the game, to skip the waiting between the hand-made starts
+  await page.goto('./?debug');
+  type DebugGame = { state: { levels: Record<string, number> } };
+  const setLevels = (levels: Record<string, number>) =>
+    page.evaluate((levels) => Object.assign((window as unknown as { __game: DebugGame }).__game.state.levels, levels), levels);
+  const market = page.getByRole('button', { name: /Abrir o mercado/ });
+
+  // Era 0, by hand, then the first wafer
+  const sand = page.getByRole('button', { name: /Cavar areia/ });
+  for (let i = 0; i < 10; i++) await sand.click();
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Esteira/ }).click();
+  await page.keyboard.press('Escape');
+  await setLevels({ 'materia.pureza': 7, 'materia.diametro': 3, 'materia.cristal': 11 });
+  await market.click();
+  await page.getByRole('button', { name: /Ver o Primeiro wafer/ }).click();
+  await page.getByRole('button', { name: 'Seguir para o Transistor' }).click();
+
+  // Era 1, by hand, then the integrated circuit
+  await expect(page.getByText('← tu és o interruptor:')).toBeVisible();
+  const lamp = page.getByRole('button', { name: /Acender a luz UV/ });
+  for (let i = 0; i < 10; i++) await lamp.click();
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Obturador automático/ }).click();
+  await page.keyboard.press('Escape');
+  await setLevels({ 'transistor.mascara': 8, 'transistor.sala': 5, 'transistor.lente': 3 });
+  await market.click();
+  await page.getByRole('button', { name: /Ver o Circuito integrado/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Circuito integrado' })).toContainText('bônus no Processador: produção ×1');
+  await page.getByRole('button', { name: 'Seguir para o Processador' }).click();
+
+  // Era 2, by hand
+  await expect(page.getByText('tu é o clock:')).toBeVisible();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
+  expect(saved.era).toBe('cpu');
+  expect(saved.results).toEqual({ materia: { nines: 9, waferMm: 300 }, transistor: { featureUm: 3 } });
+});
