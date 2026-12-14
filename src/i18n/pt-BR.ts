@@ -31,6 +31,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} transistores`,
       produced: 'transistores gravados',
     },
+    bytes: {
+      perSecond: (rate: string) => `dados · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} de dados pra gastar`,
+      cost: (cost: string) => `${cost} de dados`,
+      produced: 'dados entregues',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -125,6 +131,29 @@ export const ptBR = {
     note: 'um circuito só funciona se todos os transistores saírem bons',
     hint: ['← tu és o interruptor:', 'acende a luz UV'],
     clickAria: (gain: string) => `Acender a luz UV: +${gain} ${gain === '1' ? 'transistor' : 'transistores'}`,
+  },
+
+  /** Era 3: the memory hierarchy, cut in rubylith on the light table. */
+  memoria: {
+    eraName: 'Memória',
+    ariaLabel:
+      'A mesa de luz: a tua CPU embaixo do filme, e a hierarquia de memória recortada em rubylith, do cache L1, pequeno e perto, até a RAM, grande e longe. Embaixo, o tempo médio de acesso dividido por nível',
+    cpu: 'a tua CPU, embaixo',
+    cpuSpecs: (hz: string, bits: number) => `${hz} · ${bits} bits`,
+    level: { l1: 'L1', l2: 'L2', l3: 'L3', ram: 'RAM' },
+    cycles: (n: string) => (n === '1' ? '1 ciclo' : `${n} ciclos`),
+    misses: (pct: string) => `erra ${pct}`,
+    cut: '↑ cortar aqui',
+    average: (cycles: string) => `tempo médio de acesso: ${cycles}`,
+    bottleneck: '↑ onde vai o tempo',
+    threeCs: (capacity: string, conflict: string, compulsory: string) =>
+      `erros do L1: capacidade ${capacity} · conflito ${conflict} · frios ${compulsory}`,
+    lens: (ways: number) => (ways === 1 ? 'o L1 de perto: 1 via' : `o L1 de perto: ${ways} vias`),
+    clock: (hz: string) => `clock da memória: ${hz}`,
+    channels: (n: number) => (n === 1 ? '1 canal' : `${n} canais`),
+    note: 'pequeno e rápido perto, grande e lento longe',
+    hint: ['tu és o barramento:', '↑ leva cada palavra até a CPU'],
+    clickAria: (gain: string) => `Levar uma palavra da RAM até a CPU: +${gain}`,
   },
 
   hud: {
@@ -223,6 +252,42 @@ export const ptBR = {
     'transistor.lente': {
       name: 'Lente',
       effect: (from: string, to: string, year: number) => `${from} → ${to} µm (${year})`,
+    },
+    'memoria.controlador': {
+      name: 'Controlador de memória',
+      effect: 'a CPU busca os dados sozinha',
+    },
+    'memoria.clock': {
+      name: 'Clock da memória',
+      effect: (from: string, to: string) => `${from} → ${to}`,
+    },
+    'memoria.l1': {
+      name: 'Cache L1',
+      build: (to: string, average: string) => `novo, ${to}: médio ${average}`,
+      effect: (step: string, average: string) => `${step}, médio ${average}`,
+    },
+    'memoria.l2': {
+      name: 'Cache L2',
+      build: (to: string, average: string) => `novo, ${to}: médio ${average}`,
+      effect: (step: string, average: string) => `${step}, médio ${average}`,
+    },
+    'memoria.l3': {
+      name: 'Cache L3',
+      build: (to: string, average: string) => `novo, ${to}: médio ${average}`,
+      effect: (step: string, average: string) => `${step}, médio ${average}`,
+    },
+    'memoria.vias': {
+      name: 'Associatividade',
+      effect: (from: number, to: number, average: string) => `${from} → ${to} vias, médio ${average}`,
+    },
+    'memoria.prefetcher': {
+      name: 'Prefetcher',
+      effect: (to: string, average: string) => `${to}, médio ${average}`,
+      levels: ['desligado', '1 bloco à frente', '2 blocos à frente', 'aprende o padrão'],
+    },
+    'memoria.canais': {
+      name: 'Canais',
+      effect: (from: number, to: number) => `${from} → ${to} pedidos juntos`,
     },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
@@ -380,6 +445,25 @@ export const ptBR = {
       yield: 'rendimento',
       production: 'transistores por segundo',
       noLight: 'a luz ainda não pisca sozinha: tu és o interruptor',
+    },
+    memoria: {
+      intro: 'A conta que a hierarquia de memória faz, com os valores de agora.',
+      formula: 'produção = canais × bytes por palavra × clock ÷ tempo médio',
+      averageFormula: 'tempo médio = L1 + erros × (L2 + erros × (L3 + erros × RAM))',
+      ramNote: 'a RAM não acompanha o clock: a latência dela em ciclos cresce com ele',
+      clock: 'clock da memória',
+      cache: (level: string) => `cache ${level}`,
+      cacheValue: (size: string, cycles: string, misses: string) => `${size} · ${cycles} · erra ${misses}`,
+      none: '—',
+      ram: 'RAM',
+      threeCs: 'erros do L1 (capacidade · conflito · frios)',
+      ways: 'associatividade',
+      channels: 'canais',
+      word: 'bytes por palavra',
+      cpuBonus: 'bônus do processador (Era 2)',
+      average: 'tempo médio de acesso',
+      production: 'dados por segundo',
+      noController: 'a CPU ainda não busca sozinha: tu és o barramento',
     },
   },
 

@@ -287,3 +287,28 @@ test('the whole route so far: sand → yellow room → processor, by hand and th
   expect(saved.era).toBe('cpu');
   expect(saved.results).toEqual({ materia: { nines: 9, waferMm: 300 }, transistor: { featureUm: 3 } });
 });
+
+test('the light table: carry words by hand, buy the controller, see where the time goes', async ({ page }) => {
+  await seedEraSave(page, {
+    era: 'memoria',
+    levels: {},
+    results: { cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 } },
+  });
+  await page.goto('./');
+  await expect(page.getByText('tu és o barramento:')).toBeVisible();
+  const ram = page.getByRole('button', { name: /Levar uma palavra da RAM até a CPU/ });
+  for (let i = 0; i < 10; i++) await ram.click();
+  await expect(page.locator('.total')).toHaveText(/^80 B/); // a 64-bit word is 8 bytes
+
+  const market = page.getByRole('button', { name: /Abrir o mercado/ });
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Controlador de memória por 80 B de dados/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/^dados · .+ por segundo$/)).toBeVisible();
+  await expect(page.getByText('tempo médio de acesso: 4 ciclos')).toBeVisible();
+  await expect(page.getByText('↑ onde vai o tempo')).toBeVisible();
+
+  // the L1's card tells what the average would become: 1 + 39% × 4 cycles
+  await market.click();
+  await expect(page.getByText('novo, 1 KB: médio 2,56')).toBeVisible();
+});

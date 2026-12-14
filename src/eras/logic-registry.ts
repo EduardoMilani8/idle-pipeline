@@ -4,7 +4,8 @@
 // route (docs/design/ROTA.md).
 import type { AnyEraLogic } from '../core/era';
 import { cpuLogic } from './cpu/logic';
+import { memoriaLogic } from './memoria/logic';
 import { materiaLogic } from './materia/logic';
 import { transistorLogic } from './transistor/logic';
 
-export const ERA_LOGICS: readonly AnyEraLogic[] = [materiaLogic, transistorLogic, cpuLogic];
+export const ERA_LOGICS: readonly AnyEraLogic[] = [materiaLogic, transistorLogic, cpuLogic, memoriaLogic];
