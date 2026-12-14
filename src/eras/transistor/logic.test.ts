@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, type GameState } from '../../core/state';
+import { WAFER } from '../pieces';
 import { MASKS, TRANSISTOR_BALANCE as B } from './balance';
 import { bestMask, circuitYield, LAST_MASK, maskValue, TRANSISTOR, transistorLogic } from './logic';
 
@@ -47,7 +48,7 @@ describe('Era 1: printing transistors with light', () => {
   it('uses the wafer from Era 0: purer silicon, fewer defects; a bigger wafer, more copies', () => {
     const plain = stats(fab());
     const better = stats(fab(), { materia: { nines: 11, waferMm: 450 } });
-    expect(better.defectsPerTransistor).toBeCloseTo(plain.defectsPerTransistor * B.wafer.defectsPerExtraNine ** 2);
+    expect(better.defectsPerTransistor).toBeCloseTo(plain.defectsPerTransistor * WAFER.defectsPerExtraNine ** 2);
     expect(better.copies).toBeCloseTo(2.25);
     // the minimum wafer, or none at all, changes nothing
     expect(stats(fab(), { materia: { nines: 9, waferMm: 300 } }).production.eq(plain.production)).toBe(true);

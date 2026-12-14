@@ -4,7 +4,7 @@ import { OFFLINE_CAP_SECONDS } from '../../core/constants';
 import { D, ZERO } from '../../core/decimal';
 import type { EraLogic, EraResults, UpgradeDef } from '../../core/era';
 import { getLevel, type GameState } from '../../core/state';
-import { readWafer, WAFER } from '../pieces';
+import { readWafer, waferInFab } from '../pieces';
 import { MASKS, TRANSISTOR_BALANCE, type TransistorBalance } from './balance';
 import type { TransistorStats } from './stats';
 
@@ -51,16 +51,12 @@ export function maskValue(transistors: number, defectsPerTransistor: number): nu
  * nine above the minimum). A missing wafer counts as the minimum one.
  */
 export function defectsPerTransistor(state: GameState, inputs: EraResults, b: TransistorBalance = TRANSISTOR_BALANCE): number {
-  const wafer = readWafer(inputs);
-  const extraNines = Math.max(0, (wafer?.nines ?? WAFER.baseNines) - WAFER.baseNines);
-  return at(b.cleanroom.defectsPerTransistor, getLevel(state, TRANSISTOR.cleanroom)) * b.wafer.defectsPerExtraNine ** extraNines;
+  return at(b.cleanroom.defectsPerTransistor, getLevel(state, TRANSISTOR.cleanroom)) * waferInFab(readWafer(inputs)).defects;
 }
 
 /** Copies per exposure: × (10 µm ÷ feature)² from the lens, × the wafer's area. */
 export function copiesPerExposure(state: GameState, inputs: EraResults, b: TransistorBalance = TRANSISTOR_BALANCE): number {
-  const wafer = readWafer(inputs);
-  const area = Math.max(1, ((wafer?.waferMm ?? WAFER.baseMm) / WAFER.baseMm) ** 2);
-  return (b.lens.featureUm[0] / featureUm(state, b)) ** 2 * area;
+  return (b.lens.featureUm[0] / featureUm(state, b)) ** 2 * waferInFab(readWafer(inputs)).copies;
 }
 
 /** The mask the stepper uses: the one that yields the most among those bought. */

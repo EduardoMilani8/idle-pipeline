@@ -59,11 +59,8 @@ export const TRANSISTOR_BALANCE = {
   /** Each level adds the next circuit of MASKS. */
   mask: { baseCost: 9, costGrowth: 17.5 },
 
-  /** Moving on: the 4-bit ALU working at least this often. */
+  /** Moving on: the 4-bit ALU working at least this often. (The wafer's effect is in eras/pieces.ts.) */
   transition: { minYield: 0.5 },
-
-  /** The wafer from era 0 (eras/pieces.ts): purer silicon, fewer defects; bigger wafer, more copies. */
-  wafer: { defectsPerExtraNine: 0.8 },
 };
 
 export type TransistorBalance = typeof TRANSISTOR_BALANCE;
