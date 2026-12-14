@@ -7,7 +7,9 @@
   import type { GameState } from '../../core/state';
   import { formatPercent } from '../../core/format';
   import { t } from '../../i18n';
+  import { loopAnimation } from '../../ui/loop-animation';
   import { MASKS } from './balance';
+  import { FLASH, flashSeconds } from './motion';
   import { shutterRunning } from './logic';
   import type { TransistorStats } from './stats';
   import { TRANSISTOR_COLORS as C, transistorTheme as theme } from './theme';
@@ -20,9 +22,11 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, reduceMotion = false }: Props = $props();
 
   const running = $derived(shutterRunning(gameState));
+  const animate = $derived(running && !reduceMotion);
+  const flash = $derived(flashSeconds(stats.exposuresPerSecond));
   const noise = (i: number) => ((i * 2654435761) % 4294967296) / 4294967296;
   /** A 6 × 6 grid of chips inside the small wafer. */
   const dies = $derived(
@@ -37,7 +41,13 @@
     <rect x="20" y="8" width="60" height="22" rx="5" fill={theme.ink} />
     <circle cx="50" cy="19" r="7" fill={C.uv} fill-opacity={running ? 0.85 : 0.3} stroke={theme.paperLight} stroke-width="1" />
     <rect x="16" y="38" width="68" height="12" fill={theme.ink} />
-    <polygon points="16,50 84,50 62,88 38,88" fill={C.uv} fill-opacity={running ? 0.3 : 0.1} stroke="none" />
+    <polygon
+      points="16,50 84,50 62,88 38,88"
+      fill={C.uv}
+      fill-opacity={running ? 0.4 : 0.1}
+      stroke="none"
+      {@attach loopAnimation(FLASH, { duration: flash, enabled: animate })}
+    />
     <ellipse cx="50" cy="92" rx="34" ry="6" fill={C.silicon} />
   </g>
   <text x="50" y="112" text-anchor="middle" font-family="Martian Mono, monospace" font-size="9" fill={theme.ink}>{t.transistor.short[MASKS[stats.mask].id]}</text>
