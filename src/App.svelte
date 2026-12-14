@@ -65,7 +65,7 @@
   /** Time for the cover to swing shut before the era changes under it (see NotebookCover). */
   const COVER_SHUT_MS = 560;
   const COVER_MS = 1600;
-  let cover: { theme: ThemeTokens; number: number; name: string } | null = $state(null);
+  let cover: { theme: ThemeTokens; number: number; name: string; label: string } | null = $state(null);
 
   function goOn() {
     transitionOpen = false;
@@ -74,7 +74,7 @@
       game.advance();
       return;
     }
-    cover = { theme: era.theme, number: era.number, name: era.transitionView.eraName };
+    cover = { theme: era.theme, number: era.number, name: era.transitionView.eraName, label: era.transitionView.coverLabel };
     setTimeout(() => game.advance(), COVER_SHUT_MS);
     setTimeout(() => (cover = null), COVER_MS);
   }
@@ -247,7 +247,7 @@
 {/if}
 
 {#if cover}
-  <NotebookCover theme={cover.theme} number={cover.number} name={cover.name} />
+  <NotebookCover theme={cover.theme} number={cover.number} name={cover.name} label={cover.label} />
 {/if}
 
 {#if debug}

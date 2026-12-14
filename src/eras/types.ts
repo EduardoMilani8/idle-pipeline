@@ -126,6 +126,8 @@ export interface EraTransitionView<S extends EraStats = EraStats> {
   confirm: string;
   /** The era's name on the notebook cover when it closes ("Matéria-prima"). */
   eraName: string;
+  /** The small caps line on that cover ("caderno de campo", "sala amarela"). */
+  coverLabel: string;
   /** A drawing of the piece. */
   Preview?: Component<{ stats: S }>;
 }

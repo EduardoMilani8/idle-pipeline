@@ -7,6 +7,7 @@ import { createInitialState } from '../core/state';
 import { ERA_LOGICS } from '../eras/logic-registry';
 import { CPU } from '../eras/cpu/logic';
 import { MATERIA } from '../eras/materia/logic';
+import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
 function memoryStorage(initial: Record<string, string> = {}): SaveStorage & { data: Map<string, string> } {
@@ -119,6 +120,21 @@ describe('Game: from one era to the next', () => {
     expect(game.state.results.materia).toEqual({ nines: 10, waferMm: 300 });
     expect(JSON.parse(storage.data.get(SAVE_STORAGE_KEY)!).era).toBe('transistor'); // saved right away
     expect(game.advance()).toBe(false); // the ALU is far away
+  });
+
+  it('goes on to the processor with the integrated circuit, and keeps the process', () => {
+    const state = createInitialState(0, 'transistor');
+    // the 4-bit ALU in a class 1 room, on a 1,5 µm process (one lens beyond the 3 µm needed)
+    state.levels = { [TRANSISTOR.shutter]: 1, [TRANSISTOR.mask]: LAST_MASK, [TRANSISTOR.cleanroom]: 5, [TRANSISTOR.lens]: 4 };
+    state.results = { materia: { nines: 9, waferMm: 300 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advanceReady).toBe(true);
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('cpu');
+    expect(game.manual).toBe(true); // "tu é o clock"
+    expect(game.state.results).toEqual({ materia: { nines: 9, waferMm: 300 }, transistor: { featureUm: 1.5 } });
+    game.state.levels[CPU.oscillator] = 1;
+    expect(game.stats).toMatchObject({ pieceBonus: 1.25, pieceBonusFrom: 'process' });
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {

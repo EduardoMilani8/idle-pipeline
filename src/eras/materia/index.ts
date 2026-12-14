@@ -54,6 +54,7 @@ export const materiaEra: EraModule<MateriaStats> = {
     later: wafer.later,
     confirm: wafer.confirm,
     eraName: t.materia.eraName,
+    coverLabel: t.transition.notebook,
     Preview: WaferPreview,
   },
 };

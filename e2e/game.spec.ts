@@ -223,3 +223,28 @@ test('a mask too big for the clean room says so on its card', async ({ page }) =
   await expect(page.getByText('→ Somador de 4 bits: limpa a sala antes')).toBeVisible();
   await expect(page.getByText('1 defeito a cada 20 transistores')).toBeVisible();
 });
+
+test('the integrated circuit: from the yellow room to the processor, taking the process along', async ({ page }) => {
+  // the 4-bit ALU in a class 1 room, on a 1,5 µm process: ready, with one lens to spare
+  await seedEraSave(page, {
+    era: 'transistor',
+    levels: { 'transistor.obturador': 1, 'transistor.mascara': 8, 'transistor.sala': 5, 'transistor.lente': 4 },
+    results: { materia: { nines: 9, waferMm: 300 } },
+  });
+  await page.goto('./');
+  const tab = page.getByRole('button', { name: /Abrir o mercado/ });
+  await expect(tab).toHaveAccessibleName(/Circuito integrado: pronto para seguir/);
+  await tab.click();
+  await page.getByRole('button', { name: /Ver o Circuito integrado/ }).click();
+
+  const screen = page.getByRole('dialog', { name: 'Circuito integrado' });
+  await expect(screen).toContainText('processo de 1,5 µm (1982)');
+  await expect(screen).toContainText('ULA de 4 bits: 64% dos chips funcionam');
+  await expect(screen).toContainText('bônus no Processador: produção ×1,25');
+  await page.getByRole('button', { name: 'Seguir para o Processador' }).click();
+
+  await expect(page.getByText('tu é o clock:')).toBeVisible();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
+  expect(saved.era).toBe('cpu');
+  expect(saved.results.transistor).toEqual({ featureUm: 1.5 });
+});

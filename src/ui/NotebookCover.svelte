@@ -11,9 +11,11 @@
     theme: ThemeTokens;
     number: number;
     name: string;
+    /** Small caps line above the name ("caderno de campo"). */
+    label: string;
   }
 
-  let { theme, number, name }: Props = $props();
+  let { theme, number, name, label }: Props = $props();
 </script>
 
 <div
@@ -27,7 +29,7 @@
   aria-hidden="true"
 >
   <div class="etiqueta">
-    <p class="caderno">{t.transition.notebook}</p>
+    <p class="caderno">{label}</p>
     <p class="nome">{name}</p>
     <p class="fim">{t.teaser.eraDone(number)}</p>
   </div>

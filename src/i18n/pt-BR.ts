@@ -322,6 +322,17 @@ export const ptBR = {
       later: 'Ficar mais um pouco vale a pena: cada nove a mais deixa menos defeitos na sala amarela, e um wafer maior grava mais cópias.',
       confirm: 'Seguir para o Transistor',
     },
+    transistor: {
+      name: 'Circuito integrado',
+      effect: 'a ULA funciona; falta quem coordene',
+      body: 'A ULA de 4 bits sai inteira em boa parte dos chips. Mas milhares de portas soltas não fazem nada sozinhas: precisam de um relógio que marque o passo e de um controle que diga o que fazer. É hora de juntar tudo num chip só: um processador.',
+      process: (um: string, year: number) => `processo de ${um} µm (${year})`,
+      alu: (pct: string) => `ULA de 4 bits: ${pct} dos chips funcionam`,
+      later: 'Ficar mais um pouco vale a pena: cada lente além de 3 µm vira ×1,25 de produção no Processador.',
+      confirm: 'Seguir para o Processador',
+      cover: 'sala amarela',
+      previewAria: (um: string) => `O chip da ULA, num processo de ${um} µm`,
+    },
   },
 
   datasheet: {
@@ -339,6 +350,7 @@ export const ptBR = {
     efficiency: 'eficiência da memória',
     width: 'multiplicador (largura de dados)',
     wafer: 'bônus do wafer (Era 0)',
+    process: 'bônus do processo (Era 1)',
     ips: 'instruções por segundo',
     materia: {
       intro: 'A conta que a linha faz, com os valores de agora.',
