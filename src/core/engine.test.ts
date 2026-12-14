@@ -281,3 +281,11 @@ describe('offline progress', () => {
     expect(computeOffline(state, phases, Number.NaN).gained.toNumber()).toBe(0);
   });
 });
+
+describe('clicks per era', () => {
+  it('give the era\'s own base value when it has one (a whole word in the memory era)', async () => {
+    const { memoriaLogic } = await import('../eras/memoria/logic');
+    const state = createInitialState(0, 'memoria');
+    expect(clickGain(state, [memoriaLogic]).toNumber()).toBe(8);
+  });
+});
