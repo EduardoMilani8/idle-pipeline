@@ -10,9 +10,9 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-Por enquanto existem três eras, o começo do Ato I: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV) e o **Processador** (o chip desenhado a lápis). O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
-## Como se joga (v0.3)
+## Como se joga (v0.4)
 
 ### Era 0: Matéria-prima
 
@@ -47,11 +47,27 @@ rendimento = e^(−defeitos por transistor × transistores)
 
 - **Tu és o clock:** no começo, cada clique no cristal executa uma instrução. Compra o **Oscilador de cristal** e o clock passa a bater sozinho. O clique continua valendo o jogo todo, e cada clique dá 0,1 s de produção.
 - **Mercado:** Clock, Registradores, Largura de dados, Pipeline (até 5 etapas), Previsor de desvio e Superescalar. Segura o botão de compra para comprar em sequência.
-- **O memory wall:** quanto mais rápido o clock, mais a CPU espera a memória lenta (núcleo magnético, 1 µs). Dá para ver no desenho: as instruções se acumulam no IF enquanto o pacote vai até a memória e volta. Quando a espera domina, aparece a peça **"?"**, e depois a tela **"Em breve: Cache"**.
+- **O memory wall:** quanto mais rápido o clock, mais a CPU espera a memória lenta (núcleo magnético, 1 µs). Dá para ver no desenho: as instruções se acumulam no IF enquanto o pacote vai até a memória e volta. Aos 60% de eficiência aparece a peça **"?"** como aviso.
+- **Tape-out:** quando a CPU passa a maior parte do tempo esperando (eficiência abaixo de 40%), o projeto vai para a fábrica. O processador segue para a Era 3: a largura dá o tamanho da palavra lá, e cada nível de clock comprado depois do wall vale ×1,25.
 
 ```
 IPS = frequência × IPC × eficiência da memória × largura × bônus do processo
 eficiência da memória = 1 / (1 + acessos por instrução × latência × frequência)
+```
+
+### Era 3: Memória
+
+![A mesa de luz: a CPU da Era 2 em cinza embaixo do filme, os caches L1, L2 e L3 e a RAM recortados em vermelho, e embaixo a barra do tempo médio de acesso, com a maior parte circulada](docs/media/era-3.png)
+
+- **Tu és o barramento:** cada clique na RAM leva uma palavra (8 bytes num processador de 64 bits) até a CPU. Compra o **Controlador de memória** e a CPU passa a buscar os dados sozinha.
+- **O memory wall de novo, agora para derrubar:** o **Clock da memória** acelera os caches, mas a RAM fica para trás. Quanto mais clock, maior a fatia da RAM no tempo médio de acesso.
+- **A hierarquia:** pequeno e rápido perto, grande e lento longe. Os caches L1, L2 e L3 seguem a regra da raiz quadrada (4 vezes maior erra a metade), e os erros do L1 se dividem nos **"3 Cs"**: de capacidade (tamanho), de conflito (**Associatividade**) e frios (**Prefetcher**). Os **Canais** atendem pedidos ao mesmo tempo.
+- **Onde vai o tempo:** uma barra divide o tempo médio por nível, com a maior fatia circulada. As palavras andam no barramento até o nível que as tem, e cada cache novo é cortado no filme com o estilete.
+- **Fim, por enquanto:** com o L3 e o tempo médio até 1,5 ciclo, a hierarquia esconde a RAM, e aparece **"Em breve: Computador"**. O "Primeiro boot" vem na v0.5.
+
+```
+produção    = canais × bytes por palavra × clock ÷ tempo médio de acesso
+tempo médio = L1 + erros × (L2 + erros × (L3 + erros × RAM))
 ```
 
 ### Em todas as eras
@@ -79,7 +95,7 @@ Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona 
 | Comando | O que faz |
 |---|---|
 | `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as três aberturas, a rota inteira, mercado, save, relatório, as duas transições, Ajustes, janelinha e celular |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as quatro aberturas, a rota inteira, mercado, save, relatório, as três transições, Ajustes, janelinha e celular |
 | `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
@@ -97,6 +113,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 0. Matéria-prima | 2,5 s | 74 s | 17,6 min (meta: 15 a 20) |
 | 1. Transistor | 2,5 s | 70 s | 17,5 min (meta: 15 a 20) |
 | 2. Processador | 2,5 s | 72 s | 19,2 min (meta: 17 a 23) |
+| 3. Memória | 2,5 s | 52 s | 17,5 min (meta: 15 a 20) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -122,8 +139,9 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.1: o Processador** (hoje a Era 2). Lápis no papel: clock, registradores, largura, pipeline, previsor, superescalar e o memory wall.
 - [x] **v0.2: o núcleo de eras e a Era 0, Matéria-prima.** Caderno de campo a carvão: a linha de produção, a pureza, o wafer e a transição **Primeiro wafer**.
 - [x] **v0.3: Era 1, Transistor.** A sala amarela: a fotolitografia, as máscaras do transistor à ULA, o rendimento, a sala limpa, a Lei de Moore e a transição **Circuito integrado**.
-- [ ] **v0.4: Era 3, Memória**, com o **Tape-out** saindo do Processador. Rubylith na mesa de luz: cache, associatividade, RAM. Fecha o Ato I.
-- [ ] **v0.5 a v0.12:** Ato II (Computador, Rede local, Datacenter, IA), Ato III (Cidade, Continente, Planeta) e Ato IV (Órbita).
+- [x] **v0.4: Era 3, Memória**, com o **Tape-out** saindo do Processador. Rubylith na mesa de luz: a hierarquia de memória, os "3 Cs" e o tempo médio de acesso. **Fecha o Ato I.**
+- [ ] **v0.5: Era 4, Computador**, com o **Primeiro boot** saindo da Memória. Abre o Ato II.
+- [ ] **v0.6 a v0.12:** o resto do Ato II (Rede local, Datacenter, IA), o Ato III (Cidade, Continente, Planeta) e o Ato IV (Órbita).
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 

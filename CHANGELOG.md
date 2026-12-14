@@ -2,6 +2,26 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [0.4.0] - 2026-12-14
+
+O Tape-out e a Era 3: o Ato I está completo.
+
+### Novo
+
+- **Tape-out:** a saída do Processador, no memory wall (eficiência abaixo de 40%). O card "?" continua aparecendo aos 60% como aviso. A tela mostra o processador congelado e o que ele vale na Era 3.
+- **Era 3, Memória:** o filme *rubylith* na mesa de luz. Começa à mão ("tu és o barramento": cada clique leva uma palavra da RAM até a CPU), e o Controlador de memória automatiza.
+- **O tempo médio de acesso:** L1 + erros × (L2 + erros × (L3 + erros × RAM)). O Clock da memória acelera os caches, mas a RAM fica para trás: o memory wall de novo, agora para derrubar.
+- **Caches L1, L2 e L3** pela regra da raiz quadrada, **Associatividade** e **Prefetcher** para os "3 Cs" dos erros (capacidade, conflito e frios), e **Canais**.
+- O desenho mostra a CPU da Era 2 embaixo do filme, a hierarquia recortada em vermelho, a barra de onde vai o tempo, com a maior fatia circulada, e a lupa com as vias do L1.
+- Animações: as palavras andam no barramento até o nível que as tem, seguindo as taxas de erro reais, e cada cache novo é cortado no filme com o estilete.
+- Fim da Era 3 por enquanto: com o L3 e o tempo médio até 1,5 ciclo, aparece "Em breve: Computador".
+- Cada era pode dizer quanto vale um clique. Na Era 3, um clique leva uma palavra inteira.
+- No painel do `?debug`, o botão ERA 3.
+
+### Mudou
+
+- O Processador não mostra mais "Em breve: Cache": o Tape-out ocupa o lugar dele. O processador leva a largura de dados (o tamanho da palavra na Era 3) e os níveis de clock comprados depois do memory wall (×1,25 cada).
+
 ## [0.3.0] - 2026-12-14
 
 A Era 1 entre a areia e o processador.
@@ -57,6 +77,7 @@ Primeira versão jogável.
 - Janelinha flutuante (Picture-in-Picture) e layout para celular.
 - Simulador de ritmo, testes de unidade e de ponta a ponta.
 
+[0.4.0]: https://github.com/EduardoMilani8/idle-pipeline/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/EduardoMilani8/idle-pipeline/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/EduardoMilani8/idle-pipeline/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/EduardoMilani8/idle-pipeline/releases/tag/v0.1.0

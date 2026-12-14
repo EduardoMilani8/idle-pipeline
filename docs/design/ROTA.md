@@ -36,7 +36,7 @@ Indo de 10 em 10 na escala, sem saltos grandes, cabem 12 eras. Elas se agrupam e
 | **0. Matéria-prima** ✅ (v0.2) | 1 mm (grão de areia na lupa) | tu és a pá | areia → silício → lingote → wafer | pureza ("nove noves"), cristal de Czochralski | o wafer está pronto, mas liso: falta gravar os transistores | **Primeiro wafer** |
 | **1. Transistor** ✅ (v0.3) | 10 µm | tu és o interruptor (cada clique liga e desliga) | transistor → portas lógicas (NOT, NAND) → somador → flip-flop → ULA | lógica booleana, "tudo sai da NAND", Lei de Moore | milhares de portas soltas precisam de alguém que as coordene: um processador | **Circuito integrado** |
 | **2. Processador** ✅ (v0.1) | 1 cm | tu és o clock | clock, pipeline, registradores, largura, previsor, superescalar | frequência × IPC, memory wall | a CPU passa o tempo esperando a memória | **Tape-out** |
-| **3. Memória** | 10 cm | tu és o barramento (levas os dados à mão) | cache L1–L3, associatividade, LRU, prefetcher, RAM, canais | hierarquia de memória, tempo médio de acesso | ao desligar, tudo se perde, e os programas não cabem | **Primeiro boot** |
+| **3. Memória** ✅ (v0.4) | 10 cm | tu és o barramento (levas os dados à mão) | cache L1–L3, associatividade, LRU, prefetcher, RAM, canais | hierarquia de memória, tempo médio de acesso | ao desligar, tudo se perde, e os programas não cabem | **Primeiro boot** |
 
 ### Ato II: A máquina
 
@@ -110,7 +110,7 @@ Cada ato tem uma linguagem. As eras do mesmo ato variam dentro dela:
 
 | Ato | Linguagem | Eras |
 |---|---|---|
-| **I. O chip** | os meios em que um chip é feito (o "do papel ao silício" original) | 0: caderno de campo de geologia (kraft, carvão) ✅ · 1: **sala amarela**, a luz UV gravando os transistores (original) ✅ · 2: **lápis no papel** ✅ · 3: **rubylith** na mesa de luz (original) |
+| **I. O chip** | os meios em que um chip é feito (o "do papel ao silício" original) | 0: caderno de campo de geologia (kraft, carvão) ✅ · 1: **sala amarela**, a luz UV gravando os transistores (original) ✅ · 2: **lápis no papel** ✅ · 3: **rubylith** na mesa de luz (original) ✅ |
 | **II. A máquina** | plantas técnicas | 4: placa de circuito (verde da máscara de solda e cobre) · 5: planta baixa em cianotipia (azul) · 6: sala escura com LEDs, nas cores de silício "sob a lente" (original) · 7: papel milimetrado com a curva de erro do treino |
 | **III. A rede** | cartografia | 8: mapa da cidade · 9: mapa do continente com as rotas de fibra · 10: a Terra à noite vista do espaço |
 | **IV. O espaço** | carta celeste | 11: órbitas e trajetórias |
@@ -131,7 +131,7 @@ As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato 
 |---|---|
 | **v0.2** ✅ | O **núcleo de eras** (estado e moeda por era, transição, peça congelada, migração do save) + a **Era 0, Matéria-prima** (o novo começo do jogo). Enquanto o Transistor não existe, o "Primeiro wafer" leva direto ao Processador |
 | **v0.3** ✅ | **Era 1, Transistor** |
-| **v0.4** | **Era 3, Memória**, com o **Tape-out** saindo do Processador. **Fecha o Ato I** |
+| **v0.4** ✅ | **Era 3, Memória**, com o **Tape-out** saindo do Processador. **Fecha o Ato I** |
 | v0.5 a v0.8 | **Ato II**, uma era por versão: Computador, Rede local, Datacenter, IA |
 | v0.9 a v0.11 | **Ato III**: Cidade, Continente, Planeta |
 | v0.12 | **Ato IV**: Órbita e a partida |
@@ -168,5 +168,6 @@ A arquitetura de fases como módulos continua. Muda o que fica em volta delas:
 1. **Painel do Ato I:** aprovado (dez/2026).
 2. **Era 0:** a linha de produção limitada pela etapa mais lenta, aprovada e construída na v0.2. Moeda em gramas de silício; pureza e diâmetro como aproveitamento; o wafer vale ×1,25 por nove acima de 9 × (diâmetro ÷ 300)² no Processador.
 3. **Era 1, Transistor:** tamanho do circuito × rendimento (Poisson), com a sala limpa e a Lei de Moore; o wafer vale na Era 1 e o processo (µm) vale no Processador. Aprovada e construída na v0.3.
-4. **Era 3, Memória e o Tape-out:** mecânica e números a combinar antes da v0.4.
+4. **Era 3, Memória e o Tape-out:** o tempo médio de acesso (uma soma por nível), com o Clock da memória sem fim, os caches L1–L3 e os "3 Cs". O Tape-out sai no memory wall; o processador leva a largura e os níveis de clock depois do wall. Aprovada e construída na v0.4: **o Ato I está completo**.
+5. **Era 4, Computador, e o Primeiro boot:** mecânica, números e visual a combinar antes da v0.5.
 
