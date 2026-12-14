@@ -631,6 +631,20 @@ utilização  = 1 − pⁿ
 
 **Fim (v0.5):** com o compilador instalado e a CPU ocupada pelo menos 90% do tempo, "Em breve: Rede local". A transição "Conexão" fica para a v0.6.
 
+### A tela (etapa 2) e o primeiro tema escuro
+
+A placa de circuito, com as posições em `computador/layout.ts`: a CPU da Era 2 no soquete (com o clock dela e o tempo médio da memória da Era 3), quatro slots de RAM (um pente a mais por nível, os vazios tracejados), o disco da geração atual (fita com dois carretéis, disquete, HD com o prato e o braço, SSD com os chips), a placa de vídeo e o **terminal**: os programas na memória, um rodando e os outros esperando o disco, o sistema operacional e a conta da utilização ("1 − 0,6^3 = 78%") com a barra. O clique é no teclado ("tu és o usuário").
+
+Os cards dos programas e da RAM dizem quantos programas caberiam depois da compra ("jogo 2.0, cabem 2"), para a Lei de Wirth aparecer antes de comprar.
+
+**O tema escuro:** é a primeira era com texto claro em fundo escuro. Os tokens do tema já davam conta de quase tudo, porque as telas usam `var(--ink)` e `var(--paper)`. Os pontos que supunham papel claro foram estes:
+- o realce do clique e da janelinha era um cinza fixo; agora é a tinta da era misturada com transparência (`color-mix`);
+- o vermelho do aviso de apagar o progresso virou o token opcional `danger` (um vermelho claro na Era 4);
+- a impressora do relatório offline imprime sempre com tinta escura em papel claro, então ela tem as próprias cores;
+- no layout de celular, o contêiner não definia a cor do texto, e os títulos herdavam o cinza escuro da página. Num tema claro isso não aparecia; no escuro, o título do mercado sumia. A auditoria de acessibilidade achou.
+
+As cores de texto passam em 4,5:1 tanto no verde da placa quanto no verde um pouco mais claro dos diálogos.
+
 ### O simulador agora olha compras em par
 
 O sistema operacional e a RAM se completam. Um SO que permite 4 programas não ajuda se só cabe 1, e mais RAM não ajuda se o SO só deixa rodar 1. Comprando uma peça de cada vez, o simulador guloso nunca via ganho e ficava preso. A opção `lookaheadPairs` em `EraSimSetup` faz ele pesar também **pares de compras** (o ganho dos dois juntos dividido pela soma dos custos), comprando o mais barato do par primeiro. Ela é ligada só na Era 4: as eras anteriores foram balanceadas sem ela, e mudar a estratégia mudaria os números delas.
