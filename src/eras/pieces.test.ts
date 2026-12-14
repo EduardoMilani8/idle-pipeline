@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialState } from '../core/state';
+import { createInitialState, setFlag } from '../core/state';
 import { CPU, CPU_FLAGS, cpuLogic } from './cpu/logic';
-import { setFlag } from '../core/state';
-import { processBonus, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
+import { bootBonus, processBonus, readBoot, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
+import { MEMORIA, MEMORIA_FLAGS, memoriaLogic } from './memoria/logic';
 
 describe('the wafer from Era 0', () => {
   it('counts as the minimum wafer when there is none', () => {
@@ -87,5 +87,28 @@ describe('the processor from the Tape-out', () => {
   it('counts as a 64-bit processor with no extra clock when there is none', () => {
     expect(readTapeout({})).toBeNull();
     expect(tapeoutInMemory(null)).toEqual({ wordBytes: 8, bonus: 1 });
+  });
+});
+
+describe('the memory from the first boot', () => {
+  it('counts as ×1 without it, or with a slow one', () => {
+    expect(readBoot({})).toBeNull();
+    expect(bootBonus(null)).toBe(1);
+    expect(bootBonus({ averageCycles: 1.5 })).toBe(1);
+    expect(bootBonus({ averageCycles: 3 })).toBe(1);
+  });
+
+  it('is worth × (1,5 ÷ average access time)²', () => {
+    expect(bootBonus({ averageCycles: 1.25 })).toBeCloseTo(1.44);
+  });
+
+  it('is ready once the hierarchy hides the RAM, and freezes the average access time', () => {
+    const state = createInitialState(0, 'memoria');
+    state.levels = { [MEMORIA.controller]: 1, [MEMORIA.cache('l1')]: 7, [MEMORIA.cache('l2')]: 7, [MEMORIA.cache('l3')]: 6, [MEMORIA.ways]: 3, [MEMORIA.prefetcher]: 3 };
+    const stats = memoriaLogic.computeStats(state, {});
+    expect(memoriaLogic.transition!.isReady(state, stats)).toBe(false);
+    setFlag(state, MEMORIA_FLAGS.complete);
+    expect(memoriaLogic.transition!.isReady(state, stats)).toBe(true);
+    expect(memoriaLogic.transition!.result(state, stats)).toEqual({ averageCycles: stats.averageCycles });
   });
 });

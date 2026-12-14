@@ -170,6 +170,13 @@ export function createMemoriaLogic(b: MemoriaBalance = MEMORIA_BALANCE): EraLogi
 
     // "Tu és o barramento": a click carries one whole word from the RAM.
     clickBase: (_state, inputs) => tapeoutInMemory(readTapeout(inputs)).wordBytes,
+
+    // The first boot: once the hierarchy hides the RAM, the machine can be
+    // turned on. The average access time goes along.
+    transition: {
+      isReady: (state) => hasFlag(state, MEMORIA_FLAGS.complete),
+      result: (_state, stats) => ({ averageCycles: stats.averageCycles }),
+    },
   };
 }
 

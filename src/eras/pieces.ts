@@ -118,3 +118,27 @@ export function tapeoutInMemory(piece: TapeoutPiece | null): { wordBytes: number
     bonus: TAPEOUT.perExtraClockLevel ** Math.max(0, piece?.extraClockLevels ?? 0),
   };
 }
+
+/**
+ * The memory from Era 3 (the first boot): its average access time. In the
+ * computer era the CPU runs × (1,5 ÷ average)², never less than ×1: the
+ * better the hierarchy, the faster the machine.
+ */
+export const BOOT = { referenceCycles: 1.5, exponent: 2 } as const;
+
+export interface BootPiece {
+  averageCycles: number;
+}
+
+/** The memory frozen at the first boot, if there is one. */
+export function readBoot(results: EraResults): BootPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.memoria];
+  if (!piece || !(piece.averageCycles > 0)) return null;
+  return { averageCycles: piece.averageCycles };
+}
+
+/** The speed multiplier in the computer era: × (1,5 ÷ average)², at least ×1. */
+export function bootBonus(piece: BootPiece | null): number {
+  if (!piece) return 1;
+  return Math.max(1, (BOOT.referenceCycles / piece.averageCycles) ** BOOT.exponent);
+}
