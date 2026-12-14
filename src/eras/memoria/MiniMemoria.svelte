@@ -6,6 +6,8 @@
   import type { GameState } from '../../core/state';
   import { t } from '../../i18n';
   import { formatCycles } from './describe';
+  import { loopAnimation } from '../../ui/loop-animation';
+  import { busSpeed, dwellSeconds, tripTiming, wordDestinations } from './motion';
   import { controllerRunning } from './logic';
   import type { MemoriaStats } from './stats';
   import { MEMORIA_COLORS as C, memoriaTheme as theme } from './theme';
@@ -18,7 +20,7 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, reduceMotion = false }: Props = $props();
 
   const running = $derived(controllerRunning(gameState));
   const BLOCKS = [
@@ -26,6 +28,18 @@
     { level: 'l2', x: 98, y: 34, w: 40, h: 40 },
     { level: 'l3', x: 148, y: 28, w: 50, h: 52 },
   ] as const;
+
+  /** Three words on the bus, to where the miss rates send them. */
+  const CENTRE = { l1: 73, l2: 118, l3: 173, ram: 245 } as const;
+  const animate = $derived(running && !reduceMotion);
+  const words = $derived.by(() => {
+    const built = { l1: stats.cacheKb.l1 > 0, l2: stats.cacheKb.l2 > 0, l3: stats.cacheKb.l3 > 0 };
+    const scale = 288 / 1040; // the mini bus is shorter than the big one
+    return wordDestinations(stats.missRate, built, 3).map((level, i) => ({
+      i,
+      ...tripTiming(CENTRE[level] - 48, dwellSeconds(level, stats.ramCycles), busSpeed(stats.clockHz) * scale),
+    }));
+  });
 </script>
 
 <svg viewBox="0 0 288 116" aria-hidden="true">
@@ -41,6 +55,17 @@
       {t.memoria.level[b.level]}
     </text>
   {/each}
+  {#each words as word (word.i)}
+    <rect
+      class="palavra"
+      x="48"
+      y="51"
+      width="6"
+      height="6"
+      fill={theme.ink}
+      {@attach loopAnimation(word.keyframes, { duration: word.seconds, delay: (-word.i * word.seconds) / 3, enabled: animate })}
+    />
+  {/each}
   <rect x="210" y="18" width="70" height="72" fill={C.ruby} />
   <text x="245" y="58" text-anchor="middle" font-family="Martian Mono, monospace" font-size="10" fill={theme.paper}>RAM</text>
   {#if running}
@@ -51,6 +76,9 @@
 </svg>
 
 <style>
+  .palavra {
+    opacity: 0;
+  }
   svg {
     display: block;
     width: 100%;

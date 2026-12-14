@@ -9,8 +9,13 @@
   - Below, the average access time split by level: where the time goes. The
     biggest share is circled.
   - Top right, the lens: the L1 up close, its sets and ways.
+  - Motion (stage 3): words travel on the bus to the level that has them and
+    back, following the real miss rates; a new cache is cut out of the film
+    with the knife and its corner peeled; a click carries a word from the
+    RAM to the CPU. Nothing moves with reduced motion.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { GameState } from '../../core/state';
   import { formatHz, formatPercent } from '../../core/format';
   import { t } from '../../i18n';
@@ -21,6 +26,8 @@
   import { controllerRunning } from './logic';
   import type { MemoriaStats } from './stats';
   import { MEMORIA_COLORS as C, memoriaTheme as theme } from './theme';
+  import { loopAnimation, playOnce } from '../../ui/loop-animation';
+  import { busSpeed, carriedKeyframes, dwellSeconds, MEMORIA_MOTION, tripTiming, wordDestinations } from './motion';
 
   interface Props {
     state: GameState;
@@ -30,7 +37,7 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, clicks = 0, reduceMotion = false }: Props = $props();
 
   const running = $derived(controllerRunning(gameState));
   const cpu = $derived(readTapeout(gameState.results));
@@ -68,6 +75,33 @@
   });
 
   const pct = (value: number) => formatPercent(value);
+
+  // ---- motion: words on the bus, each to the level that has it
+  const animate = $derived(running && !reduceMotion);
+  const cpuRight = L.cpu.x + L.cpu.width;
+  const centre = (level: Cache | 'ram') => B[level].x + B[level].width / 2;
+  const words = $derived.by(() => {
+    const built = { l1: stats.cacheKb.l1 > 0, l2: stats.cacheKb.l2 > 0, l3: stats.cacheKb.l3 > 0 };
+    const speed = busSpeed(stats.clockHz);
+    return wordDestinations(stats.missRate, built, MEMORIA_MOTION.words).map((level, i) => {
+      const trip = tripTiming(centre(level) - cpuRight, dwellSeconds(level, stats.ramCycles), speed);
+      return { i, level, ...trip };
+    });
+  });
+
+  // ---- clicks: a word carried by hand from the RAM to the CPU
+  const CLICK_SECONDS = 0.7;
+  const CARRIED = carriedKeyframes(B.ram.x + 20 - cpuRight);
+  let pulses: number[] = $state([]);
+  let lastClicks = 0;
+  $effect(() => {
+    const count = clicks;
+    if (count > lastClicks && !untrack(() => reduceMotion)) {
+      pulses = [...untrack(() => pulses).slice(-4), count];
+      setTimeout(() => (pulses = pulses.filter((p) => p !== count)), CLICK_SECONDS * 1000 + 100);
+    }
+    lastClicks = count;
+  });
   const channelOffsets = $derived(stats.channels === 1 ? [0] : stats.channels === 2 ? [-4, 4] : [-9, -3, 3, 9]);
 </script>
 
@@ -114,6 +148,19 @@
     {/each}
   </g>
 
+  <!-- words on the bus -->
+  {#each words as word (word.i)}
+    <rect
+      class="palavra"
+      x={cpuRight}
+      y={L.busY + channelOffsets[word.i % channelOffsets.length] - 4}
+      width="10"
+      height="8"
+      fill={theme.ink}
+      {@attach loopAnimation(word.keyframes, { duration: word.seconds, delay: (-word.i * word.seconds) / words.length, enabled: animate })}
+    />
+  {/each}
+
   <!-- the hierarchy cut in red film -->
   {#each LEVELS as level (level)}
     {@const b = B[level]}
@@ -123,9 +170,18 @@
         {t.memoria.level[level]}
       </text>
       {#if built}
-        <rect x={b.x} y={b.y} width={b.width} height={b.height} fill={C.ruby} />
+        <!-- the knife goes around, then the film is peeled off the cut -->
+        <rect class="filme" x={b.x} y={b.y} width={b.width} height={b.height} fill={C.ruby} />
+        <rect class="faca" x={b.x} y={b.y} width={b.width} height={b.height} fill="none" stroke={theme.ink} stroke-width="1.5" pathLength="1" />
         <!-- a corner of film lifted by the knife -->
-        <polygon points="{b.x + b.width - 16},{b.y} {b.x + b.width},{b.y + 16} {b.x + b.width - 10},{b.y + 22}" fill={C.peel} stroke={C.ruby} stroke-width="1" />
+        <polygon
+          class="ponta"
+          style:transform-origin="{b.x + b.width}px {b.y}px"
+          points="{b.x + b.width - 16},{b.y} {b.x + b.width},{b.y + 16} {b.x + b.width - 10},{b.y + 22}"
+          fill={C.peel}
+          stroke={C.ruby}
+          stroke-width="1"
+        />
         <text
           x={b.x + b.width / 2}
           y={b.y + b.height / 2 + 6}
@@ -151,6 +207,11 @@
         {/if}
       {/if}
     </g>
+  {/each}
+
+  <!-- each click: a word carried by hand from the RAM to the CPU -->
+  {#each pulses as pulse (pulse)}
+    <rect x={B.ram.x + 20} y={L.busY - 5} width="12" height="10" fill={theme.ink} pointer-events="none" {@attach playOnce(CARRIED, { duration: CLICK_SECONDS })} />
   {/each}
 
   <!-- the clock and the channels -->
@@ -242,6 +303,41 @@
   }
   .marca {
     animation: aparece 0.5s both;
+  }
+
+  /* Words wait hidden until their trip starts. */
+  .palavra {
+    opacity: 0;
+  }
+
+  /* A new cache: the knife goes around the block, the red film appears in
+     the cut and a corner is lifted. */
+  .faca {
+    stroke-dasharray: 1;
+    animation: faca 0.7s ease-in-out both;
+  }
+  @keyframes faca {
+    from {
+      stroke-dashoffset: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+  .filme {
+    animation: aparece 0.5s 0.6s both;
+  }
+  .ponta {
+    animation: descasca 0.5s 1s both;
+  }
+  @keyframes descasca {
+    from {
+      transform: scale(0);
+    }
   }
   @keyframes aparece {
     from {
