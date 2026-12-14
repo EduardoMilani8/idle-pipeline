@@ -167,7 +167,7 @@ test('layout: tab on the right edge, crystal over the CLOCK block, backdrop clos
   await expect(market).toBeHidden();
 });
 
-test('the first wafer: from the sand to the processor, with the wafer as a bonus', async ({ page }) => {
+test('the first wafer: from the sand to the yellow room, taking the wafer along', async ({ page }) => {
   // Era 0 with 10 nines and a 300 mm wafer: ready to go on
   await seedEraSave(page, {
     era: 'materia',
@@ -183,7 +183,7 @@ test('the first wafer: from the sand to the processor, with the wafer as a bonus
   const screen = page.getByRole('dialog', { name: 'Primeiro wafer' });
   await expect(screen).toContainText('wafer de 300 mm');
   await expect(screen).toContainText('(10 noves)');
-  await expect(screen).toContainText('produção ×1,25');
+  await expect(screen).toContainText('na sala amarela: defeitos ×0,8, cópias ×1');
   // going on is one way: the focus is on "not yet", and Escape means not yet
   await expect(page.getByRole('button', { name: 'Ainda não' })).toBeFocused();
   await page.keyboard.press('Escape');
@@ -191,10 +191,35 @@ test('the first wafer: from the sand to the processor, with the wafer as a bonus
 
   await tab.click();
   await page.getByRole('button', { name: /Ver o Primeiro wafer/ }).click();
-  await page.getByRole('button', { name: 'Seguir para o Processador' }).click();
-  await expect(page.getByText('tu é o clock:')).toBeVisible();
-  await expect(page.getByText(/^instruções · 0 por segundo$/)).toBeVisible();
+  await page.getByRole('button', { name: 'Seguir para o Transistor' }).click();
+  await expect(page.getByText('← tu és o interruptor:')).toBeVisible();
+  await expect(page.getByText(/^transistores · 0 por segundo$/)).toBeVisible();
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
-  expect(saved.era).toBe('cpu');
+  expect(saved.era).toBe('transistor');
   expect(saved.results.materia).toEqual({ nines: 10, waferMm: 300 });
+});
+
+test('the yellow room: switch the light by hand, buy the shutter, the stepper prints by itself', async ({ page }) => {
+  await seedEraSave(page, { era: 'transistor', levels: {} });
+  await page.goto('./');
+  await expect(page.getByText('← tu és o interruptor:')).toBeVisible();
+  const lamp = page.getByRole('button', { name: /Acender a luz UV/ });
+  for (let i = 0; i < 10; i++) await lamp.click();
+  await expect(page.locator('.total')).toHaveText(/^10/);
+
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  await page.getByRole('button', { name: /Comprar Obturador automático por 10 transistores/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/^transistores · .+ por segundo$/)).toBeVisible();
+  await expect(page.getByText('← tu és o interruptor:')).toBeHidden();
+
+});
+
+test('a mask too big for the clean room says so on its card', async ({ page }) => {
+  // the full adder in use, a dirty room: the 4-bit adder (144) would yield less
+  await seedEraSave(page, { era: 'transistor', levels: { 'transistor.obturador': 1, 'transistor.mascara': 6 }, balance: '1e12' });
+  await page.goto('./');
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  await expect(page.getByText('→ Somador de 4 bits: limpa a sala antes')).toBeVisible();
+  await expect(page.getByText('1 defeito a cada 20 transistores')).toBeVisible();
 });

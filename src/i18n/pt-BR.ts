@@ -25,6 +25,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} de silício`,
       produced: 'silício produzido',
     },
+    transistors: {
+      perSecond: (rate: string) => `transistores · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} transistores pra gastar`,
+      cost: (cost: string) => `${cost} transistores`,
+      produced: 'transistores gravados',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -57,6 +63,68 @@ export const ptBR = {
     lensSize: (mm: number) => `Ø ${mm} mm`,
     hint: ['tu és a pá:', 'cava a areia ↓'],
     clickAria: (gain: string) => `Cavar areia: +${gain} de silício`,
+  },
+
+  /** Era 1: the transistor, printed with UV light in the yellow room. */
+  transistor: {
+    eraName: 'Transistor',
+    ariaLabel:
+      'A sala amarela: a lâmpada UV acende sobre a máscara com o circuito, a lente reduz a imagem e o wafer recebe as cópias. Ao lado, o wafer visto de cima, com os chips que funcionam e os que saíram com defeito',
+    lamp: 'LÂMPADA UV',
+    mask: 'MÁSCARA',
+    lens: 'LENTE',
+    wafer: 'WAFER',
+    room: 'SALA LIMPA',
+    masks: 'MÁSCARAS',
+    maskInUse: 'MÁSCARA EM USO',
+    exposures: (rate: string) => `${rate} exposições/s`,
+    feature: (um: string) => `${um} µm`,
+    process: (um: string, year: number) => `${um} µm (${year})`,
+    roomClass: (cls: string) => `classe ${cls}`,
+    /** The circuits a mask can carry. */
+    circuit: {
+      transistor: 'Transistor',
+      not: 'Porta NOT',
+      nand: 'Porta NAND',
+      xor: 'Porta XOR',
+      meioSomador: 'Meio somador',
+      flipFlop: 'Flip-flop',
+      somador: 'Somador completo',
+      somador4: 'Somador de 4 bits',
+      ula4: 'ULA de 4 bits',
+    },
+    /** The same, short, for the mask drawer. */
+    short: {
+      transistor: 'TRANSISTOR',
+      not: 'NOT',
+      nand: 'NAND',
+      xor: 'XOR',
+      meioSomador: 'MEIO SOMA',
+      flipFlop: 'FLIP-FLOP',
+      somador: 'SOMADOR',
+      somador4: 'SOMA 4 BITS',
+      ula4: 'ULA 4 BITS',
+    },
+    /** How each circuit is made: everything out of NAND gates. */
+    madeOf: {
+      transistor: 'um interruptor de silício',
+      not: 'dois transistores',
+      nand: 'quatro transistores',
+      xor: '= 4 NANDs',
+      meioSomador: '= XOR + AND = 5 NANDs',
+      flipFlop: '= 6 NANDs: guarda 1 bit',
+      somador: '= 9 NANDs (2 meios + OR)',
+      somador4: '= 4 somadores em fila',
+      ula4: '= ~75 portas, como a 74181',
+    },
+    transistors: (n: string) => (n === '1' ? '1 transistor' : `${n} transistores`),
+    yield: (pct: string) => `rende ${pct}`,
+    inUse: 'em uso',
+    waferCaption: (pct: string) => `o wafer visto de cima · ${pct} dos chips funcionam`,
+    defects: (n: string) => `1 defeito a cada ${n} transistores`,
+    note: 'um circuito só funciona se todos os transistores saírem bons',
+    hint: ['← tu és o interruptor:', 'acende a luz UV'],
+    clickAria: (gain: string) => `Acender a luz UV: +${gain} ${gain === '1' ? 'transistor' : 'transistores'}`,
   },
 
   hud: {
@@ -134,6 +202,27 @@ export const ptBR = {
       name: 'Diâmetro do wafer',
       effect: (from: number, to: number) => `${from} → ${to} mm`,
       requirement: (level: number) => `precisa do cristal nv. ${level}`,
+    },
+    'transistor.obturador': {
+      name: 'Obturador automático',
+      effect: 'a luz pisca sozinha',
+    },
+    'transistor.lampada': {
+      name: 'Lâmpada UV',
+      effect: (from: string, to: string) => `${from}/s → ${to}/s`,
+    },
+    'transistor.mascara': {
+      name: 'Máscara',
+      effect: (circuit: string, transistors: string) => `→ ${circuit} (${transistors})`,
+      notYet: (circuit: string) => `→ ${circuit}: limpa a sala antes`,
+    },
+    'transistor.sala': {
+      name: 'Sala limpa',
+      effect: (from: string, to: string) => `classe ${from} → ${to}`,
+    },
+    'transistor.lente': {
+      name: 'Lente',
+      effect: (from: string, to: string, year: number) => `${from} → ${to} µm (${year})`,
     },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
@@ -228,8 +317,10 @@ export const ptBR = {
       body: 'O silício está puro e o wafer está cortado e polido como um espelho. Mas um wafer liso não computa nada: é hora de desenhar o que vai ser gravado nele.',
       wafer: (mm: number) => `wafer de ${mm} mm`,
       purity: (pct: string, nines: number) => `${pct} de pureza (${nines} noves)`,
-      later: 'Ficar mais um pouco vale a pena: mais noves e um wafer maior rendem um bônus no Processador.',
-      confirm: 'Seguir para o Processador',
+      inFab: (defects: string, copies: string) => `na sala amarela: defeitos ×${defects}, cópias ×${copies}`,
+      minimum: 'na sala amarela: o wafer mínimo, sem bônus',
+      later: 'Ficar mais um pouco vale a pena: cada nove a mais deixa menos defeitos na sala amarela, e um wafer maior grava mais cópias.',
+      confirm: 'Seguir para o Transistor',
     },
   },
 
@@ -261,6 +352,22 @@ export const ptBR = {
       yield: 'aproveitamento',
       production: 'silício por segundo',
       noLine: 'a linha ainda não anda: tu és a pá',
+    },
+    transistor: {
+      intro: 'A conta que a sala amarela faz, com os valores de agora.',
+      formula: 'produção = exposições/s × cópias × transistores do circuito × rendimento',
+      yieldFormula: 'rendimento = e^(−defeitos por transistor × transistores)',
+      maskNote: 'o stepper usa a máscara que mais rende',
+      exposures: 'exposições por segundo',
+      process: 'processo (lente)',
+      copies: 'cópias por exposição',
+      room: 'sala limpa',
+      defects: 'defeitos por transistor',
+      defectsValue: (n: string) => `1 em ${n}`,
+      mask: 'máscara em uso',
+      yield: 'rendimento',
+      production: 'transistores por segundo',
+      noLight: 'a luz ainda não pisca sozinha: tu és o interruptor',
     },
   },
 

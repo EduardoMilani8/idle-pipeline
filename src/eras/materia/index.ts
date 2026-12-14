@@ -5,7 +5,7 @@ import type { EraModule } from '../types';
 import MateriaDatasheet from './MateriaDatasheet.svelte';
 import MateriaDrawing from './MateriaDrawing.svelte';
 import MiniMateria from './MiniMateria.svelte';
-import { waferBonus } from '../pieces';
+import { waferInFab } from '../pieces';
 import WaferPreview from './WaferPreview.svelte';
 import { describeUpgrade, formatPurity } from './describe';
 import { materiaLogic } from './logic';
@@ -45,7 +45,12 @@ export const materiaEra: EraModule<MateriaStats> = {
     effect: wafer.effect,
     body: wafer.body,
     piece: (stats) => [wafer.wafer(stats.waferMm), wafer.purity(formatPurity(stats.nines), stats.nines)],
-    bonus: (stats) => t.transition.bonus(formatDecimal(waferBonus({ nines: stats.nines, waferMm: stats.waferMm }))),
+    bonus: (stats) => {
+      const effect = waferInFab({ nines: stats.nines, waferMm: stats.waferMm });
+      return effect.defects === 1 && effect.copies === 1
+        ? wafer.minimum
+        : wafer.inFab(formatDecimal(effect.defects), formatDecimal(effect.copies));
+    },
     later: wafer.later,
     confirm: wafer.confirm,
     eraName: t.materia.eraName,

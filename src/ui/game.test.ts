@@ -103,7 +103,7 @@ describe('Game: from one era to the next', () => {
     expect(game.advanceReady).toBe(false);
   });
 
-  it('goes on to the processor with the first wafer, and keeps the wafer', () => {
+  it('goes on to the transistor era with the first wafer, and keeps the wafer', () => {
     const state = createInitialState(0, 'materia');
     // 10 nines (one more than needed), a 300 mm wafer (the crystal can pull it)
     state.levels = { [MATERIA.conveyor]: 1, [MATERIA.purity]: 8, [MATERIA.diameter]: 3, [MATERIA.station('cristal')]: 11 };
@@ -113,12 +113,12 @@ describe('Game: from one era to the next', () => {
     expect(game.advanceReady).toBe(true);
 
     expect(game.advance()).toBe(true);
-    expect(game.state.era).toBe('cpu');
+    expect(game.state.era).toBe('transistor');
     expect(game.state.balance.toNumber()).toBe(0);
-    expect(game.manual).toBe(true); // "tu é o clock" again
+    expect(game.manual).toBe(true); // "tu és o interruptor": by hand again
     expect(game.state.results.materia).toEqual({ nines: 10, waferMm: 300 });
-    expect(JSON.parse(storage.data.get(SAVE_STORAGE_KEY)!).era).toBe('cpu'); // saved right away
-    expect(game.advance()).toBe(false); // the processor has no way out yet
+    expect(JSON.parse(storage.data.get(SAVE_STORAGE_KEY)!).era).toBe('transistor'); // saved right away
+    expect(game.advance()).toBe(false); // the ALU is far away
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {
