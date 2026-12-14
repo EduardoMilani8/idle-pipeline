@@ -45,16 +45,6 @@
 <svg viewBox="0 0 288 116" aria-hidden="true">
   <rect x="6" y="30" width="42" height="48" rx="5" fill="none" stroke={C.under} stroke-width="1.6" />
   <line x1="48" y1="54" x2="210" y2="54" stroke={running ? theme.ink : theme.dashed} stroke-width="1.6" stroke-dasharray={running ? 'none' : '4 4'} />
-  {#each BLOCKS as b (b.level)}
-    {#if stats.cacheKb[b.level] > 0}
-      <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={C.ruby} />
-    {:else}
-      <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={theme.paper} stroke={theme.dashed} stroke-width="1.4" stroke-dasharray="4 3" />
-    {/if}
-    <text x={b.x + b.w / 2} y={b.y + b.h / 2 + 4} text-anchor="middle" font-family="Martian Mono, monospace" font-size="9" fill={stats.cacheKb[b.level] > 0 ? theme.paper : theme.disabled}>
-      {t.memoria.level[b.level]}
-    </text>
-  {/each}
   {#each words as word (word.i)}
     <rect
       class="palavra"
@@ -65,6 +55,16 @@
       fill={theme.ink}
       {@attach loopAnimation(word.keyframes, { duration: word.seconds, delay: (-word.i * word.seconds) / 3, enabled: animate })}
     />
+  {/each}
+  {#each BLOCKS as b (b.level)}
+    {#if stats.cacheKb[b.level] > 0}
+      <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={C.ruby} />
+    {:else}
+      <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={theme.paper} stroke={theme.dashed} stroke-width="1.4" stroke-dasharray="4 3" />
+    {/if}
+    <text x={b.x + b.w / 2} y={b.y + b.h / 2 + 4} text-anchor="middle" font-family="Martian Mono, monospace" font-size="9" fill={stats.cacheKb[b.level] > 0 ? theme.paper : theme.disabled}>
+      {t.memoria.level[b.level]}
+    </text>
   {/each}
   <rect x="210" y="18" width="70" height="72" fill={C.ruby} />
   <text x="245" y="58" text-anchor="middle" font-family="Martian Mono, monospace" font-size="10" fill={theme.paper}>RAM</text>
