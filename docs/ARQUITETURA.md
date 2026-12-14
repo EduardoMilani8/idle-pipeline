@@ -25,6 +25,7 @@ src/
     materia/            Era 0, Matéria-prima (mesma estrutura da cpu/, mais layout.ts e motion.ts)
     transistor/         Era 1, Transistor (MaskSchematic.svelte desenha os circuitos)
     memoria/            Era 3, Memória (v0.4)
+    computador/         Era 4, Computador (v0.5, em construção)
     cpu/                Era 2, Processador
       balance.ts   TODOS os números da era
       stats.ts     a fórmula de produção (IPS) e os números da CPU (CpuStats)
@@ -604,7 +605,57 @@ A física (latências e taxas de erro) foi ajustada à mão para o requisito ser
 
 O ritmo: o gargalo começa na RAM, o L1 chega aos 30 s, o L2 aos 5 min, a associatividade aos 7, o L3 e o prefetcher entre 10 e 12 min. O tempo médio sobe a cada compra de clock e desce a cada cache. No fim, a maior fatia é o próprio L1: a hierarquia escondeu a RAM.
 
-## 22. Decisões combinadas
+## 22. O Primeiro boot e a Era 4, Computador (v0.5)
+
+### O Primeiro boot (`memoria/logic.ts`)
+
+A Memória ganhou uma saída. Ela fica pronta quando a hierarquia esconde a RAM (o marcador `memoria.complete`: L3 construído e tempo médio até 1,5 ciclo), o mesmo momento em que antes aparecia "Em breve: Computador". A peça congelada é o tempo médio de acesso, `{ averageCycles }`. Na Era 4, ela multiplica a velocidade por (1,5 ÷ tempo médio)², nunca menos que ×1 (`bootBonus` em `pieces.ts`). Com 1,25 ciclo, o bônus é ×1,44.
+
+### A fórmula da Era 4 (`computador/`)
+
+```
+produção    = velocidade × valor dos programas × utilização da CPU
+utilização  = 1 − pⁿ
+```
+
+É a fórmula da multiprogramação dos livros de sistemas operacionais. `p` é a parte do tempo em que um programa espera o disco, e `n` é quantos programas estão na memória. Enquanto um espera o disco, outro usa a CPU.
+
+- **n = mínimo entre o que o sistema operacional permite e o que cabe na RAM** (RAM ÷ tamanho do programa), com pelo menos 1.
+- **Sistema operacional:** lote (1 programa), multiprogramação (2), tempo compartilhado (4) e memória virtual (8, e a RAM conta em dobro, porque a memória virtual manda pedaços dos programas para o disco).
+- **Armazenamento:** fita (espera 80% do tempo), disquete (60%), HD (40%), SSD (15%).
+- **Pentes de RAM:** ×2 de memória por nível, a partir de 64 KB.
+- **Programas,** a peça sem fim: cada nível instala o próximo (calculadora, editor, planilha, banco de dados, jogo, **compilador**, depois versões novas). Cada um vale ×1,8, mas é ×1,3 maior. É a **Lei de Wirth** ("o software fica lento mais rápido do que o hardware fica rápido"): instalar um programa novo faz caber menos na RAM, a utilização cai, e a RAM traz de volta.
+- **Placa de vídeo:** ×1,5 de velocidade por geração (a CPU para de desenhar a tela).
+
+**É diferente das outras eras:** a utilização é uma curva que **satura**. O segundo programa ajuda muito, e o oitavo quase nada. Um disco melhor muda a curva inteira.
+
+**Fim (v0.5):** com o compilador instalado e a CPU ocupada pelo menos 90% do tempo, "Em breve: Rede local". A transição "Conexão" fica para a v0.6.
+
+### O simulador agora olha compras em par
+
+O sistema operacional e a RAM se completam. Um SO que permite 4 programas não ajuda se só cabe 1, e mais RAM não ajuda se o SO só deixa rodar 1. Comprando uma peça de cada vez, o simulador guloso nunca via ganho e ficava preso. A opção `lookaheadPairs` em `EraSimSetup` faz ele pesar também **pares de compras** (o ganho dos dois juntos dividido pela soma dos custos), comprando o mais barato do par primeiro. Ela é ligada só na Era 4: as eras anteriores foram balanceadas sem ela, e mudar a estratégia mudaria os números delas.
+
+### Balanceamento
+
+A primeira proposta tinha o sistema operacional indo a 4, 16 e 64 programas. Mas os programas crescem tão rápido que raramente cabem mais de 4 na RAM, então os níveis de 16 e 64 nunca apertavam e ninguém os comprava. Com degraus de 1 → 2 → 4 → 8, cada nível do SO é comprado ao longo da era. A espera do disco também foi suavizada (da fita ao SSD a produção multiplicava por 10, o que criava rajadas de compras no fim).
+
+| | Valor final |
+|---|---|
+| Programas | custo 40, ×1,95; valem ×1,8 e crescem ×1,3 por nível |
+| Pentes de RAM | custo 45, ×10 por nível (×2 de memória) |
+| Sistema operacional | custo 300, ×50 |
+| Armazenamento | custo 5 M, ×40 |
+| Placa de vídeo | custo 50 M, ×5 |
+
+| Meta | Resultado |
+|---|---|
+| primeira compra < 10 s | **2,5 s** (o Monitor de lote, com 10 comandos) |
+| nenhuma espera > 90 s | **60 s** no máximo |
+| era em 15–20 min | **17,3 min**, 49 compras |
+
+O ritmo: o SO chega aos 1,8, 4,1 e 8,7 min; os discos aos 11, 14 e 17 min (na história real, a multiprogramação veio antes dos discos rápidos, justamente porque eles eram lentos); e, ao longo da era, o número de programas na memória sobe e desce entre 1 e 5 conforme programas e RAM se alternam.
+
+## 23. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
@@ -630,3 +681,6 @@ O ritmo: o gargalo começa na RAM, o L1 chega aos 30 s, o L2 aos 5 min, a associ
 | A peça da Era 2 | o processador: a largura dá o tamanho da palavra, e cada nível de clock depois do wall vale ×1,25 na Era 3 |
 | Era 3 | tempo médio de acesso (soma por nível), Clock da memória sem fim, caches L1–L3, os "3 Cs"; moeda em bytes |
 | Fim da Era 3 na v0.4 | L3 e tempo médio ≤ 1,5 ciclo → "Em breve: Computador" |
+| Primeiro boot | no fim da Era 3 (o mesmo momento); a peça é o tempo médio de acesso: ×(1,5 ÷ tempo médio)² de velocidade na Era 4 |
+| Era 4 | multiprogramação, 1 − pⁿ; programas sem fim com a Lei de Wirth; SO de 1 → 2 → 4 → 8 programas; visual em placa de circuito escura |
+| Fim da Era 4 na v0.5 | compilador e utilização ≥ 90% → "Em breve: Rede local" |

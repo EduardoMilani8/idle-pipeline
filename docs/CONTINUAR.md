@@ -2,13 +2,19 @@
 
 Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou numa conversa nova com o Claude. Ele diz o estado atual, o que falta fazer e como a gente trabalha.
 
-> **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3 e 16 a 22).
+> **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3 e 16 a 23).
 
 ## Estado (14 de dezembro de 2026)
 
 - **v0.4.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **O Ato I está completo:** Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória, que termina em "Em breve: Computador".
 - **Falta:** o Eduardo testar as eras novas (lista abaixo) e criar as releases `v0.2.0`, `v0.3.0` e `v0.4.0` no GitHub.
-- **Próximo:** a v0.5, com a **Era 4, Computador** e o **Primeiro boot** saindo da Memória, o que abre o Ato II. Começa por uma conversa de design (perguntas no fim deste arquivo).
+- **v0.5 (Primeiro boot e Era 4, Computador) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 22). Etapas:
+  1. ✅ regras do Primeiro boot e da Era 4, e o simulador (17,3 min);
+  2. a tela da placa de circuito, o tema escuro nas telas do jogo e a Era 4 entrando no jogo;
+  3. as animações (os programas se revezando entre a CPU e o disco);
+  4. a transição Primeiro boot e o fim da Era 4 ("Em breve: Rede local");
+  5. testes, documentação e versão 0.5.0.
+- Enquanto a etapa 2 não fica pronta, a Era 4 só existe no simulador (`npm run sim -- computador`) e nos testes.
 
 ## Preparar a máquina
 
