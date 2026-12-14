@@ -10,20 +10,35 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-Por enquanto existem duas eras: a **Matéria-prima** (da areia ao wafer) e o **Processador** (o chip desenhado a lápis). O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+Por enquanto existem três eras, o começo do Ato I: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV) e o **Processador** (o chip desenhado a lápis). O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
-## Como se joga (v0.2)
+## Como se joga (v0.3)
 
 ### Era 0: Matéria-prima
 
 - **Tu és a pá:** cada clique na pilha de areia cava 1 g de silício. Compra a **Esteira** e a linha de produção começa a andar sozinha.
 - **A linha anda no ritmo da etapa mais lenta:** extração → forno a arco → purificação → cristal → fatiamento. Melhorar uma estação que não é o gargalo não muda nada. O gargalo aparece circulado no desenho, com o material se acumulando na frente dele, e pula de estação em estação conforme tu compras.
 - **Pureza e diâmetro:** cada "nove" de pureza aproveita mais silício, mas deixa a purificação mais lenta. Wafers maiores desperdiçam menos borda, mas precisam de um cristal maior.
-- **Primeiro wafer:** com 9 noves (99,9999999%) e um wafer de 300 mm, a aba do mercado mostra "!". Tu escolhes quando seguir. Ficar mais um pouco vale a pena: cada nove a mais e um wafer maior viram bônus de produção no Processador.
+- **Primeiro wafer:** com 9 noves (99,9999999%) e um wafer de 300 mm, a aba do mercado mostra "!". Tu escolhes quando seguir. Ficar mais um pouco vale a pena: cada nove a mais deixa menos defeitos na Era 1, e um wafer maior grava mais cópias.
 
 ```
 produção = capacidade da estação mais lenta × aproveitamento
 aproveitamento = (1 − sucata) × borda aproveitada do wafer
+```
+
+### Era 1: Transistor
+
+![A sala amarela: a lâmpada UV acende sobre a máscara e a lente; ao lado, o wafer visto de cima com os chips que funcionam e os que saíram com um ✕; à direita, o somador completo desenhado como 9 portas NAND](docs/media/era-1.png)
+
+- **Tu és o interruptor:** cada clique acende a luz UV e grava um transistor. Compra o **Obturador automático** e a luz passa a piscar sozinha. A sala é amarela porque a resina do wafer reage à luz azul e UV, e a luz amarela não grava nada.
+- **A máscara** carrega o circuito que cada flash grava, e cada uma é feita das anteriores ("tudo sai da NAND"): transistor, NOT, NAND, XOR, meio somador, flip-flop, somador completo, somador de 4 bits e ULA de 4 bits.
+- **Tamanho × rendimento:** um circuito só funciona se todos os transistores dele saírem bons. Com a sala suja, circuito grande quase nunca sai inteiro. A **Sala limpa** reduz os defeitos e libera as máscaras maiores. O stepper usa sozinho a máscara que mais rende, e o wafer visto de cima marca com um ✕ os chips com defeito.
+- **A Lente** é a Lei de Moore, de 10 µm (1971) a 0,8 µm (1989): transistores menores, mais cópias por flash. O stepper anda pelo wafer em serpentina, cada flash gravando um campo maior.
+- **Circuito integrado:** com a ULA de 4 bits funcionando em pelo menos 50% dos chips, num processo de 3 µm ou menor. Cada lente além de 3 µm vira ×1,25 de produção no Processador.
+
+```
+produção = exposições/s × cópias × transistores do circuito × rendimento
+rendimento = e^(−defeitos por transistor × transistores)
 ```
 
 ### Era 2: Processador
@@ -35,7 +50,7 @@ aproveitamento = (1 − sucata) × borda aproveitada do wafer
 - **O memory wall:** quanto mais rápido o clock, mais a CPU espera a memória lenta (núcleo magnético, 1 µs). Dá para ver no desenho: as instruções se acumulam no IF enquanto o pacote vai até a memória e volta. Quando a espera domina, aparece a peça **"?"**, e depois a tela **"Em breve: Cache"**.
 
 ```
-IPS = frequência × IPC × eficiência da memória × largura × bônus do wafer
+IPS = frequência × IPC × eficiência da memória × largura × bônus do processo
 eficiência da memória = 1 / (1 + acessos por instrução × latência × frequência)
 ```
 
@@ -64,8 +79,8 @@ Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona 
 | Comando | O que faz |
 |---|---|
 | `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as duas aberturas, mercado, save, relatório, Primeiro wafer, Ajustes, janelinha e celular |
-| `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- materia` joga só a Era 0) |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as três aberturas, a rota inteira, mercado, save, relatório, as duas transições, Ajustes, janelinha e celular |
+| `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
 
@@ -80,6 +95,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | Era | Primeira compra | Maior espera | Duração |
 |---|---|---|---|
 | 0. Matéria-prima | 2,5 s | 74 s | 17,6 min (meta: 15 a 20) |
+| 1. Transistor | 2,5 s | 70 s | 17,5 min (meta: 15 a 20) |
 | 2. Processador | 2,5 s | 72 s | 19,2 min (meta: 17 a 23) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
@@ -104,8 +120,8 @@ As decisões estão explicadas em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), e 
 A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 4 atos (o chip, a máquina, a rede e o espaço), construídas em ordem. O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
 
 - [x] **v0.1: o Processador** (hoje a Era 2). Lápis no papel: clock, registradores, largura, pipeline, previsor, superescalar e o memory wall.
-- [x] **v0.2: o núcleo de eras e a Era 0, Matéria-prima.** Caderno de campo a carvão: a linha de produção, a pureza, o wafer e a transição **Primeiro wafer**, que leva ao Processador.
-- [ ] **v0.3: Era 1, Transistor.** A sala amarela: transistores, portas lógicas, somador e ULA.
+- [x] **v0.2: o núcleo de eras e a Era 0, Matéria-prima.** Caderno de campo a carvão: a linha de produção, a pureza, o wafer e a transição **Primeiro wafer**.
+- [x] **v0.3: Era 1, Transistor.** A sala amarela: a fotolitografia, as máscaras do transistor à ULA, o rendimento, a sala limpa, a Lei de Moore e a transição **Circuito integrado**.
 - [ ] **v0.4: Era 3, Memória**, com o **Tape-out** saindo do Processador. Rubylith na mesa de luz: cache, associatividade, RAM. Fecha o Ato I.
 - [ ] **v0.5 a v0.12:** Ato II (Computador, Rede local, Datacenter, IA), Ato III (Cidade, Continente, Planeta) e Ato IV (Órbita).
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.

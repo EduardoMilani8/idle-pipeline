@@ -2,6 +2,25 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [0.3.0] - 2026-12-14
+
+A Era 1 entre a areia e o processador.
+
+### Novo
+
+- **Era 1, Transistor:** a sala amarela da fotolitografia. Começa à mão ("tu és o interruptor": cada clique acende a luz UV), e o Obturador automático faz a luz piscar sozinha.
+- **Tamanho do circuito × rendimento:** um circuito só funciona se todos os transistores dele saírem bons (o modelo de Poisson das fábricas). Nove máscaras, do transistor à ULA de 4 bits, cada uma feita das anteriores ("tudo sai da NAND").
+- **Sala limpa** (classes 100.000 → 1) e **Lente** (a Lei de Moore, de 10 µm em 1971 a 0,8 µm em 1989).
+- O desenho mostra o stepper, o wafer visto de cima com ✕ nos chips com defeito, o circuito em uso feito de NANDs e a gaveta de máscaras com o rendimento de cada uma.
+- Animações no ritmo real da lâmpada: o stepper anda pelo wafer em serpentina, e cada flash grava um campo maior conforme a lente melhora.
+- **Transição "Circuito integrado":** a ULA funcionando em pelo menos 50% dos chips, num processo de 3 µm ou menor. Cada lente além de 3 µm vira ×1,25 de produção no Processador.
+- No painel do `?debug`, o botão ERA 1.
+
+### Mudou
+
+- O "Primeiro wafer" agora leva à Era 1, e o wafer passa a valer lá: cada nove a mais reduz os defeitos, e um wafer maior grava mais cópias.
+- O Processador recebe a peça da Era 1. Saves que chegaram ao Processador antes da Era 1 continuam com o bônus do wafer.
+
 ## [0.2.0] - 2026-12-09
 
 O jogo agora começa na areia.
@@ -38,5 +57,6 @@ Primeira versão jogável.
 - Janelinha flutuante (Picture-in-Picture) e layout para celular.
 - Simulador de ritmo, testes de unidade e de ponta a ponta.
 
+[0.3.0]: https://github.com/EduardoMilani8/idle-pipeline/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/EduardoMilani8/idle-pipeline/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/EduardoMilani8/idle-pipeline/releases/tag/v0.1.0

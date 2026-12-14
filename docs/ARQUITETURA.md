@@ -23,7 +23,7 @@ src/
     ids.ts              o id de cada era, como o save guarda (nunca mudar)
     pieces.ts           as peças congeladas: o que uma era entrega e quanto vale nas seguintes
     materia/            Era 0, Matéria-prima (mesma estrutura da cpu/, mais layout.ts e motion.ts)
-    transistor/         Era 1, Transistor (v0.3, em construção; MaskSchematic.svelte desenha os circuitos)
+    transistor/         Era 1, Transistor (MaskSchematic.svelte desenha os circuitos)
     cpu/                Era 2, Processador
       balance.ts   TODOS os números da era
       stats.ts     a fórmula de produção (IPS) e os números da CPU (CpuStats)
@@ -455,7 +455,7 @@ As regras do wafer ficam em `pieces.ts`, fora das duas eras. Assim a CPU não im
 - `game.test.ts`: um jogo novo começa na Era 0, à mão; com o wafer pronto, `advance()` leva ao Processador, zera a moeda, guarda o wafer e salva na hora.
 - Ponta a ponta: do mercado à tela, "ainda não", e de novo até o Processador, conferindo o save.
 
-## 21. Era 1: fotolitografia (v0.3, etapa 1)
+## 21. Era 1: fotolitografia (v0.3)
 
 As regras ficam em `eras/transistor/` (`balance.ts`, `stats.ts`, `logic.ts`), com testes em `logic.test.ts`. A tela vem na etapa 2.
 
