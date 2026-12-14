@@ -6,15 +6,9 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (14 de dezembro de 2026)
 
-- **v0.2.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. Um jogo novo começa na **Era 0, Matéria-prima**, e o "Primeiro wafer" leva direto ao **Processador** (Era 2).
-- **Falta da v0.2:** o Eduardo testar (lista abaixo) e criar a release `v0.2.0` no GitHub.
-- **v0.3 (Era 1, Transistor) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 21). Etapas:
-  1. ✅ regras da Era 1 e o simulador (17,5 min);
-  2. ✅ a tela da sala amarela (a Era 1 já entra no jogo depois da Era 0);
-  3. ✅ as animações;
-  4. ✅ a transição "Circuito integrado", o "Primeiro wafer" levando ao Transistor e a peça da Era 1 no Processador;
-  5. testes, documentação e versão 0.3.0.
-- A rota já está inteira no jogo: Era 0 → "Primeiro wafer" → Era 1 → "Circuito integrado" → Processador.
+- **v0.3.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota do Ato I até aqui: **Era 0, Matéria-prima** → "Primeiro wafer" → **Era 1, Transistor** → "Circuito integrado" → **Era 2, Processador**.
+- **Falta:** o Eduardo testar a v0.2 e a v0.3 (lista abaixo) e criar as releases `v0.2.0` e `v0.3.0` no GitHub.
+- **Próximo:** a v0.4, com a **Era 3, Memória** e o **Tape-out** saindo do Processador, o que fecha o Ato I. Começa por uma conversa de design (perguntas no fim deste arquivo).
 
 ## Preparar a máquina
 
@@ -52,50 +46,70 @@ git config user.name "EduardoMilani8"
 git config user.email "175561191+EduardoMilani8@users.noreply.github.com"
 ```
 
-## Testar a v0.2
+## Testar a v0.2 e a v0.3
 
-Usa uma **janela anônima** para jogar do zero sem perder o save da janela normal.
+Usa uma **janela anônima** para jogar do zero sem perder o save da janela normal. Para ir mais rápido, `?debug` no fim do endereço mostra o painel com os botões ERA 0, ERA 1 e ERA 2 e o "saldo ×10 +1 k".
 
+**Era 0, Matéria-prima**
 - [ ] **Abertura:** aparece "tu és a pá". 10 cliques na areia dão 10 g, e a Esteira fica comprável.
 - [ ] **Gargalo:** depois da Esteira, a linha anda, o gargalo aparece circulado e muda de estação conforme tu compras. Na frente dele se acumula um montinho de material.
-- [ ] **Pureza:** cada nove a mais deixa a purificação mais lenta (a capacidade dela cai no desenho).
-- [ ] **Diâmetro:** cada tamanho de wafer pede um nível mínimo do cristal (o card mostra o requisito).
-- [ ] **Primeiro wafer:** com 9 noves e 300 mm, a aba do mercado mostra "!" e aparece o card "pronto!".
-  - "Ainda não", `Esc` e clicar fora fecham a tela sem seguir.
-  - "Seguir para o Processador" fecha o caderno e começa o Processador à mão ("tu é o clock").
-  - No Processador, **Ajustes → datasheet** mostra o bônus do wafer.
-- [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha.
-- [ ] **Relatório offline:** fecha a aba na Era 0 e volta depois de alguns minutos. O relatório mostra "silício produzido" em g ou kg.
-- [ ] **Janelinha e celular:** na Era 0, aparecem as 5 estações com o gargalo marcado.
-- [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/materia/balance.ts`, e `npm run sim -- materia` mostra o efeito de cada mudança.
+- [ ] **Pureza e diâmetro:** cada nove a mais deixa a purificação mais lenta; cada tamanho de wafer pede um nível mínimo do cristal.
+- [ ] **Primeiro wafer:** com 9 noves e 300 mm, a aba do mercado mostra "!" e aparece o card "pronto!". A tela mostra o efeito do wafer na sala amarela. "Ainda não", `Esc` e clicar fora fecham sem seguir.
 
-## Criar a release v0.2.0
+**Era 1, Transistor**
+- [ ] **Abertura:** "← tu és o interruptor". Cada clique acende a luz UV, vira a alavanca e grava um chip no wafer. 10 cliques compram o Obturador automático.
+- [ ] **Rendimento:** com a sala suja, o meio somador é a máscara que mais rende. O card de uma máscara grande demais diz "limpa a sala antes", e a gaveta de máscaras embaixo mostra o rendimento de cada uma.
+- [ ] **Sala limpa e lente:** cada classe de sala limpa tira poeira do ar e libera máscaras maiores; cada lente afina a grade de chips e aumenta o campo que cada flash grava.
+- [ ] **Circuito integrado:** com a ULA a 50% ou mais e 3 µm ou menos, aparece o card "pronto!". A tela mostra o processo, o rendimento da ULA e o bônus no Processador. Ao seguir, fecha a capa da sala amarela e começa o Processador.
+- [ ] **No Processador:** Ajustes → datasheet mostra "bônus do processo (Era 1)".
 
-O envio de tags não funciona a partir das sessões do Claude na nuvem, então a release é criada pelo site do GitHub:
+**Em geral**
+- [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer).
+- [ ] **Relatório offline:** fecha a aba numa era e volta depois de alguns minutos. O relatório mostra o que foi feito, na unidade da era.
+- [ ] **Janelinha e celular** em cada era.
+- [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0 e ~17,5 min para a Era 1. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
 
-1. No repositório, abre **Releases → Draft a new release**.
-2. Em **Choose a tag**, digita `v0.2.0` e escolhe **Create new tag: v0.2.0 on publish**. O alvo é a `main`.
-3. Título: `v0.2.0: Era 0, Matéria-prima`.
-4. Descrição: o texto da versão 0.2.0 do [CHANGELOG.md](../CHANGELOG.md), mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`.
-5. **Publish release**.
+## Criar as releases v0.2.0 e v0.3.0
 
-Se o teste mostrar algum problema, corrige antes e depois cria a release (o `package.json` já está em `0.2.0`).
+O envio de tags não funciona a partir das sessões do Claude na nuvem, e a release v0.2.0 precisa apontar para um commit antigo, então as tags saem do teu computador. Dentro da pasta do projeto, com a `main` atualizada (`git pull`):
 
-## v0.3: Era 1, Transistor (design aprovado em 14/12)
+```bash
+git tag -a v0.2.0 3ad183d -m "v0.2.0: Era 0, Matéria-prima"
+```
 
-- **Visual:** a sala amarela de litografia, 10 µm ([painel do Ato I](design/referencias/estetica-ato-1.png)). A sala é amarela porque a resina do wafer reage à luz azul e UV, e a luz amarela não grava nada.
-- **Moeda:** transistores gravados. **Começo à mão:** "tu és o interruptor": cada clique acende a luz UV. O **Obturador automático** faz a luz piscar sozinha.
-- **Decisão central:** tamanho do circuito × rendimento. Um circuito só funciona se todos os transistores dele saírem bons, então máscara maior só compensa com a sala mais limpa.
-- **Peças:** Obturador, Lâmpada UV (sem fim), Máscara (9 circuitos, do transistor à ULA de 4 bits), Sala limpa (classes 100 000 → 1) e Lente (Lei de Moore, 10 → 0,8 µm).
-- **O stepper usa sozinho a máscara que mais rende** entre as compradas.
-- **O wafer da Era 0 vale na Era 1:** a pureza reduz os defeitos e o diâmetro dá mais cópias. O Processador passa a receber a peça da Era 1 (o tamanho do processo). Quem já está no Processador mantém o bônus do wafer que tem.
-- **Transição "Circuito integrado":** a ULA de 4 bits funcionando em pelo menos 50% dos chips, num processo de 3 µm ou menor.
+```bash
+git tag -a v0.3.0 main -m "v0.3.0: Era 1, Transistor"
+```
 
-Os detalhes e os números estão na seção 21 da ARQUITETURA.
+```bash
+git push origin v0.2.0 v0.3.0
+```
+
+O `3ad183d` é o último commit da v0.2. A v0.3.0 aponta para a `main` de agora: cria a tag antes de começar a v0.4.
+
+Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, título `v0.2.0: Era 0, Matéria-prima` ou `v0.3.0: Era 1, Transistor`, e na descrição o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
+
+## Próximo: v0.4, Era 3, Memória e o Tape-out
+
+Antes de programar, uma conversa de design, como nas outras eras. O que já está decidido na [rota](design/ROTA.md):
+
+- **Escala:** 10 cm. **Visual:** o filme *rubylith* na mesa de luz, do design original ([painel do Ato I](design/referencias/estetica-ato-1.png)).
+- **Começo à mão:** "tu és o barramento": tu levas os dados à mão.
+- **O que se constrói:** cache L1 a L3, associatividade, substituição (LRU), prefetcher, RAM, canais.
+- **Conceito:** a hierarquia de memória e o tempo médio de acesso.
+- **Gargalo:** ao desligar, tudo se perde, e os programas não cabem. **Transição:** "Primeiro boot", para a Era 4, Computador.
+- **O Tape-out:** a saída do Processador. Hoje ele termina na peça "?" e na tela "Em breve: Cache"; na v0.4 isso vira a transição de verdade.
+
+Perguntas para essa conversa:
+
+1. **A mecânica:** a Era 0 é uma linha limitada pela etapa mais lenta, a Era 1 é tamanho × rendimento e a Era 2 é a fórmula com o memory wall. O que faz a Era 3 jogar diferente? Por exemplo, acertos e erros de cache com o tempo médio de acesso.
+2. **O Tape-out:** quando o Processador está pronto para sair, e o que ele entrega à Era 3 (a frequência? o IPC?).
+3. **A peça da Era 3** para a Era 4, que só vem na v0.5.
+4. **Saves:** quem está no Processador hoje segue pelo Tape-out normalmente.
 
 ### Como se adiciona uma era
 
-O passo a passo está na seção 3 da ARQUITETURA. A Era 0 (`src/eras/materia/`) é o modelo mais completo:
+O passo a passo está na seção 3 da ARQUITETURA. A Era 0 (`src/eras/materia/`) e a Era 1 (`src/eras/transistor/`) são os modelos mais completos:
 
 | Arquivo | O que tem |
 |---|---|
@@ -123,3 +137,4 @@ Também é preciso registrar a era em `src/eras/logic-registry.ts` e `src/eras/r
 - Os níveis das eras terminadas ficam no save. Não afetam nada e permitem mostrar o desenho delas pequeno nas eras seguintes.
 - A lista "Contributors" do GitHub mostrou só "claude" por causa de um cache do GitHub. Combinamos deixar assim.
 - Ideias oferecidas e não feitas: um save de teste separado (`?teste`) e uma opção para começar pela Era 0 sem apagar o save.
+- O commit `0fdaced` (v0.3, etapa 4) não compila sozinho: ele usa um texto que só entra no commit seguinte. O CI e o site usam a versão final, que está certa.
