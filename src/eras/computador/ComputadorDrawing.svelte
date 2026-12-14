@@ -8,8 +8,13 @@
   - The terminal: the programs in memory, one running and the others waiting
     for the disk, the operating system, and the CPU utilization (1 − pⁿ).
   - The keyboard: "tu és o usuário".
+  - Motion (stage 3): the scheduler at work. In the terminal each program is
+    running, ready or waiting for the disk, slot by slot, and the CPU lights
+    up when it runs something (busy 1 − pⁿ of the time on average). The disk
+    turns, and a click presses a key. Nothing moves with reduced motion.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { GameState } from '../../core/state';
   import { formatDecimal, formatHz, formatPercent } from '../../core/format';
   import { t } from '../../i18n';
@@ -20,6 +25,8 @@
   import { COMPUTADOR, monitorRunning } from './logic';
   import type { ComputadorStats } from './stats';
   import { COMPUTADOR_COLORS as C, computadorTheme as theme } from './theme';
+  import { loopAnimation, playOnce } from '../../ui/loop-animation';
+  import { BLINK, COMPUTADOR_MOTION as M, cpuBusy, KEY_PRESS, schedule, SEEK, slotKeyframes, SPIN } from './motion';
 
   interface Props {
     state: GameState;
@@ -29,7 +36,7 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, clicks = 0, reduceMotion = false }: Props = $props();
 
   const running = $derived(monitorRunning(gameState));
   const cpuPiece = $derived(readTapeout(gameState.results));
@@ -41,6 +48,33 @@
   /** Sticks in the slots: one more per RAM level, up to the four slots. */
   const sticks = $derived(Math.min(ram.slots, ramLevel + 1));
   const slotX = (i: number) => ram.x + i * ram.gap;
+
+  // ---- motion: the scheduler, slot by slot
+  const animate = $derived(running && !reduceMotion);
+  const CYCLE = M.slots * M.slotSeconds;
+  const states = $derived(schedule(stats.waitShare, Math.min(stats.programs, 8)));
+  const busyFrames = $derived(slotKeyframes(cpuBusy(states)));
+  const frames = $derived(
+    states.map((row) => ({
+      running: slotKeyframes(row.map((s) => s === 'running')),
+      ready: slotKeyframes(row.map((s) => s === 'ready')),
+      disk: slotKeyframes(row.map((s) => s === 'disk')),
+    })),
+  );
+
+  // ---- clicks: a key pressed on the keyboard
+  let pressed: { id: number; key: number }[] = $state([]);
+  let lastClicks = 0;
+  $effect(() => {
+    const count = clicks;
+    if (count > lastClicks && !untrack(() => reduceMotion)) {
+      pressed = [...untrack(() => pressed).slice(-4), { id: count, key: (count * 7) % 36 }];
+      setTimeout(() => (pressed = pressed.filter((p) => p.id !== count)), 400);
+    }
+    lastClicks = count;
+  });
+  const keyX = (key: number) => K.x + 14 + (key % 12) * 19;
+  const keyY = (key: number) => K.y + 12 + Math.floor(key / 12) * 18;
 
   /** The programs in memory, newest first. */
   const rows = $derived(
@@ -76,6 +110,22 @@
     <text x={cpu.x} y={cpu.y - 12} font-family="Martian Mono, monospace" font-size="11" letter-spacing="1.2" fill={theme.textMuted}>{t.computador.cpu}</text>
     <rect x={cpu.x} y={cpu.y} width={cpu.size} height={cpu.size} rx="6" fill={C.chip} stroke={theme.ink} stroke-width="2" />
     <rect x={cpu.x + 20} y={cpu.y + 20} width={cpu.size - 40} height={cpu.size - 40} rx="4" fill="none" stroke={C.gold} stroke-width="1.5" />
+    {#if animate}
+      <!-- lit while it runs a program -->
+      <rect
+        class="pisca"
+        x={cpu.x + 20}
+        y={cpu.y + 20}
+        width={cpu.size - 40}
+        height={cpu.size - 40}
+        rx="4"
+        fill={C.gold}
+        fill-opacity="0.16"
+        stroke={C.gold}
+        stroke-width="3"
+        {@attach loopAnimation(busyFrames, { duration: CYCLE })}
+      />
+    {/if}
     <g fill="none" stroke={theme.textMuted} stroke-width="1.2">
       <rect x={cpu.x + 32} y={cpu.y + 32} width="44" height="22" />
       <rect x={cpu.x + 82} y={cpu.y + 32} width="56" height="22" />
@@ -118,8 +168,12 @@
     {#if stats.disk === 0}
       <!-- tape: two reels -->
       <g fill="none" stroke={theme.ink} stroke-width="1.6">
-        <circle cx={disk.x + 45} cy={disk.y + 52} r="28" /><circle cx={disk.x + 45} cy={disk.y + 52} r="6" />
-        <circle cx={disk.x + 115} cy={disk.y + 52} r="28" /><circle cx={disk.x + 115} cy={disk.y + 52} r="6" />
+        {#each [45, 115] as cx (cx)}
+          <g style:transform-origin="{disk.x + cx}px {disk.y + 52}px" {@attach loopAnimation(SPIN, { duration: 2.4, enabled: animate })}>
+            <circle cx={disk.x + cx} cy={disk.y + 52} r="28" /><circle cx={disk.x + cx} cy={disk.y + 52} r="6" />
+            <path d="M{disk.x + cx} {disk.y + 30} V{disk.y + 46} M{disk.x + cx - 19} {disk.y + 63} L{disk.x + cx - 5} {disk.y + 55} M{disk.x + cx + 19} {disk.y + 63} L{disk.x + cx + 5} {disk.y + 55}" />
+          </g>
+        {/each}
         <path d="M{disk.x + 45} {disk.y + 80} H{disk.x + 115}" />
       </g>
     {:else if stats.disk === 1}
@@ -130,11 +184,27 @@
     {:else if stats.disk === 2}
       <!-- hard disk: platter and read arm -->
       <circle cx={disk.x + 62} cy={disk.y + 55} r="40" fill={C.platter} stroke={theme.ink} stroke-width="1.5" />
+      <g style:transform-origin="{disk.x + 62}px {disk.y + 55}px" {@attach loopAnimation(SPIN, { duration: 0.8, enabled: animate })}>
+        <path d="M{disk.x + 62} {disk.y + 55} L{disk.x + 62} {disk.y + 20}" stroke={C.chip} stroke-width="2" stroke-opacity="0.5" />
+      </g>
       <circle cx={disk.x + 62} cy={disk.y + 55} r="6" fill={C.chip} />
-      <path d="M{disk.x + 140} {disk.y + 16} L{disk.x + 86} {disk.y + 48}" stroke={theme.ink} stroke-width="4" stroke-linecap="round" />
+      <g style:transform-origin="{disk.x + 140}px {disk.y + 16}px" {@attach loopAnimation(SEEK, { duration: 0.9, enabled: animate })}>
+        <path d="M{disk.x + 140} {disk.y + 16} L{disk.x + 86} {disk.y + 48}" stroke={theme.ink} stroke-width="4" stroke-linecap="round" />
+      </g>
     {:else}
       <!-- SSD: flash chips -->
-      {#each [0, 1, 2, 3] as i (i)}<rect x={disk.x + 18 + i * 32} y={disk.y + 30} width="24" height="50" fill={C.screen} stroke={C.gold} stroke-width="1" />{/each}
+      {#each [0, 1, 2, 3] as i (i)}
+        <rect
+          x={disk.x + 18 + i * 32}
+          y={disk.y + 30}
+          width="24"
+          height="50"
+          fill={C.screen}
+          stroke={C.gold}
+          stroke-width="1"
+          {@attach loopAnimation(BLINK, { duration: 0.6, delay: -i * 0.15, enabled: animate })}
+        />
+      {/each}
     {/if}
     <text x={disk.x} y={disk.y + disk.height + 22} font-family="Martian Mono, monospace" font-size="10" fill={theme.textMuted}>{t.computador.wait(formatPercent(stats.waitShare))}</text>
   </g>
@@ -159,8 +229,17 @@
       <text x={T.x + 20} y={T.y + 60} font-size="10" fill={theme.textMuted}>{t.computador.program}</text>
       <text x={T.x + 220} y={T.y + 60} font-size="10" fill={theme.textMuted}>{t.computador.state}</text>
       {#each rows as name, i (i)}
-        <text x={T.x + 20} y={T.y + 84 + i * 22} font-size="12" fill={i === 0 ? theme.ink : theme.textMuted}>{name}</text>
-        <text x={T.x + 220} y={T.y + 84 + i * 22} font-size="12" fill={i === 0 ? theme.ink : theme.textMuted}>{i === 0 ? t.computador.running : t.computador.waiting}</text>
+        {#if animate && frames[i]}
+          <!-- running, ready or waiting for the disk, slot by slot -->
+          <rect class="pisca" x={T.x + 12} y={T.y + 70 + i * 22} width={T.width - 24} height="19" rx="3" fill={C.gold} fill-opacity="0.16" {@attach loopAnimation(frames[i].running, { duration: CYCLE })} />
+          <text x={T.x + 20} y={T.y + 84 + i * 22} font-size="12" fill={theme.ink}>{name}</text>
+          <text class="pisca" x={T.x + 220} y={T.y + 84 + i * 22} font-size="12" fill={theme.ink} {@attach loopAnimation(frames[i].running, { duration: CYCLE })}>{t.computador.running}</text>
+          <text class="pisca" x={T.x + 220} y={T.y + 84 + i * 22} font-size="12" fill={theme.textMuted} {@attach loopAnimation(frames[i].ready, { duration: CYCLE })}>{t.computador.ready}</text>
+          <text class="pisca" x={T.x + 220} y={T.y + 84 + i * 22} font-size="12" fill={theme.textMuted} {@attach loopAnimation(frames[i].disk, { duration: CYCLE })}>{t.computador.waiting}</text>
+        {:else}
+          <text x={T.x + 20} y={T.y + 84 + i * 22} font-size="12" fill={i === 0 ? theme.ink : theme.textMuted}>{name}</text>
+          <text x={T.x + 220} y={T.y + 84 + i * 22} font-size="12" fill={i === 0 ? theme.ink : theme.textMuted}>{i === 0 ? t.computador.running : t.computador.waiting}</text>
+        {/if}
       {/each}
       <text x={T.x + 20} y={T.y + T.height - 46} font-size="11" fill={C.gold}>
         {t.computador.utilization(formatDecimal(stats.waitShare, 2), stats.programs, formatPercent(stats.utilization))}
@@ -184,6 +263,10 @@
     </g>
   </g>
 
+  {#each pressed as p (p.id)}
+    <rect x={keyX(p.key)} y={keyY(p.key)} width="14" height="12" rx="2" fill={C.gold} pointer-events="none" {@attach playOnce(KEY_PRESS, { duration: 0.35 })} />
+  {/each}
+
   {#if running}
     <text class="aparece" x="0" y="560" font-family="Caveat, cursive" font-weight="500" font-size="25" fill={theme.ink}>{t.computador.note}</text>
   {/if}
@@ -203,6 +286,10 @@
   }
   .aparece {
     animation: aparece 0.8s 0.3s both;
+  }
+  /* Shown only in the slots its animation says. */
+  .pisca {
+    opacity: 0;
   }
   @keyframes aparece {
     from {

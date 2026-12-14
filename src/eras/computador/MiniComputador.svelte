@@ -9,6 +9,8 @@
   import { COMPUTADOR, monitorRunning } from './logic';
   import type { ComputadorStats } from './stats';
   import { COMPUTADOR_COLORS as C, computadorTheme as theme } from './theme';
+  import { loopAnimation } from '../../ui/loop-animation';
+  import { COMPUTADOR_MOTION as M, cpuBusy, schedule, slotKeyframes } from './motion';
 
   interface Props {
     state: GameState;
@@ -18,16 +20,21 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, reduceMotion = false }: Props = $props();
 
   const running = $derived(monitorRunning(gameState));
   const sticks = $derived(Math.min(4, (gameState.levels[COMPUTADOR.ram] ?? 0) + 1));
+  /** The CPU lights up while it runs a program (the same scheduler as the big drawing). */
+  const busyFrames = $derived(slotKeyframes(cpuBusy(schedule(stats.waitShare, Math.min(stats.programs, 8)))));
 </script>
 
 <svg viewBox="0 0 288 116" aria-hidden="true">
   <g fill="none" stroke={C.copper} stroke-width="2"><path d="M62 40 H96" /><path d="M40 62 V78" /><path d="M150 40 H180" /></g>
   <rect x="18" y="18" width="44" height="44" rx="4" fill={C.chip} stroke={theme.ink} stroke-width="1.5" />
   <rect x="26" y="26" width="28" height="28" fill="none" stroke={C.gold} stroke-width="1" />
+  {#if running && !reduceMotion}
+    <rect class="pisca" x="26" y="26" width="28" height="28" fill={C.gold} fill-opacity="0.35" {@attach loopAnimation(busyFrames, { duration: M.slots * M.slotSeconds })} />
+  {/if}
   {#each [0, 1, 2, 3] as i (i)}
     {#if i < sticks}
       <rect x={100 + i * 13} y="14" width="9" height="52" fill={C.stick} stroke={theme.ink} stroke-width="1" />
@@ -47,6 +54,9 @@
 </svg>
 
 <style>
+  .pisca {
+    opacity: 0;
+  }
   svg {
     display: block;
     width: 100%;

@@ -189,6 +189,7 @@ export const ptBR = {
     state: 'ESTADO',
     running: '● rodando',
     waiting: '◌ disco',
+    ready: '· pronto',
     utilization: (p: string, n: number, pct: string) => `utilização da CPU = 1 − ${p}^${n} = ${pct}`,
     /** The programs, in the order they are installed; then new versions of them. */
     programs: ['calculadora', 'editor de texto', 'planilha', 'banco de dados', 'jogo', 'compilador'],
