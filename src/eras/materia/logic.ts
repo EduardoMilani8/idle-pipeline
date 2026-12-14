@@ -4,10 +4,11 @@ import { OFFLINE_CAP_SECONDS } from '../../core/constants';
 import { D, ZERO } from '../../core/decimal';
 import type { EraLogic, UpgradeDef } from '../../core/era';
 import { getLevel, type GameState } from '../../core/state';
+import { ERA_IDS } from '../ids';
 import { MATERIA_BALANCE, STATIONS, type MateriaBalance, type Station } from './balance';
 import type { MateriaStats } from './stats';
 
-export const MATERIA_ERA_ID = 'materia';
+export const MATERIA_ERA_ID = ERA_IDS.materia;
 
 export const MATERIA = {
   conveyor: 'materia.esteira',

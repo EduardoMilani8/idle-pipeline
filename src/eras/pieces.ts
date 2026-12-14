@@ -1,11 +1,12 @@
 // Frozen pieces: what a finished era hands to the next ones, and how much it
-// counts there. Kept apart from both eras so neither imports the other's
-// rules (the processor only needs to know what a wafer is worth).
+// counts there. Kept apart from the eras so none imports another's rules (the
+// processor only needs to know what a process size is worth).
 //
 // Like a foreign key with a default: if the piece is missing (an old save, or
 // a test that starts in the processor), it counts as the minimum one.
 import type { EraResult, EraResults } from '../core/era';
-import { MATERIA_ERA_ID } from './materia/logic';
+import { ERA_IDS } from './ids';
+import { TRANSISTOR_BALANCE } from './transistor/balance';
 
 /** The wafer from Era 0: the minimum to leave it is 9 nines and 300 mm (it changes nothing). */
 export const WAFER = {
@@ -25,7 +26,7 @@ export interface WaferPiece {
 
 /** The wafer frozen at the end of Era 0, if there is one. */
 export function readWafer(results: EraResults): WaferPiece | null {
-  const piece: EraResult | undefined = results[MATERIA_ERA_ID];
+  const piece: EraResult | undefined = results[ERA_IDS.materia];
   if (!piece || !(piece.nines > 0) || !(piece.waferMm > 0)) return null;
   return { nines: piece.nines, waferMm: piece.waferMm };
 }
@@ -48,4 +49,42 @@ export function waferBonus(piece: WaferPiece | null): number {
   const nines = WAFER.perNine ** Math.max(0, piece.nines - WAFER.baseNines);
   const area = Math.max(1, (piece.waferMm / WAFER.baseMm) ** 2);
   return nines * area;
+}
+
+/**
+ * The process from Era 1: the size of the smallest transistor, in µm. The
+ * minimum to leave Era 1 is 3 µm (bonus ×1); each lens beyond it is worth
+ * ×1,25 production in the processor.
+ */
+export const PROCESS = { perLevel: 1.25 } as const;
+
+export interface ProcessPiece {
+  featureUm: number;
+}
+
+/** The process frozen at the end of Era 1, if there is one. */
+export function readProcess(results: EraResults): ProcessPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.transistor];
+  if (!piece || !(piece.featureUm > 0)) return null;
+  return { featureUm: piece.featureUm };
+}
+
+/** ×1,25 per lens level beyond the one Era 1 requires (3 µm). */
+export function processBonus(piece: ProcessPiece | null): number {
+  if (!piece) return 1;
+  const { featureUm, requiredLevel } = TRANSISTOR_BALANCE.lens;
+  const level = featureUm.filter((um) => um > piece.featureUm).length;
+  return PROCESS.perLevel ** Math.max(0, level - requiredLevel);
+}
+
+/**
+ * What the processor gets from the eras before it: the process from Era 1;
+ * for saves that reached the processor before Era 1 existed, their wafer.
+ */
+export function pieceBonus(results: EraResults): { multiplier: number; from: 'process' | 'wafer' | null } {
+  const process = readProcess(results);
+  if (process) return { multiplier: processBonus(process), from: 'process' };
+  const wafer = readWafer(results);
+  if (wafer) return { multiplier: waferBonus(wafer), from: 'wafer' };
+  return { multiplier: 1, from: null };
 }

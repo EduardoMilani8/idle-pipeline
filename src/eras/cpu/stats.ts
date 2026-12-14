@@ -26,8 +26,10 @@ export interface CpuStats extends EraStats {
   memMissRate: number;
   /** Everything else that multiplies production (data width, the wafer…). */
   multiplier: Decimal;
-  /** The wafer brought from Era 0 (part of `multiplier`): 1 with the minimum wafer. */
-  waferBonus: number;
+  /** The piece brought from an earlier era (part of `multiplier`): 1 with the minimum piece. */
+  pieceBonus: number;
+  /** Which piece: the process from Era 1, or the wafer for saves that skipped it. */
+  pieceBonusFrom: 'process' | 'wafer' | null;
 
   // Derived by deriveCpuStats():
   /** Cycles the CPU waits for each memory access. */
@@ -48,7 +50,8 @@ export function baseCpuStats(): CpuStats {
     memLatencySeconds: 0,
     memMissRate: 1,
     multiplier: ONE,
-    waferBonus: 1,
+    pieceBonus: 1,
+    pieceBonusFrom: null,
     waitCycles: 0,
     memEfficiency: 1,
   };

@@ -16,8 +16,8 @@
     { label: t.datasheet.latency, value: formatUnit(stats.memLatencySeconds * 1e6, 'µs', { round: true }) },
     { label: t.datasheet.waitCycles, value: formatSmall(stats.waitCycles) },
     { label: t.datasheet.efficiency, value: formatPercent(stats.memEfficiency) },
-    { label: t.datasheet.width, value: `×${formatNumber(stats.multiplier.div(stats.waferBonus), { round: true })}` },
-    { label: t.datasheet.wafer, value: `×${formatDecimal(stats.waferBonus)}` },
+    { label: t.datasheet.width, value: `×${formatNumber(stats.multiplier.div(stats.pieceBonus), { round: true })}` },
+    { label: stats.pieceBonusFrom === 'wafer' ? t.datasheet.wafer : t.datasheet.process, value: `×${formatDecimal(stats.pieceBonus)}` },
   ]);
 </script>
 

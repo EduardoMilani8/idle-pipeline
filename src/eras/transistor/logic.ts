@@ -4,11 +4,12 @@ import { OFFLINE_CAP_SECONDS } from '../../core/constants';
 import { D, ZERO } from '../../core/decimal';
 import type { EraLogic, EraResults, UpgradeDef } from '../../core/era';
 import { getLevel, type GameState } from '../../core/state';
+import { ERA_IDS } from '../ids';
 import { readWafer, waferInFab } from '../pieces';
 import { MASKS, TRANSISTOR_BALANCE, type TransistorBalance } from './balance';
 import type { TransistorStats } from './stats';
 
-export const TRANSISTOR_ERA_ID = 'transistor';
+export const TRANSISTOR_ERA_ID = ERA_IDS.transistor;
 
 export const TRANSISTOR = {
   shutter: 'transistor.obturador',

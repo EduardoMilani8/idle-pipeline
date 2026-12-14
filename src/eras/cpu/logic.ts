@@ -3,10 +3,11 @@
 import type { EraLogic, EraResults, UpgradeDef } from '../../core/era';
 import { getLevel, hasFlag, setFlag, type GameState } from '../../core/state';
 import { CPU_BALANCE, type CpuBalance } from './balance';
-import { readWafer, waferBonus } from '../pieces';
+import { ERA_IDS } from '../ids';
+import { pieceBonus } from '../pieces';
 import { baseCpuStats, deriveCpuStats, type CpuStats } from './stats';
 
-export const CPU_ERA_ID = 'cpu';
+export const CPU_ERA_ID = ERA_IDS.cpu;
 
 export const CPU = {
   oscillator: 'cpu.oscillator',
@@ -133,23 +134,25 @@ export function createCpuLogic(b: CpuBalance = CPU_BALANCE): EraLogic<CpuStats> 
     id: CPU_ERA_ID,
     upgrades,
 
-    // `inputs` holds the pieces of earlier eras: the wafer from Era 0
-    // multiplies everything (more nines, bigger wafer).
+    // `inputs` holds the pieces of earlier eras: the process from Era 1
+    // multiplies everything (each lens beyond 3 µm). Saves that reached the
+    // processor before Era 1 existed count their wafer instead.
     computeStats(state: GameState, inputs: EraResults): CpuStats {
       const ipc =
         at(b.pipeline.ipc, getLevel(state, CPU.pipeline)) *
         at(b.predictor.ipcMultiplier, getLevel(state, CPU.predictor)) *
         at(b.superscalar.ipcMultiplier, getLevel(state, CPU.superscalar));
       const base = baseCpuStats();
-      const wafer = waferBonus(readWafer(inputs));
+      const bonus = pieceBonus(inputs);
       return deriveCpuStats({
         ...base,
         clockHz: clockHz(state, b),
         ipc,
         memAccessesPerInstruction: at(b.registers.accessesPerInstruction, getLevel(state, CPU.registers)),
         memLatencySeconds: b.memoryLatencySeconds,
-        multiplier: base.multiplier.mul(b.width.multiplierPerLevel ** getLevel(state, CPU.width)).mul(wafer),
-        waferBonus: wafer,
+        multiplier: base.multiplier.mul(b.width.multiplierPerLevel ** getLevel(state, CPU.width)).mul(bonus.multiplier),
+        pieceBonus: bonus.multiplier,
+        pieceBonusFrom: bonus.from,
       });
     },
 
