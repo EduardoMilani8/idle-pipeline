@@ -17,6 +17,10 @@ import {
   TRANSISTOR,
 } from '../eras/transistor/logic';
 import type { TransistorStats } from '../eras/transistor/stats';
+import { MEMORIA_BALANCE, type MemoriaBalance } from '../eras/memoria/balance';
+import { createMemoriaLogic, MEMORIA, MEMORIA_FLAGS } from '../eras/memoria/logic';
+import type { MemoriaStats } from '../eras/memoria/stats';
+import { upgradeCost } from '../core/engine';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -116,5 +120,43 @@ export function cpuSetup(balance: CpuBalance = CPU_BALANCE): EraSimSetup {
   };
 }
 
+export function memoriaSetup(balance: MemoriaBalance = MEMORIA_BALANCE): EraSimSetup {
+  const logic = createMemoriaLogic(balance);
+  const goalPieces = [MEMORIA.cache('l1'), MEMORIA.cache('l2'), MEMORIA.cache('l3'), MEMORIA.ways, MEMORIA.prefetcher];
+  return {
+    id: 'memoria',
+    label: 'Era 3 · Memória',
+    logic,
+    goals: ERA_GOALS,
+    isDone: (state) => hasFlag(state, MEMORIA_FLAGS.complete),
+    // Chase the requirement like a player: build the L1, L2 and L3, then
+    // whichever piece cuts the average access time the most for its cost.
+    goalUpgrades(state) {
+      if (getLevel(state, MEMORIA.controller) === 0) return [];
+      for (const cache of ['l1', 'l2', 'l3'] as const) {
+        if (getLevel(state, MEMORIA.cache(cache)) === 0) return [MEMORIA.cache(cache)];
+      }
+      const now = (logic.computeStats(state, state.results) as MemoriaStats).averageCycles;
+      let best: { id: string; value: number } | null = null;
+      for (const id of goalPieces) {
+        const def = logic.upgrades.find((u) => u.id === id)!;
+        const level = getLevel(state, id);
+        if (level >= def.maxLevel || !def.isAvailable(state)) continue;
+        const after = { ...state, levels: { ...state.levels, [id]: level + 1 } };
+        const gain = now - (logic.computeStats(after, after.results) as MemoriaStats).averageCycles;
+        const value = gain / upgradeCost(def, level).toNumber();
+        if (gain > 0 && (!best || value > best.value)) best = { id, value };
+      }
+      return best ? [best.id] : [];
+    },
+    detail(stats) {
+      const s = stats as MemoriaStats;
+      const kb = (k: number) => (k === 0 ? '—' : k >= 1024 ? `${k / 1024}M` : `${k}K`);
+      return `${formatHz(s.clockHz).padStart(9)}  médio ${s.averageCycles.toFixed(2).padStart(6)} cic  ${s.bottleneck.padEnd(3)}  L1 ${kb(s.cacheKb.l1).padStart(3)} L2 ${kb(s.cacheKb.l2).padStart(3)} L3 ${kb(s.cacheKb.l3).padStart(3)}  ${s.ways}v`;
+    },
+    formatAmount: (value) => formatNumber(value) + ' B',
+  };
+}
+
 /** Every simulated era, in route order. */
-export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup()];
+export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup(), memoriaSetup()];

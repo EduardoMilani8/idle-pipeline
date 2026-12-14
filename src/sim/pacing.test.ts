@@ -5,7 +5,10 @@ import { CPU } from '../eras/cpu/logic';
 import { STATIONS } from '../eras/materia/balance';
 import { MATERIA } from '../eras/materia/logic';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
-import { cpuSetup, materiaSetup, SIM_ERAS, transistorSetup } from './eras';
+import { MEMORIA } from '../eras/memoria/logic';
+import type { MemoriaStats } from '../eras/memoria/stats';
+import { computeStats } from '../core/engine';
+import { cpuSetup, materiaSetup, memoriaSetup, SIM_ERAS, transistorSetup } from './eras';
 import { checkGoals, simulateEra } from './pacing';
 
 describe.each(SIM_ERAS().map((setup) => [setup.label, setup] as const))('%s pacing (same as `npm run sim`)', (_label, setup) => {
@@ -72,5 +75,27 @@ describe('Era 2 · Processador, in detail', () => {
 
   it('starts with the oscillator, bought by clicking', () => {
     expect(result.rows[0].upgradeId).toBe(CPU.oscillator);
+  });
+});
+
+describe('Era 3 · Memória, in detail', () => {
+  const setup = memoriaSetup();
+  const result = simulateEra(setup);
+  const first = (id: string) => result.rows.find((row) => row.upgradeId === id);
+
+  it('starts with the memory controller, bought by carrying words by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(MEMORIA.controller);
+  });
+
+  it('builds the hierarchy along the era: L1 first, then L2, then L3', () => {
+    expect(first(MEMORIA.cache('l1'))!.time).toBeLessThan(60);
+    expect(first(MEMORIA.cache('l2'))!.time).toBeLessThan(first(MEMORIA.cache('l3'))!.time);
+    expect(first(MEMORIA.cache('l3'))!.time).toBeGreaterThan(result.doneSeconds! * 0.4);
+    for (const id of [MEMORIA.ways, MEMORIA.prefetcher, MEMORIA.channels]) expect(first(id), id).toBeDefined();
+  });
+
+  it('ends with the RAM hidden: the L1 is where the time goes', () => {
+    const stats = computeStats(result.finalState, [setup.logic]) as MemoriaStats;
+    expect(stats.bottleneck).toBe('l1');
   });
 });

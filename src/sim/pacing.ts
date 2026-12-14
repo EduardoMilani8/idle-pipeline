@@ -136,9 +136,10 @@ export function simulateEra(setup: EraSimSetup, options: PacingOptions = {}): Pa
   const clicksPerSecond = options.clicksPerSecond ?? 4;
   const maxSeconds = options.maxSeconds ?? 4 * 60 * 60;
   const eras = [setup.logic];
-  const clickRate = D(clicksPerSecond * CLICK_GAIN);
 
   const state = createInitialState(0, setup.id);
+  // What a click gives by hand: 1 by default, a whole word in the memory era.
+  const clickRate = D(clicksPerSecond * (setup.logic.clickBase?.(state, state.results) ?? CLICK_GAIN));
   updateProgress(state, eras);
 
   const rows: PurchaseRow[] = [];
