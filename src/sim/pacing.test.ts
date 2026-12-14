@@ -8,7 +8,9 @@ import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { MEMORIA } from '../eras/memoria/logic';
 import type { MemoriaStats } from '../eras/memoria/stats';
 import { computeStats } from '../core/engine';
-import { cpuSetup, materiaSetup, memoriaSetup, SIM_ERAS, transistorSetup } from './eras';
+import { COMPUTADOR } from '../eras/computador/logic';
+import type { ComputadorStats } from '../eras/computador/stats';
+import { computadorSetup, cpuSetup, materiaSetup, memoriaSetup, SIM_ERAS, transistorSetup } from './eras';
 import { checkGoals, simulateEra } from './pacing';
 
 describe.each(SIM_ERAS().map((setup) => [setup.label, setup] as const))('%s pacing (same as `npm run sim`)', (_label, setup) => {
@@ -97,5 +99,34 @@ describe('Era 3 · Memória, in detail', () => {
   it('ends with the RAM hidden: the L1 is where the time goes', () => {
     const stats = computeStats(result.finalState, [setup.logic]) as MemoriaStats;
     expect(stats.bottleneck).toBe('l1');
+  });
+});
+
+describe('Era 4 · Computador, in detail', () => {
+  const setup = computadorSetup();
+  const result = simulateEra(setup);
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+
+  it('starts with the batch monitor, bought by typing commands by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(COMPUTADOR.monitor);
+  });
+
+  it('goes through every level of the operating system along the era, and the disks later', () => {
+    const os = bought(COMPUTADOR.os);
+    expect(os).toHaveLength(3);
+    expect(os[0].time).toBeLessThan(result.doneSeconds! * 0.2);
+    expect(os[2].time).toBeLessThan(result.doneSeconds! * 0.7);
+    expect(bought(COMPUTADOR.disk).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('shows Wirth\u2019s law: some new programs leave fewer of them in memory, and RAM brings them back', () => {
+    const fewer = result.rows.filter((row, i) => row.upgradeId === COMPUTADOR.programs && i > 0 && row.detail.includes(' n  1/'));
+    expect(fewer.length).toBeGreaterThan(0);
+    expect(bought(COMPUTADOR.ram).length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('ends with the CPU busy most of the time', () => {
+    const stats = computeStats(result.finalState, [setup.logic]) as ComputadorStats;
+    expect(stats.utilization).toBeGreaterThanOrEqual(0.9);
   });
 });

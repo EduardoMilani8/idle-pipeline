@@ -21,6 +21,9 @@ import { MEMORIA_BALANCE, type MemoriaBalance } from '../eras/memoria/balance';
 import { createMemoriaLogic, MEMORIA, MEMORIA_FLAGS } from '../eras/memoria/logic';
 import type { MemoriaStats } from '../eras/memoria/stats';
 import { upgradeCost } from '../core/engine';
+import { COMPUTADOR_BALANCE, type ComputadorBalance } from '../eras/computador/balance';
+import { COMPUTADOR, COMPUTADOR_FLAGS, createComputadorLogic } from '../eras/computador/logic';
+import type { ComputadorStats } from '../eras/computador/stats';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -158,5 +161,42 @@ export function memoriaSetup(balance: MemoriaBalance = MEMORIA_BALANCE): EraSimS
   };
 }
 
+export function computadorSetup(balance: ComputadorBalance = COMPUTADOR_BALANCE): EraSimSetup {
+  const logic = createComputadorLogic(balance);
+  const helpers = [COMPUTADOR.os, COMPUTADOR.disk, COMPUTADOR.ram];
+  return {
+    id: 'computador',
+    label: 'Era 4 · Computador',
+    logic,
+    goals: ERA_GOALS,
+    lookaheadPairs: true,
+    isDone: (state) => hasFlag(state, COMPUTADOR_FLAGS.complete),
+    // Chase the requirement like a player: install up to the compiler, then
+    // whichever piece raises the CPU utilization the most for its cost.
+    goalUpgrades(state) {
+      if (getLevel(state, COMPUTADOR.monitor) === 0) return [];
+      if (getLevel(state, COMPUTADOR.programs) < balance.complete.compilerLevel) return [COMPUTADOR.programs];
+      const now = (logic.computeStats(state, state.results) as ComputadorStats).utilization;
+      if (now >= balance.complete.minUtilization) return [];
+      let best: { id: string; value: number } | null = null;
+      for (const id of helpers) {
+        const def = logic.upgrades.find((u) => u.id === id)!;
+        const level = getLevel(state, id);
+        if (level >= def.maxLevel) continue;
+        const after = { ...state, levels: { ...state.levels, [id]: level + 1 } };
+        const gain = (logic.computeStats(after, after.results) as ComputadorStats).utilization - now;
+        const value = gain / upgradeCost(def, level).toNumber();
+        if (gain > 0 && (!best || value > best.value)) best = { id, value };
+      }
+      return best ? [best.id] : [];
+    },
+    detail(stats) {
+      const s = stats as ComputadorStats;
+      return `prog ${String(s.programLevel).padStart(2)}  n ${String(s.programs).padStart(2)}/${String(s.maxPrograms).padStart(2)}  p ${s.waitShare.toFixed(2)}  uso ${formatPercent(s.utilization).padStart(4)}  RAM ${s.ramKb >= 1024 ? `${Math.round(s.ramKb / 1024)}M` : `${s.ramKb}K`}`;
+    },
+    formatAmount: (value) => formatNumber(value),
+  };
+}
+
 /** Every simulated era, in route order. */
-export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup(), memoriaSetup()];
+export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup(), memoriaSetup(), computadorSetup()];

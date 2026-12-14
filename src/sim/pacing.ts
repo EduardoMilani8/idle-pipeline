@@ -46,6 +46,12 @@ export interface EraSimSetup {
   score?(stats: EraStats): number;
   /** Extra column of the report table. */
   detail?(stats: EraStats): string;
+  /**
+   * Also weigh buying two pieces together, for eras where two pieces only pay
+   * off as a pair (the operating system lets more programs run, the RAM lets
+   * them fit). Off by default: the tuned eras were balanced without it.
+   */
+  lookaheadPairs?: boolean;
   /** How the era's currency reads ("1,25 M", "3,4 kg"). */
   formatAmount(value: Decimal): string;
 }
@@ -116,6 +122,21 @@ function chooseNext(state: GameState, setup: EraSimSetup, eras: readonly AnyEraL
     if (ratio > bestRatio) {
       bestRatio = ratio;
       greedy = candidate;
+    }
+  }
+
+  // Two pieces that only pay off together: weigh the pair, buy the cheaper one first.
+  if (setup.lookaheadPairs) {
+    for (let i = 0; i < buyable.length; i++) {
+      for (let j = i + 1; j < buyable.length; j++) {
+        const [a, b] = [buyable[i], buyable[j]];
+        const trial: GameState = { ...state, levels: { ...state.levels, [a.def.id]: a.level + 1, [b.def.id]: b.level + 1 } };
+        const ratio = (scoreOf(setup, computeStats(trial, eras)) - current) / a.cost.add(b.cost).toNumber();
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          greedy = a.cost.lte(b.cost) ? a : b;
+        }
+      }
     }
   }
 
