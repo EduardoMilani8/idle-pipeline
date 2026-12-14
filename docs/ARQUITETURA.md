@@ -24,6 +24,7 @@ src/
     pieces.ts           as peças congeladas: o que uma era entrega e quanto vale nas seguintes
     materia/            Era 0, Matéria-prima (mesma estrutura da cpu/, mais layout.ts e motion.ts)
     transistor/         Era 1, Transistor (MaskSchematic.svelte desenha os circuitos)
+    memoria/            Era 3, Memória (v0.4, em construção)
     cpu/                Era 2, Processador
       balance.ts   TODOS os números da era
       stats.ts     a fórmula de produção (IPS) e os números da CPU (CpuStats)
@@ -455,7 +456,7 @@ As regras do wafer ficam em `pieces.ts`, fora das duas eras. Assim a CPU não im
 - `game.test.ts`: um jogo novo começa na Era 0, à mão; com o wafer pronto, `advance()` leva ao Processador, zera a moeda, guarda o wafer e salva na hora.
 - Ponta a ponta: do mercado à tela, "ainda não", e de novo até o Processador, conferindo o save.
 
-## 21. Era 1: fotolitografia (v0.3)
+## 20. Era 1: fotolitografia (v0.3)
 
 As regras ficam em `eras/transistor/` (`balance.ts`, `stats.ts`, `logic.ts`), com testes em `logic.test.ts`. A tela vem na etapa 2.
 
@@ -530,6 +531,53 @@ O card de uma máscara no mercado avisa quando ela ainda não compensa ("→ Som
 
 Com a Era 1 registrada entre a Era 0 e o Processador, o "Primeiro wafer" passou a levar ao Transistor. A tela da transição mostra o efeito do wafer na sala amarela ("defeitos ×0,8, cópias ×1"), calculado por `waferInFab` em `pieces.ts`.
 
+## 21. O Tape-out e a Era 3, Memória (v0.4)
+
+### O Tape-out (`cpu/logic.ts`)
+
+O Processador ganhou uma saída de verdade. Ela fica pronta no **memory wall**, quando a eficiência da memória cai abaixo de 40% (o marcador `cpu.complete`, o mesmo que antes abria "Em breve: Cache"). A peça congelada é o processador como ele está: `{ clockHz, ipc, widthBits, extraClockLevels }`.
+
+`extraClockLevels` conta os níveis de clock comprados **depois** do wall. Para saber onde o wall começa para *este* processador (com os registradores e o pipeline dele), `wallClockLevel` refaz a conta da eficiência para cada nível de clock, do 0 para cima, e para no primeiro abaixo de 40%. É uma busca linear simples, como um `for` em Go sobre os níveis.
+
+### A fórmula da Era 3 (`memoria/`)
+
+```
+produção     = canais × bytes por palavra × clock ÷ tempo médio de acesso (ciclos)
+tempo médio  = L1 + erros do L1 × (L2 + erros do L2 × (L3 + erros do L3 × RAM))
+```
+
+É o **tempo médio de acesso** (AMAT) dos livros de arquitetura. Cada nível soma a latência dele para os acessos que chegam até ele (`share` nas estatísticas). A soma das fatias é o tempo médio, e a maior fatia é onde o tempo vai (`bottleneck`).
+
+- **Os caches** respondem em ciclos (L1: 1, L2: 4, L3: 12), então ficam mais rápidos com o **Clock da memória**, a peça sem fim.
+- **A RAM não acompanha:** a latência dela em ciclos cresce com o clock, mas mais devagar (clock^0,25). Na vida real a DRAM melhorou uns 7% por ano, e as CPUs uns 50%. Quanto mais clock, maior a fatia da RAM. É o memory wall de novo, e desta vez o jogador tem as ferramentas para derrubá-lo.
+- **Os erros seguem a regra da raiz quadrada:** um cache 4 vezes maior erra a metade. Os erros do L1 se dividem nos **"3 Cs"**: de capacidade (caem com o tamanho), de conflito (caem com a associatividade, pela metade a cada dobra de vias) e frios (caem com o prefetcher).
+- **Canais** atendem pedidos ao mesmo tempo (×2, ×4), e a palavra tem a largura do processador do Tape-out (64 bits = 8 bytes). Cada clique à mão ("tu és o barramento") leva uma palavra inteira: o `clickBase` da era, uma novidade do núcleo para eras em que um clique não vale 1.
+- **O processador do Tape-out** vale ×1,25 por nível de clock comprado depois do wall (`tapeoutInMemory` em `pieces.ts`), como os noves do wafer e as lentes.
+
+**É diferente das outras eras:** na Era 0 só a estação mais lenta importa (um mínimo); na Era 1 há um tamanho ótimo de circuito; aqui o tempo é uma **soma**, então toda melhoria ajuda, mas a fatia maior ajuda muito mais. E comprar clock piora o tempo médio, mesmo aumentando a produção: a tensão da era.
+
+**Fim (v0.4):** com o L3 construído e o tempo médio até 1,5 ciclo, a hierarquia esconde a RAM. Aparecem o card "?" e "Em breve: Computador". A transição "Primeiro boot" fica para a v0.5.
+
+### Balanceamento
+
+A física (latências e taxas de erro) foi ajustada à mão para o requisito ser alcançável com uma hierarquia boa num clock de MHz. Com tudo no máximo, o tempo médio fica perto de 1,24 ciclo mais a fatia da RAM. Os custos saíram da busca aleatória com refinamento, com algumas exigências de formato: o L1 no primeiro minuto, a associatividade antes da metade da era, o prefetcher antes de 70%, o L3 na segunda metade, os caches mais longe custando mais. Depois veio uma grade de valores redondos, como na Era 1.
+
+| | Valor final |
+|---|---|
+| Clock da memória | 1 Hz, ×2,2 por nível; custo 35, ×2,55 |
+| L1 / L2 / L3 | custo 40 / 120 k / 4 M; ×12 / ×13 / ×12,5 por nível |
+| Associatividade | 200 k, ×130 |
+| Prefetcher | 30 M, ×16 |
+| Canais | 1,5 k, ×1.500 |
+
+| Meta | Resultado |
+|---|---|
+| primeira compra < 10 s | **2,5 s** (o Controlador, com 10 palavras à mão) |
+| nenhuma espera > 90 s | **52 s** no máximo |
+| era em 15–20 min | **17,5 min**, 46 compras |
+
+O ritmo: o gargalo começa na RAM, o L1 chega aos 30 s, o L2 aos 5 min, a associatividade aos 7, o L3 e o prefetcher entre 10 e 12 min. O tempo médio sobe a cada compra de clock e desce a cada cache. No fim, a maior fatia é o próprio L1: a hierarquia escondeu a RAM.
+
 ## 22. Decisões combinadas
 
 | Decisão | Escolha |
@@ -552,3 +600,7 @@ Com a Era 1 registrada entre a Era 0 e o Processador, o "Primeiro wafer" passou 
 | Era 1 | tamanho do circuito × rendimento; o stepper usa sozinho a máscara que mais rende |
 | O wafer da Era 0 | vale na Era 1 (pureza → defeitos, diâmetro → cópias); o Processador recebe a peça da Era 1, e quem já está nele mantém o bônus do wafer |
 | A peça da Era 1 | o processo (µm): ×1,25 no Processador por lente além de 3 µm |
+| Tape-out | no memory wall (eficiência < 40%); o "?" continua como aviso aos 60% |
+| A peça da Era 2 | o processador: a largura dá o tamanho da palavra, e cada nível de clock depois do wall vale ×1,25 na Era 3 |
+| Era 3 | tempo médio de acesso (soma por nível), Clock da memória sem fim, caches L1–L3, os "3 Cs"; moeda em bytes |
+| Fim da Era 3 na v0.4 | L3 e tempo médio ≤ 1,5 ciclo → "Em breve: Computador" |
