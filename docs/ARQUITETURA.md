@@ -511,6 +511,13 @@ A sala amarela tem quatro partes, com as posições em `transistor/layout.ts`:
 
 O card de uma máscara no mercado avisa quando ela ainda não compensa ("→ Somador de 4 bits: limpa a sala antes"), usando a mesma conta do `bestMask`.
 
+### Animação (etapa 3, `transistor/motion.ts`)
+
+- **A luz pisca no ritmo real da lâmpada** enquanto dá para ver (1 exposição/s, 1,75/s…), com o limite de 0,3 s entre flashes. A lâmpada, os dois cones de luz e o campo no wafer piscam juntos, porque as animações criadas no mesmo update começam no mesmo instante.
+- **O stepper anda pelo wafer em serpentina**, como os de verdade: uma linha da esquerda para a direita, a seguinte da direita para a esquerda (`stepperPath`). Cada flash expõe um **campo** de chips, e o lado do campo é ~√(cópias por exposição), de 1 a 4. Com a lente de 3 µm (11 cópias), o campo cobre 3 × 3 chips. A animação é uma lista de posições com `easing: steps(1, end)`, que faz o campo **pular** de uma posição para a outra em vez de deslizar.
+- A poeira flutua, cada partícula com o seu tempo, e o clique vira a alavanca do interruptor e acende a luz uma vez.
+- **Por que as animações não reiniciam a cada tick:** o `game.stats` só é recalculado quando muda algo que o `computeStats` lê (os níveis e as peças), e não a cada tick, porque o saldo não entra na fórmula. Como o Svelte rastreia exatamente o que cada `$derived` lê, os quadros-chave ficam os mesmos objetos entre compras, e as animações seguem sem recomeçar. Lembra um índice num banco de dados: só o que depende da coluna alterada é recalculado.
+
 Com a Era 1 registrada entre a Era 0 e o Processador, o "Primeiro wafer" passou a levar ao Transistor. A tela da transição mostra o efeito do wafer na sala amarela ("defeitos ×0,8, cópias ×1"), calculado por `waferInFab` em `pieces.ts`.
 
 ## 22. Decisões combinadas
