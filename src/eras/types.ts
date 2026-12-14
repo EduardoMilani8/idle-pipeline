@@ -118,9 +118,9 @@ export interface EraTransitionView<S extends EraStats = EraStats> {
   effect: string;
   body: string;
   /** What the player takes along, from the current stats ("wafer de 300 mm"). */
-  piece(stats: S): string[];
+  piece(stats: S, state: GameState): string[];
   /** What it is worth in the next era ("bônus no Processador: produção ×1,25"). */
-  bonus(stats: S): string;
+  bonus(stats: S, state: GameState): string;
   /** Why staying a bit longer can pay off. */
   later: string;
   confirm: string;

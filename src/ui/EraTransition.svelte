@@ -7,16 +7,18 @@
   import { t } from '../i18n';
   import type { AnyEraModule } from '../eras/types';
   import type { EraStats } from '../core/era';
+  import type { GameState } from '../core/state';
   import Overlay from './Overlay.svelte';
 
   interface Props {
     era: AnyEraModule;
     stats: EraStats;
+    state: GameState;
     onconfirm: () => void;
     onlater: () => void;
   }
 
-  let { era, stats, onconfirm, onlater }: Props = $props();
+  let { era, stats, state: gameState, onconfirm, onlater }: Props = $props();
   const view = $derived(era.transitionView!);
 </script>
 
@@ -29,11 +31,11 @@
 
       <h3>{t.transition.piece}</h3>
       <ul>
-        {#each view.piece(stats) as line (line)}
+        {#each view.piece(stats, gameState) as line (line)}
           <li>{line}</li>
         {/each}
       </ul>
-      <p class="bonus">{view.bonus(stats)}</p>
+      <p class="bonus">{view.bonus(stats, gameState)}</p>
     </div>
     {#if view.Preview}
       <div class="previa"><view.Preview {stats} /></div>

@@ -135,6 +135,12 @@ export const ptBR = {
 
   /** Era 3: the memory hierarchy, cut in rubylith on the light table. */
   memoria: {
+    teaser: {
+      effect: 'a memória é rápida, mas esquece tudo quando desliga…',
+      title: 'Em breve: Computador',
+      body: 'A hierarquia esconde a RAM: a CPU quase não espera mais. Mas ao desligar, tudo o que estava na memória se perde, e os programas grandes não cabem nela. Falta um lugar para guardar os dados e um jeito de ligar a máquina e carregar os programas: o primeiro boot.',
+      previewCaption: 'liga, carrega, roda',
+    },
     eraName: 'Memória',
     ariaLabel:
       'A mesa de luz: a tua CPU embaixo do filme, e a hierarquia de memória recortada em rubylith, do cache L1, pequeno e perto, até a RAM, grande e longe. Embaixo, o tempo médio de acesso dividido por nível',
@@ -397,6 +403,19 @@ export const ptBR = {
       confirm: 'Seguir para o Processador',
       cover: 'sala amarela',
       previewAria: (um: string) => `O chip da ULA, num processo de ${um} µm`,
+    },
+    cpu: {
+      name: 'Tape-out',
+      effect: 'o projeto vai para a fábrica',
+      body: 'Teu processador ficou tão rápido que passa a maior parte do tempo esperando a memória. O desenho está pronto: é hora do tape-out, quando o projeto vai para a fábrica. Daqui em diante, o trabalho é outro: construir, em volta da CPU, uma memória que acompanhe ela.',
+      processor: (hz: string, ipc: string, bits: number) => `processador de ${hz}, IPC ${ipc}, ${bits} bits`,
+      extra: (n: number) =>
+        n === 0 ? 'no limite do memory wall' : n === 1 ? '1 nível de clock depois do memory wall' : `${n} níveis de clock depois do memory wall`,
+      bonus: (bytes: number, multiplier: string) => `na Era 3: palavra de ${bytes} bytes, produção ×${multiplier}`,
+      later: 'Ficar mais um pouco vale a pena: cada nível de clock depois do memory wall vira ×1,25 de produção na Era 3.',
+      confirm: 'Seguir para a Memória',
+      eraName: 'Processador',
+      cover: 'papel milimetrado',
     },
   },
 

@@ -88,7 +88,7 @@ test('coming back after 3 hours prints the report, capped at 2 hours', async ({ 
   await expect(report).toBeHidden();
 });
 
-test('the "?" card and the coming-soon screen at the end of the processor era', async ({ page }) => {
+test('the processor at the memory wall: the Tape-out takes the place of "Em breve: Cache"', async ({ page }) => {
   const all = { 'cpu.oscillator': 1, 'cpu.pipeline': 4, 'cpu.width': 4, 'cpu.registers': 5, 'cpu.predictor': 2, 'cpu.superscalar': 2 };
   await seedSave(page, {
     levels: { ...all, 'cpu.clock': 33 },
@@ -96,10 +96,45 @@ test('the "?" card and the coming-soon screen at the end of the processor era', 
     flags: { 'cpu.registersRevealed': true },
   });
   await page.goto('./');
-  // Loading the save crosses both thresholds and finds every piece bought: one screen.
-  const screen = page.getByRole('dialog', { name: 'Em breve: Cache' });
+  const tab = page.getByRole('button', { name: /Abrir o mercado/ });
+  await expect(tab).toHaveAccessibleName(/Tape-out: pronto para seguir/);
+  await expect(page.getByRole('dialog', { name: 'Em breve: Cache' })).toHaveCount(0);
+
+  await tab.click();
+  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way
+  await page.getByRole('button', { name: /Ver o Tape-out/ }).click();
+  const screen = page.getByRole('dialog', { name: 'Tape-out' });
+  await expect(screen).toContainText('processador de 5,44 MHz');
+  await expect(screen).toContainText('64 bits');
+  await expect(screen).toContainText('no limite do memory wall');
+  await expect(screen).toContainText('na Era 3: palavra de 8 bytes, produção ×1');
+  await page.getByRole('button', { name: 'Seguir para a Memória' }).click();
+
+  await expect(page.getByText('tu és o barramento:')).toBeVisible();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
+  expect(saved.era).toBe('memoria');
+  expect(saved.results.cpu).toMatchObject({ widthBits: 64, extraClockLevels: 0 });
+});
+
+test('the end of the memory era: the "?" card and "Em breve: Computador"', async ({ page }) => {
+  await seedEraSave(page, {
+    era: 'memoria',
+    levels: {
+      'memoria.controlador': 1,
+      'memoria.clock': 20,
+      'memoria.l1': 7,
+      'memoria.l2': 7,
+      'memoria.l3': 6,
+      'memoria.vias': 3,
+      'memoria.prefetcher': 3,
+    },
+    results: { cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 } },
+  });
+  await page.goto('./');
+  // The hierarchy hides the RAM: one screen, once.
+  const screen = page.getByRole('dialog', { name: 'Em breve: Computador' });
   await expect(screen).toBeVisible();
-  await expect(screen).toContainText('Era 2 completa');
+  await expect(screen).toContainText('Era 3 completa');
   await screen.getByRole('button', { name: 'Continuar' }).click();
   await expect(screen).toBeHidden();
 
@@ -249,7 +284,8 @@ test('the integrated circuit: from the yellow room to the processor, taking the 
   expect(saved.results.transistor).toEqual({ featureUm: 1.5 });
 });
 
-test('the whole route so far: sand → yellow room → processor, by hand and through both screens', async ({ page }) => {
+test('the whole route so far: sand → yellow room → processor → memory, by hand and through every screen', async ({ page }) => {
+  test.setTimeout(60_000); // three eras by hand and three transitions
   // ?debug exposes the game, to skip the waiting between the hand-made starts
   await page.goto('./?debug');
   type DebugGame = { state: { levels: Record<string, number> } };
@@ -281,11 +317,28 @@ test('the whole route so far: sand → yellow room → processor, by hand and th
   await expect(page.getByRole('dialog', { name: 'Circuito integrado' })).toContainText('bônus no Processador: produção ×1');
   await page.getByRole('button', { name: 'Seguir para o Processador' }).click();
 
-  // Era 2, by hand
+  // Era 2, by hand, then the Tape-out at the memory wall
   await expect(page.getByText('tu é o clock:')).toBeVisible();
+  const crystal = page.getByRole('button', { name: /Bater o clock/ });
+  for (let i = 0; i < 10; i++) await crystal.click();
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Oscilador/ }).click();
+  await page.keyboard.press('Escape');
+  await setLevels({ 'cpu.clock': 33, 'cpu.width': 4, 'cpu.registers': 5, 'cpu.pipeline': 4, 'cpu.predictor': 2, 'cpu.superscalar': 2 });
+  // The memory wall is recorded on loading and on purchases (levels only change there in a real game).
+  await page.evaluate(() => (window as unknown as { __game: { save(): void } }).__game.save());
+  await page.reload();
+  await market.click();
+  await page.getByRole('button', { name: /Ver o Tape-out/ }).click();
+  await page.getByRole('button', { name: 'Seguir para a Memória' }).click();
+
+  // Era 3, by hand
+  await expect(page.getByText('tu és o barramento:')).toBeVisible();
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
-  expect(saved.era).toBe('cpu');
-  expect(saved.results).toEqual({ materia: { nines: 9, waferMm: 300 }, transistor: { featureUm: 3 } });
+  expect(saved.era).toBe('memoria');
+  expect(saved.results.materia).toEqual({ nines: 9, waferMm: 300 });
+  expect(saved.results.transistor).toEqual({ featureUm: 3 });
+  expect(saved.results.cpu).toMatchObject({ widthBits: 64, extraClockLevels: 0 });
 });
 
 test('the light table: carry words by hand, buy the controller, see where the time goes', async ({ page }) => {

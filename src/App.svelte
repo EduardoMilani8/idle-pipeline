@@ -41,10 +41,14 @@
 
   // ---- end of an era whose next era is not built yet: when the bottleneck is
   // reached and when every piece has been bought. Each one once.
-  const teaser = $derived(era.teaser?.isTeased(game.state) ? era.teaser : null);
-  const completePending = $derived(era.isComplete(game.state) && !hasFlag(game.state, comingSoonSeenFlag(era.id)));
+  // The "?" card gives way to the way out once there is one (the Tape-out);
+  // the "coming soon" screen is only for an era whose next era is not built yet.
+  const teaser = $derived(era.teaser?.isTeased(game.state) && !game.advanceReady ? era.teaser : null);
+  const completePending = $derived(
+    !era.transitionView && era.isComplete(game.state) && !hasFlag(game.state, comingSoonSeenFlag(era.id)),
+  );
   const allBoughtPending = $derived(
-    hasFlag(game.state, allBoughtFlag(era.id)) && !hasFlag(game.state, allBoughtSeenFlag(era.id)),
+    !era.transitionView && hasFlag(game.state, allBoughtFlag(era.id)) && !hasFlag(game.state, allBoughtSeenFlag(era.id)),
   );
   const comingSoonLabel = $derived(
     completePending ? t.teaser.eraDone(era.number) : allBoughtPending ? t.teaser.allBought : null,
@@ -186,7 +190,7 @@
   {:else if activeOverlay === 'comingSoon' && era.teaser && comingSoonLabel}
     <ComingSoon teaser={era.teaser} label={comingSoonLabel} Preview={era.teaser.Preview} oncontinue={closeComingSoon} />
   {:else if activeOverlay === 'transition'}
-    <EraTransition {era} stats={game.stats} onconfirm={goOn} onlater={() => (transitionOpen = false)} />
+    <EraTransition {era} stats={game.stats} state={game.state} onconfirm={goOn} onlater={() => (transitionOpen = false)} />
   {:else if activeOverlay === 'settings'}
     <Settings
       reduceMotion={game.state.settings.reduceMotion}

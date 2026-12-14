@@ -1,18 +1,21 @@
 // The processor era as the UI sees it: rules + theme + drawing + texts.
-import { formatNumber } from '../../core/format';
+import { formatDecimal, formatHz, formatNumber } from '../../core/format';
 import { hasFlag } from '../../core/state';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
 import CacheTeaser from './CacheTeaser.svelte';
+import TapeoutPreview from './TapeoutPreview.svelte';
 import CpuDatasheet from './CpuDatasheet.svelte';
 import CpuDrawing from './CpuDrawing.svelte';
 import MiniCpu from './MiniCpu.svelte';
 import { describeUpgrade } from './describe';
+import { tapeoutInMemory } from '../pieces';
 import { CPU_FLAGS, cpuLogic } from './logic';
 import type { CpuStats } from './stats';
 import { cpuTheme } from './theme';
 
 const instructions = t.currency.instructions;
+const tapeout = t.transition.cpu;
 
 export const cpuEra: EraModule<CpuStats> = {
   ...cpuLogic,
@@ -40,6 +43,27 @@ export const cpuEra: EraModule<CpuStats> = {
   MiniView: MiniCpu,
   Datasheet: CpuDatasheet,
   describeUpgrade,
+  // The Tape-out: the processor, frozen, goes to the memory era.
+  transitionView: {
+    name: tapeout.name,
+    effect: tapeout.effect,
+    body: tapeout.body,
+    piece: (stats, state) => {
+      const piece = cpuLogic.transition!.result(state, stats);
+      return [tapeout.processor(formatHz(piece.clockHz), formatDecimal(piece.ipc, 1), piece.widthBits), tapeout.extra(piece.extraClockLevels)];
+    },
+    bonus: (stats, state) => {
+      const piece = cpuLogic.transition!.result(state, stats);
+      const inMemory = tapeoutInMemory({ clockHz: piece.clockHz, ipc: piece.ipc, widthBits: piece.widthBits, extraClockLevels: piece.extraClockLevels });
+      return tapeout.bonus(inMemory.wordBytes, formatDecimal(inMemory.bonus));
+    },
+    later: tapeout.later,
+    confirm: tapeout.confirm,
+    eraName: tapeout.eraName,
+    coverLabel: tapeout.cover,
+    Preview: TapeoutPreview,
+  },
+  // The "?" card at 60% stays as a warning, until the Tape-out is ready.
   teaser: {
     isTeased: (state) => hasFlag(state, CPU_FLAGS.cacheTeaser),
     name: t.teaser.name,

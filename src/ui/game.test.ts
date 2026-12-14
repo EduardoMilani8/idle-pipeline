@@ -137,6 +137,19 @@ describe('Game: from one era to the next', () => {
     expect(game.stats).toMatchObject({ pieceBonus: 1.25, pieceBonusFrom: 'process' });
   });
 
+  it('goes on to the memory era with the Tape-out, and keeps the processor', () => {
+    const state = createInitialState(0, 'cpu');
+    // a full processor two clock levels past the memory wall (level 33 for it)
+    state.levels = { [CPU.oscillator]: 1, [CPU.clock]: 35, [CPU.width]: 4, [CPU.registers]: 5, [CPU.pipeline]: 4, [CPU.predictor]: 2, [CPU.superscalar]: 2 };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advanceReady).toBe(true); // loading crosses the wall
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('memoria');
+    expect(game.manual).toBe(true); // "tu és o barramento"
+    expect(game.state.results.cpu).toMatchObject({ widthBits: 64, extraClockLevels: 2 });
+    expect(game.clickValue.toNumber()).toBe(8); // a 64-bit word
+  });
+
   it('jumps to any era in debug mode, with an empty balance', () => {
     const storage = memoryStorage();
     const game = new Game(storage, 0);

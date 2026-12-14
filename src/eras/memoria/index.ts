@@ -2,9 +2,11 @@
 import { formatUnit } from '../../core/format';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
+import { getLevel } from '../../core/state';
+import ComputerTeaser from './ComputerTeaser.svelte';
 import { describeUpgrade } from './describe';
 import { MEMORIA_LAYOUT } from './layout';
-import { memoriaLogic } from './logic';
+import { MEMORIA, memoriaLogic } from './logic';
 import MemoriaDatasheet from './MemoriaDatasheet.svelte';
 import MemoriaDrawing from './MemoriaDrawing.svelte';
 import MiniMemoria from './MiniMemoria.svelte';
@@ -36,4 +38,14 @@ export const memoriaEra: EraModule<MemoriaStats> = {
   MiniView: MiniMemoria,
   Datasheet: MemoriaDatasheet,
   describeUpgrade,
+  // Era 4 is not built yet: the "?" card once the L3 is cut, then "Em breve: Computador".
+  teaser: {
+    isTeased: (state) => getLevel(state, MEMORIA.cache('l3')) > 0,
+    name: t.teaser.name,
+    effect: t.memoria.teaser.effect,
+    aria: t.teaser.aria,
+    title: t.memoria.teaser.title,
+    body: t.memoria.teaser.body,
+    Preview: ComputerTeaser,
+  },
 };
