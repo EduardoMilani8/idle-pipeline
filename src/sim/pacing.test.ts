@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { CPU } from '../eras/cpu/logic';
 import { STATIONS } from '../eras/materia/balance';
 import { MATERIA } from '../eras/materia/logic';
-import { cpuSetup, materiaSetup, SIM_ERAS } from './eras';
+import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
+import { cpuSetup, materiaSetup, SIM_ERAS, transistorSetup } from './eras';
 import { checkGoals, simulateEra } from './pacing';
 
 describe.each(SIM_ERAS().map((setup) => [setup.label, setup] as const))('%s pacing (same as `npm run sim`)', (_label, setup) => {
@@ -31,6 +32,27 @@ describe('Era 0 · Matéria-prima, in detail', () => {
     const purity = bought(MATERIA.purity);
     expect(purity).toHaveLength(7);
     expect(purity[3].time).toBeLessThan(result.doneSeconds! * 0.7);
+  });
+});
+
+describe('Era 1 · Transistor, in detail', () => {
+  const result = simulateEra(transistorSetup());
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+
+  it('starts with the automatic shutter, bought by switching the light by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(TRANSISTOR.shutter);
+  });
+
+  it('goes through every mask, the 4-bit ALU only in the last part of the era', () => {
+    const masks = bought(TRANSISTOR.mask);
+    expect(masks).toHaveLength(LAST_MASK);
+    expect(masks[2].time).toBeLessThan(result.doneSeconds! * 0.25); // NOT, NAND, XOR early
+    expect(masks.at(-1)!.time).toBeGreaterThan(result.doneSeconds! * 0.7);
+  });
+
+  it('cleans the room along the era, and shrinks the transistors to at least 3 µm', () => {
+    expect(bought(TRANSISTOR.cleanroom).length).toBeGreaterThanOrEqual(4);
+    expect(bought(TRANSISTOR.lens).length).toBeGreaterThanOrEqual(3);
   });
 });
 
