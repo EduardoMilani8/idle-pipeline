@@ -22,7 +22,7 @@ src/
     types.ts            EraModule = lógica + tema + desenho + textos
     pieces.ts           as peças congeladas: o que uma era entrega e quanto vale na seguinte
     materia/            Era 0, Matéria-prima (mesma estrutura da cpu/, mais layout.ts e motion.ts)
-    transistor/         Era 1, Transistor (v0.3, em construção)
+    transistor/         Era 1, Transistor (v0.3, em construção; MaskSchematic.svelte desenha os circuitos)
     cpu/                Era 2, Processador
       balance.ts   TODOS os números da era
       stats.ts     a fórmula de produção (IPS) e os números da CPU (CpuStats)
@@ -499,6 +499,19 @@ Busca aleatória com refinamento, como nas outras eras, e depois uma grade de va
 | era em 15–20 min | **17,5 min**, 53 compras |
 
 O ritmo: NOT, NAND e XOR nos primeiros 2,5 min; cada classe de sala limpa libera a próxima máscara; a ULA chega aos 15 min. Cada lente é o salto grande (×4 de 6 para 3 µm), seguido de uma sequência rápida de lâmpadas que ficaram baratas.
+
+### A tela (etapa 2)
+
+A sala amarela tem quatro partes, com as posições em `transistor/layout.ts`:
+
+- **O stepper**, à esquerda: o interruptor e a lâmpada UV (a área do clique), o obturador (tracejado até ser comprado), a máscara com o desenho do circuito, a luz violeta atravessando a lente e o wafer no estágio. Em volta, poeira no ar, que diminui a cada classe de sala limpa.
+- **O wafer visto de cima**, no centro, com uma grade de chips que fica mais fina a cada lente (a Lei de Moore à vista). Os chips com defeito ganham um ✕, na proporção exata do rendimento. A escolha de quais chips falham usa um número pseudoaleatório fixo por chip (`noise(i)`), para os ✕ não pularem de lugar a cada tick. Antes do Obturador, cada transistor feito à mão grava um chip.
+- **A máscara em uso**, à direita, desenhada como as portas NAND de que ela é feita (`MaskSchematic.svelte`): o símbolo do transistor, NOT, NAND, depois 4, 5, 6 e 9 NANDs, quatro somadores em fila e a ULA.
+- **A gaveta de máscaras**, embaixo: cada máscara comprada com o rendimento dela agora e a próxima tracejada. A que está em uso tem a borda grossa. É aqui que dá para ver por que o stepper escolhe a máscara que escolhe.
+
+O card de uma máscara no mercado avisa quando ela ainda não compensa ("→ Somador de 4 bits: limpa a sala antes"), usando a mesma conta do `bestMask`.
+
+Com a Era 1 registrada entre a Era 0 e o Processador, o "Primeiro wafer" passou a levar ao Transistor. A tela da transição mostra o efeito do wafer na sala amarela ("defeitos ×0,8, cópias ×1"), calculado por `waferInFab` em `pieces.ts`.
 
 ## 22. Decisões combinadas
 

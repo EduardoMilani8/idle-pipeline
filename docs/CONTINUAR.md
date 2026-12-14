@@ -10,11 +10,11 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 - **Falta da v0.2:** o Eduardo testar (lista abaixo) e criar a release `v0.2.0` no GitHub.
 - **v0.3 (Era 1, Transistor) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 21). Etapas:
   1. ✅ regras da Era 1 e o simulador (17,5 min);
-  2. a tela da sala amarela;
+  2. ✅ a tela da sala amarela (a Era 1 já entra no jogo depois da Era 0);
   3. as animações;
   4. a transição "Circuito integrado", o "Primeiro wafer" levando ao Transistor e a peça da Era 1 no Processador;
   5. testes, documentação e versão 0.3.0.
-- Enquanto a etapa 2 não fica pronta, a Era 1 só existe no simulador (`npm run sim -- transistor`) e nos testes. O jogo ainda não a mostra.
+- O "Primeiro wafer" já leva à Era 1. Até a etapa 4, a Era 1 ainda não tem saída: a transição "Circuito integrado" para o Processador vem nela.
 
 ## Preparar a máquina
 
