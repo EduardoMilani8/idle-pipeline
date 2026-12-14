@@ -1,13 +1,14 @@
 // Every era with its UI (theme, drawing, texts), in route order. The UI uses
 // this; the core, the simulator and the tests use logic-registry.ts instead.
 import type { GameState } from '../core/state';
+import { computadorEra } from './computador';
 import { cpuEra } from './cpu';
 import { materiaEra } from './materia';
 import { memoriaEra } from './memoria';
 import { transistorEra } from './transistor';
 import type { AnyEraModule } from './types';
 
-export const ERA_MODULES: readonly AnyEraModule[] = [materiaEra, transistorEra, cpuEra, memoriaEra];
+export const ERA_MODULES: readonly AnyEraModule[] = [materiaEra, transistorEra, cpuEra, memoriaEra, computadorEra];
 
 /** The era being played. An unknown or empty id means the first era of the route. */
 export function currentEraModule(state: GameState): AnyEraModule {

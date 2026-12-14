@@ -3,9 +3,10 @@
 // implement EraLogic in its own folder and insert it here at its place in the
 // route (docs/design/ROTA.md).
 import type { AnyEraLogic } from '../core/era';
+import { computadorLogic } from './computador/logic';
 import { cpuLogic } from './cpu/logic';
 import { memoriaLogic } from './memoria/logic';
 import { materiaLogic } from './materia/logic';
 import { transistorLogic } from './transistor/logic';
 
-export const ERA_LOGICS: readonly AnyEraLogic[] = [materiaLogic, transistorLogic, cpuLogic, memoriaLogic];
+export const ERA_LOGICS: readonly AnyEraLogic[] = [materiaLogic, transistorLogic, cpuLogic, memoriaLogic, computadorLogic];

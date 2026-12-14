@@ -365,3 +365,28 @@ test('the light table: carry words by hand, buy the controller, see where the ti
   await market.click();
   await expect(page.getByText('novo, 1 KB: médio 2,56')).toBeVisible();
 });
+
+test('the circuit board: type commands by hand, buy the batch monitor, see the CPU wait for the disk', async ({ page }) => {
+  await seedEraSave(page, {
+    era: 'computador',
+    levels: {},
+    results: { cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 }, memoria: { averageCycles: 1.5 } },
+  });
+  await page.goto('./');
+  await expect(page.getByText('tu és o usuário:')).toBeVisible();
+  const keyboard = page.getByRole('button', { name: /Digitar um comando/ });
+  for (let i = 0; i < 10; i++) await keyboard.click();
+  await expect(page.locator('.total')).toHaveText(/^10/);
+
+  const market = page.getByRole('button', { name: /Abrir o mercado/ });
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Monitor de lote por 10 comandos/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/^comandos · .+ por segundo$/)).toBeVisible();
+  // one program on tape: the CPU is busy 20% of the time
+  await expect(page.getByText('utilização da CPU = 1 − 0,8^1 = 20%')).toBeVisible();
+
+  // the operating system card says how many programs it allows
+  await market.click();
+  await expect(page.getByText('multiprogramação: até 2')).toBeVisible();
+});

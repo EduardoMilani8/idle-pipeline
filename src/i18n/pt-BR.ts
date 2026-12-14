@@ -37,6 +37,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} de dados`,
       produced: 'dados entregues',
     },
+    commands: {
+      perSecond: (rate: string) => `comandos · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} comandos pra gastar`,
+      cost: (cost: string) => `${cost} comandos`,
+      produced: 'comandos executados',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -160,6 +166,36 @@ export const ptBR = {
     note: 'pequeno e rápido perto, grande e lento longe',
     hint: ['tu és o barramento:', '↑ leva cada palavra até a CPU'],
     clickAria: (gain: string) => `Levar uma palavra da RAM até a CPU: +${gain}`,
+  },
+
+  /** Era 4: the computer, on its circuit board, running many programs at once. */
+  computador: {
+    eraName: 'Computador',
+    ariaLabel:
+      'A placa de circuito: a tua CPU no soquete, os pentes de RAM, o disco e a placa de vídeo, ligados por trilhas de cobre. À direita, o terminal com os programas na memória, cada um rodando ou esperando o disco, e a utilização da CPU',
+    cpu: 'CPU',
+    cpuSpecs: (hz: string, cycles: string) => `${hz} · memória em ${cycles}`,
+    ram: (size: string) => `RAM · ${size}`,
+    fit: (n: number) => (n === 1 ? 'cabe 1 programa' : `cabem ${n} programas`),
+    fitShort: (n: number) => (n === 1 ? 'cabe 1' : `cabem ${n}`),
+    video: 'VÍDEO',
+    disks: ['FITA', 'DISQUETE', 'HD', 'SSD'],
+    diskNames: ['fita', 'disquete', 'HD', 'SSD'],
+    wait: (pct: string) => `cada programa espera o disco ${pct} do tempo`,
+    os: ['lote', 'multiprogramação', 'tempo compartilhado', 'memória virtual'],
+    osLine: (name: string, n: number) => (n === 1 ? `sistema: ${name} (1 programa)` : `sistema: ${name} (até ${n})`),
+    osShort: (name: string, n: number) => `${name} (até ${n})`,
+    program: 'PROGRAMA',
+    state: 'ESTADO',
+    running: '● rodando',
+    waiting: '◌ disco',
+    utilization: (p: string, n: number, pct: string) => `utilização da CPU = 1 − ${p}^${n} = ${pct}`,
+    /** The programs, in the order they are installed; then new versions of them. */
+    programs: ['calculadora', 'editor de texto', 'planilha', 'banco de dados', 'jogo', 'compilador'],
+    version: (name: string, version: number) => `${name} ${version}.0`,
+    note: 'enquanto um programa espera o disco, outro usa a CPU',
+    hint: ['tu és o usuário:', 'digita um comando ↑'],
+    clickAria: (gain: string) => `Digitar um comando: +${gain} ${gain === '1' ? 'comando' : 'comandos'}`,
   },
 
   hud: {
@@ -294,6 +330,30 @@ export const ptBR = {
     'memoria.canais': {
       name: 'Canais',
       effect: (from: number, to: number) => `${from} → ${to} pedidos juntos`,
+    },
+    'computador.monitor': {
+      name: 'Monitor de lote',
+      effect: 'roda os comandos sozinho',
+    },
+    'computador.programas': {
+      name: 'Programas',
+      effect: (program: string, fit: string) => `${program}, ${fit}`,
+    },
+    'computador.ram': {
+      name: 'Pentes de RAM',
+      effect: (from: string, to: string, fit: string) => `${from} → ${to}, ${fit}`,
+    },
+    'computador.so': {
+      name: 'Sistema operacional',
+      effect: (name: string, n: number) => `${name}: até ${n}`,
+    },
+    'computador.disco': {
+      name: 'Armazenamento',
+      effect: (from: string, to: string, pct: string) => `${from} → ${to} (${pct})`,
+    },
+    'computador.video': {
+      name: 'Placa de vídeo',
+      effect: 'velocidade ×1,5',
     },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
@@ -464,6 +524,24 @@ export const ptBR = {
       yield: 'rendimento',
       production: 'transistores por segundo',
       noLight: 'a luz ainda não pisca sozinha: tu és o interruptor',
+    },
+    computador: {
+      intro: 'A conta que o computador faz, com os valores de agora.',
+      formula: 'produção = velocidade × valor dos programas × utilização',
+      utilizationFormula: 'utilização = 1 − pⁿ (p: espera do disco; n: programas na memória)',
+      note: 'n = o que cabe na RAM, até o que o sistema permite',
+      speed: 'velocidade (comandos por segundo)',
+      disk: 'armazenamento',
+      wait: 'espera do disco (p)',
+      os: 'sistema operacional',
+      ram: 'RAM',
+      program: 'tamanho de um programa',
+      inMemory: 'programas na memória (n)',
+      value: 'valor dos programas',
+      bootBonus: 'bônus da memória (Era 3)',
+      utilization: 'utilização da CPU',
+      production: 'comandos por segundo',
+      noMonitor: 'os comandos ainda não rodam sozinhos: tu és o usuário',
     },
     memoria: {
       intro: 'A conta que a hierarquia de memória faz, com os valores de agora.',
