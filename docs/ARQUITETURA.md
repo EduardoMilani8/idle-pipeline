@@ -577,6 +577,13 @@ A mesa de luz com o filme *rubylith*, com as posições em `memoria/layout.ts`:
 
 Os cards dos caches, da associatividade e do prefetcher dizem qual seria o tempo médio depois da compra ("8 → 16 KB, médio 3,74"). O card recalcula a era com um nível a mais da peça, a mesma conta que o simulador usa para escolher.
 
+### As telas de saída (etapa 4)
+
+- **O Tape-out:** quando o Processador chega ao memory wall, a aba do mercado mostra "!" e o card "Tape-out · pronto!" aparece no lugar do "?". A tela mostra o processador congelado ("processador de 5,44 MHz, IPC 3,3, 64 bits"), quantos níveis de clock foram comprados depois do wall e o que isso vale na Era 3 ("palavra de 8 bytes, produção ×1,56"). Para mostrar isso, a tela precisa do estado, e não só dos números: por isso `piece` e `bonus` da `transitionView` passaram a receber `(stats, state)`. A capa que se fecha é o "papel milimetrado".
+- **Regras novas no App:** o card "?" some quando a saída da era fica pronta, e a tela "Em breve" só aparece para uma era **sem** saída (sem `transitionView`). Assim o Processador nunca mais mostra "Em breve: Cache", mas mostra o aviso aos 60%.
+- **O fim da Era 3 (v0.4):** o "?" aparece quando o L3 é cortado ("a memória é rápida, mas esquece tudo quando desliga…"), e a tela "Em breve: Computador" aparece quando a hierarquia esconde a RAM, com um disco e um botão de ligar desenhados na mesa de luz.
+- Os marcadores de progresso (como o memory wall) são gravados ao carregar o jogo e a cada compra, que é quando os níveis mudam de verdade. Um teste que muda os níveis direto pelo `?debug` precisa salvar e recarregar a página para o marcador ser gravado.
+
 ### Balanceamento
 
 A física (latências e taxas de erro) foi ajustada à mão para o requisito ser alcançável com uma hierarquia boa num clock de MHz. Com tudo no máximo, o tempo médio fica perto de 1,24 ciclo mais a fatia da RAM. Os custos saíram da busca aleatória com refinamento, com algumas exigências de formato: o L1 no primeiro minuto, a associatividade antes da metade da era, o prefetcher antes de 70%, o L3 na segunda metade, os caches mais longe custando mais. Depois veio uma grade de valores redondos, como na Era 1.
