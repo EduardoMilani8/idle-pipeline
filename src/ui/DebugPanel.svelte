@@ -32,7 +32,14 @@
   import { applyEraMoment, earnedIn, fillEarlierPieces, setUpgradeLevel, showEndScreensAgain, type EraMoment } from './debug';
   import type { Game } from './game.svelte';
 
-  let { game, open = $bindable(true) }: { game: Game; open?: boolean } = $props();
+  interface Props {
+    game: Game;
+    open?: boolean;
+    /** A screen of the game (or the full-screen market on phones) is open. */
+    covered?: boolean;
+  }
+
+  let { game, open = $bindable(true), covered = false }: Props = $props();
   const d = t.debug;
 
   $effect(() => {
@@ -109,7 +116,7 @@
   }
 </script>
 
-<aside class="debug" class:fechado={!open} aria-label={d.aria} style:--column="{DEBUG_PANEL_COLUMN}px">
+<aside class="debug" class:fechado={!open} class:coberto={covered} aria-label={d.aria} style:--column="{DEBUG_PANEL_COLUMN}px">
   <button type="button" class="cabecalho" aria-expanded={open} onclick={toggle}>
     <span><span aria-hidden="true">🔧</span> {d.title}</span>
     <span aria-hidden="true">{open ? '▾' : '▸'}</span>
@@ -118,7 +125,7 @@
   {#if open}
     <div class="corpo">
       <section>
-        <h3>{d.now}</h3>
+        <p class="secao">{d.now}</p>
         <p><strong>{d.era(era.number, era.name)}</strong></p>
         <p>{game.manual ? d.byHand : d.production(`${era.currency.short(game.stats.production)}/s`)}</p>
         <p>{d.balance(era.currency.amount(game.state.balance))}</p>
@@ -127,7 +134,7 @@
       </section>
 
       <section>
-        <h3>{d.goToEra}</h3>
+        <p class="secao">{d.goToEra}</p>
         <div class="eras">
           {#each ERA_MODULES as module (module.id)}
             <button type="button" aria-pressed={game.state.era === module.id} onclick={() => goTo(module.id)}>
@@ -140,7 +147,7 @@
       </section>
 
       <section>
-        <h3>{d.moment}</h3>
+        <p class="secao">{d.moment}</p>
         <div class="linha">
           <button type="button" onclick={() => moment('start')}>{d.start}</button>
           <button type="button" onclick={() => moment('middle')}>{d.middle}</button>
@@ -150,7 +157,7 @@
       </section>
 
       <section>
-        <h3>{d.balanceTitle}</h3>
+        <p class="secao">{d.balanceTitle}</p>
         <div class="linha">
           <button type="button" onclick={() => earn(60)}>{d.plusMinute}</button>
           <button type="button" onclick={() => earn(60 * 60)}>{d.plusHour}</button>
@@ -160,7 +167,7 @@
       </section>
 
       <section>
-        <h3>{d.time}</h3>
+        <p class="secao">{d.time}</p>
         <div class="linha" role="group" aria-label={d.speed}>
           <span class="rotulo">{d.speed}</span>
           {#each SPEEDS as speed (speed)}
@@ -178,7 +185,7 @@
       </section>
 
       <section>
-        <h3>{d.screens}</h3>
+        <p class="secao">{d.screens}</p>
         <div class="linha">
           <button type="button" onclick={endScreensAgain}>{d.endScreensAgain}</button>
           <button
@@ -192,7 +199,7 @@
       </section>
 
       <section>
-        <h3>{d.pieces}</h3>
+        <p class="secao">{d.pieces}</p>
         <ul class="pecas">
           {#each game.upgrades as upgrade (upgrade.def.id)}
             {@const name = era.describeUpgrade(upgrade, game.state).name}
@@ -211,7 +218,7 @@
       </section>
 
       <section>
-        <h3>{d.game}</h3>
+        <p class="secao">{d.game}</p>
         <div class="linha">
           <button type="button" onclick={saveNow}>{savedFlash ? d.saved : d.save}</button>
           <button type="button" class:perigo={confirmReset} onclick={reset}>{confirmReset ? d.resetConfirm : d.reset}</button>
@@ -286,6 +293,10 @@
       top: 8px;
       width: auto;
     }
+    /* No room to share: while a screen of the game is open, the panel steps aside. */
+    .debug.coberto {
+      display: none;
+    }
   }
   section {
     padding: 8px 0;
@@ -294,7 +305,8 @@
   section:last-child {
     border-bottom: 0;
   }
-  h3 {
+  /* Section titles are plain text, not headings: the game page has no h1 to hang them under. */
+  .secao {
     margin: 0 0 6px;
     font-size: 10px;
     font-weight: 600;

@@ -257,7 +257,7 @@
 {/if}
 
 {#if debug}
-  <DebugPanel {game} bind:open={debugOpen} />
+  <DebugPanel {game} bind:open={debugOpen} covered={activeOverlay !== null || (compact && marketOpen)} />
 {/if}
 
 <style>
