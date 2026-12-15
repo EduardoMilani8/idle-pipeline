@@ -195,6 +195,14 @@ export const ptBR = {
     programs: ['calculadora', 'editor de texto', 'planilha', 'banco de dados', 'jogo', 'compilador'],
     version: (name: string, version: number) => `${name} ${version}.0`,
     note: 'enquanto um programa espera o disco, outro usa a CPU',
+    // The end of Era 4 in v0.5: Era 5 (Rede local) is not built yet.
+    teaser: {
+      effect: 'cada computador é uma ilha…',
+      title: 'Em breve: Rede local',
+      body: 'A CPU fica ocupada quase o tempo todo, e o compilador transforma texto em programas. Mas o computador sozinho não fala com ninguém: para levar um arquivo até a máquina do lado, só gravando num disquete e indo a pé até lá. Os programadores chamavam isso de "sneakernet", a rede de tênis. Falta ligar os computadores uns nos outros: uma rede local.',
+      previewCaption: 'liga um no outro',
+      previewAria: 'Dois computadores, um disquete levado à mão de um para o outro e o cabo que ainda falta entre eles',
+    },
     hint: ['tu és o usuário:', 'digita um comando ↑'],
     clickAria: (gain: string) => `Digitar um comando: +${gain} ${gain === '1' ? 'comando' : 'comandos'}`,
   },

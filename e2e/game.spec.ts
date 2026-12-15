@@ -400,3 +400,35 @@ test('the circuit board: type commands by hand, buy the batch monitor, see the C
   await market.click();
   await expect(page.getByText('multiprogramação: até 2')).toBeVisible();
 });
+
+test('the end of the computer era: the "?" card with the compiler, then "Em breve: Rede local"', async ({ page }) => {
+  // The compiler, but on floppies: the CPU waits too much (64%), so only the "?" shows.
+  await seedEraSave(page, {
+    era: 'computador',
+    levels: { 'computador.monitor': 1, 'computador.so': 1, 'computador.disco': 1, 'computador.ram': 1, 'computador.programas': 5 },
+    results: { cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 }, memoria: { averageCycles: 1.27 } },
+  });
+  await page.goto('./?debug');
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Em breve: Rede local' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // With an SSD the CPU is busy 98% of the time: the era's end, one screen, once.
+  // (The end is recorded on loading and on purchases, so: save and reload.)
+  await page.evaluate(() => {
+    const game = (window as unknown as { __game: { state: { levels: Record<string, number> }; save(): void } }).__game;
+    game.state.levels['computador.disco'] = 3;
+    game.save();
+  });
+  await page.reload();
+  const screen = page.getByRole('dialog', { name: 'Em breve: Rede local' });
+  await expect(screen).toBeVisible();
+  await expect(screen).toContainText('Era 4 completa');
+  await expect(screen).toContainText('sneakernet');
+  await screen.getByRole('button', { name: 'Continuar' }).click();
+  await expect(screen).toBeHidden();
+  await page.reload();
+  await expect(page.getByText('comandos ·')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Em breve: Rede local' })).toHaveCount(0);
+});
