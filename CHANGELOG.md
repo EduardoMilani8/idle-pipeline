@@ -2,6 +2,16 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [Não lançado]
+
+A v0.8 em construção: o Deploy e a Era 7, IA.
+
+### Novo
+
+- **Deploy:** a saída do Datacenter (regras prontas; a tela vem na etapa 4). A aceleração do datacenter vai junto e deixa o campus de GPUs mais rápido, de ×1 a cerca de ×1,5.
+- **Era 7, IA (regras e simulador):** a lei de escala do Chinchilla. O erro do modelo cai como uma potência dos parâmetros e dos dados, até um piso; os dois precisam crescer juntos, e um treino só cabe se as 6 × P × D operações couberem em 30 dias do campus. Peças: Script de treino, Parâmetros, Dados, GPUs, Precisão, Interconexão e Arquitetura (perceptron, MLP, LSTM, Transformer).
+- O simulador joga a Era 7 (16,6 min, sempre com 20 tokens por parâmetro), e o modo de teste já tem o meio e o fim dela.
+
 ## [0.7.0] - 2026-12-15
 
 O Online e a Era 6, Datacenter: a Lei de Amdahl.

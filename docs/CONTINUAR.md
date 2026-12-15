@@ -2,12 +2,13 @@
 
 Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou numa conversa nova com o Claude. Ele diz o estado atual, o que falta fazer e como a gente trabalha.
 
-> **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3 e 16 a 25).
+> **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3 e 16 a 26).
 
 ## Estado (15 de dezembro de 2026)
 
 - **v0.7.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota inteira: Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador → "Conexão" → Era 5, Rede local → "Online" → Era 6, Datacenter, que termina em "Em breve: IA".
 - **A v0.7** trouxe o Online e a Era 6 (a sala escura com os LEDs, com a Lei de Amdahl e os limites de energia, PUE e rede), com o design aprovado em 15/12 (ARQUITETURA, seção 24). A v0.6 trouxe a Conexão e a Era 5 (seção 23).
+- **Em andamento: a v0.8** (o Deploy e a Era 7, IA). A etapa 1 está feita: as regras e o simulador. A Era 7 ainda não aparece no jogo (as etapas estão na seção "Em andamento", abaixo).
 - **Testes:** falta o Eduardo testar a Conexão, a Era 5, o Online e a Era 6 (lista abaixo; o modo de teste ajuda).
 - **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.7.0` saem do teu computador (comandos abaixo).
 
@@ -150,21 +151,23 @@ O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O últi
 
 Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local` ou `v0.7.0: Era 6, Datacenter`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
 
-## Próximo: v0.8, Era 7, IA
+## Em andamento: v0.8, Era 7, IA
 
-**A v0.8:** a Era 7, Inteligência artificial, e a transição **"Deploy"**, que tira a Era 6 do "Em breve: IA". Ela **fecha o Ato II**. Antes de programar, uma conversa de design. O que já está decidido na [rota](design/ROTA.md):
+**A v0.8:** a Era 7, Inteligência artificial, e a transição **"Deploy"**, que tira a Era 6 do "Em breve: IA". Ela **fecha o Ato II**. O design foi aprovado em 15/12 (ARQUITETURA, seção 25):
 
-- **Escala:** 1 km, um campus de GPUs. **Começo à mão:** "tu ajustas os pesos" (cada clique é um passo de treino).
-- **O que se constrói:** GPUs, interconexão, precisão numérica (FP32 → FP8), dados, parâmetros.
-- **Conceitos:** treino, paralelismo massivo, a curva de erro descendo.
-- **Visual:** papel milimetrado com a curva de erro do treino (a prévia do "Em breve: IA" já mostra essa curva).
-- **Gargalo:** o treino consome a energia de uma cidade inteira. **Transição:** "Treino concluído", para a Era 8, Cidade (Ato III).
+- **O Deploy:** fica pronto no "Em breve: IA" de hoje e leva a aceleração do datacenter. No campus, a computação vale ×(aceleração ÷ 2.048), no mínimo ×1.
+- **A mecânica:** a lei de escala do Chinchilla (erro = 1,69 + A ÷ P^0,34 + B ÷ D^0,28), com o equilíbrio entre parâmetros e dados e o limite de computação (um treino de 6 × P × D operações precisa caber em 30 dias do campus).
+- **Peças:** Script de treino ("tu ajustas os pesos" antes dele), Parâmetros, Dados, GPUs, Precisão, Interconexão e Arquitetura (do perceptron ao Transformer). A moeda é **respostas**.
+- **Visual:** o papel milimetrado claro de laboratório (tinta `#1E2A22`, canetas vermelha `#B83227` e azul `#2A55A0`), com o gráfico do erro pela computação em escala logarítmica e uma pena de registrador na etapa 3.
+- **Fim na v0.8:** o "?" com 1 bilhão de parâmetros; com o erro até 1,95 (o do Chinchilla), "Em breve: Cidade". A transição "Treino concluído" fica para a v0.9.
 
-Perguntas para essa conversa:
+As etapas:
 
-1. **A mecânica:** Era 0 é um mínimo, Era 1 um ponto ótimo, Era 2 o memory wall, Era 3 uma soma, Era 4 uma curva que satura, Era 5 uma fila que explode e Era 6 um teto (Amdahl). O que faz a Era 7 jogar diferente? Por exemplo, as leis de escala dos modelos (o erro cai como uma potência dos dados, dos parâmetros e da computação), ou o equilíbrio entre parâmetros e dados ("Chinchilla").
-2. **O Deploy:** o que a Era 6 entrega à Era 7 (a aceleração? os servidores? a eficiência?) e quando ela fica pronta.
-3. **O modo de teste:** o meio e o fim da Era 7, e botões para o que for novo de testar.
+1. ✅ As regras do Deploy e da Era 7, o simulador (16,6 min) e o meio e o fim da Era 7 no modo de teste (`ia/debug.ts`).
+2. A tela do papel milimetrado e a Era 7 entrando no jogo.
+3. As animações: a pena desenhando a curva do treino e o clique como passo de treino.
+4. A transição Deploy e o fim da Era 7 ("Em breve: Cidade").
+5. Revisão geral, documentação e versão 0.8.0, fechando o Ato II.
 
 ### Como se adiciona uma era
 

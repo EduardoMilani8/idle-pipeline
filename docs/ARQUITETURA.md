@@ -907,7 +907,56 @@ O primeiro chute já cumpria as metas (15,1 min). Uma pequena grade de valores p
 
 **O ritmo:** os três limites se revezam a era toda. Primeiro faltam servidores; com 10 servidores falta energia; com 16, a rede; e assim por diante, até 8.192. A Paralelização é comprada a cada 1 ou 2 minutos, e cada nível dobra ou mais a aceleração. A eficiência cai a cada leva de servidores (até 5%) e sobe com a Paralelização. O "?" aparece aos 10 minutos (1.024 servidores juntos), e o último nível de Paralelização fecha a era.
 
-## 25. Decisões combinadas
+## 25. O Deploy e a Era 7, IA (v0.8)
+
+### O Deploy (`datacenter/logic.ts`)
+
+O Datacenter ganhou uma saída. Ela fica pronta no momento em que hoje aparece "Em breve: IA" (o marcador `datacenter.complete`: 4.096 servidores juntos e aceleração de pelo menos 2.048×). A peça congelada é a **aceleração**, `{ speedup }`: o que o datacenter aprendeu a dividir um trabalho grande entre milhares de máquinas.
+
+No campus de GPUs, ela multiplica a computação por aceleração ÷ 2.048, no mínimo ×1 (`deployBonus` em `pieces.ts`). Quem sai no mínimo leva ×1; quem leva o datacenter perto de 3.000× leva ×1,5.
+
+### A fórmula da Era 7 (`ia/`)
+
+```
+erro       = 1,69 + arquitetura × (406,4 ÷ P^0,34 + 410,7 ÷ D^0,28)
+qualidade  = parte redutível do primeiro modelo ÷ parte redutível de agora
+computação = GPUs × operações por GPU × precisão × interconexão × deploy
+produção   = respostas do primeiro campus × (computação ÷ a do primeiro campus) × qualidade
+um treino só cabe se 6 × P × D ≤ computação × 30 dias
+```
+
+- **A lei de escala** é a do artigo do Chinchilla (Hoffmann et al., DeepMind, 2022), com os números dele. P são os parâmetros do modelo e D os tokens de dados do treino. O erro (a *loss*) cai como uma potência de cada um, até um **piso de 1,69**: a aleatoriedade dos próprios textos, que nenhum modelo aprende. É uma conta parecida com a de uma regressão em Python: dobrar os dados ajuda, mas cada dobra ajuda menos.
+- **O equilíbrio:** dobrar só um lado leva o erro para o piso daquele lado (um modelo enorme com poucos dados, ou o contrário). A mesma quantidade de dobras rende mais dividida entre os dois. Um teste confere isso.
+- **O limite de computação:** treinar um modelo de P parâmetros com D tokens custa 6 × P × D operações (a ida e a volta pela rede, para cada parâmetro e cada token). O card de Parâmetros ou de Dados só fica disponível se o treino seguinte couber em **30 dias** do campus. É o que acontece de verdade: o tamanho do modelo é limitado pela computação, e mais GPUs liberam modelos maiores. Em Go, seria um `if ops > budget { return errTooBig }` antes de aceitar o trabalho.
+- **A Arquitetura** muda quanto se aprende com os mesmos parâmetros e dados: perceptron ×2, MLP ×1,5, LSTM ×1,2 e Transformer ×1 na parte redutível do erro. O Transformer usa os números do artigo; as outras são mais fracas.
+- **As peças:** Script de treino (a automação; antes, "tu ajustas os pesos"), Parâmetros (×2, de 1 milhão a 1 trilhão), Dados (×2 tokens, de 20 milhões a 20 trilhões), GPUs (×2, até 65.536), Precisão (FP32, TF32, FP16, FP8 e FP4: cada nível dobra as operações), Interconexão (PCIe 35%, NVLink 60%, InfiniBand 80% e NVLink switch 95% do campus trabalhando junto) e Arquitetura.
+- **A energia** do campus (1 kW por GPU, com a parte do prédio) aparece em MW, só para mostrar o tamanho. Não limita nada: o limite de energia já foi a lição da Era 6.
+
+**Fim (v0.8):** o "?" aparece com 1 bilhão de parâmetros (perto do GPT-2, de 2019). Com o **erro até 1,95**, mais ou menos o do Chinchilla (70 bilhões de parâmetros, 1,4 trilhão de tokens), aparece "Em breve: Cidade", o começo do Ato III.
+
+### Balanceamento
+
+O primeiro chute terminava a era em 7 min, e o limite de computação nunca segurava nada: os treinos duravam menos de 3 dias. A operação por GPU caiu para 2 TFLOPS úteis (o que um treino de verdade aproveita de uma GPU, bem abaixo do pico do catálogo) e uma busca aleatória ajustou os custos. Depois, igualei o crescimento do custo de Parâmetros e Dados (×2,4). Com isso, o simulador mantém **20 tokens por parâmetro** a era toda, a proporção que o artigo do Chinchilla achou ótima, e termina com 65,5 bilhões de parâmetros e 1,3 trilhão de tokens: quase o próprio Chinchilla.
+
+| | Valor final |
+|---|---|
+| Script de treino | custo 10 |
+| Parâmetros | custo 10, ×2,4 |
+| Dados | custo 10, ×2,4 |
+| GPUs | custo 65, ×3,1 |
+| Precisão | custo 1.300, ×135 |
+| Interconexão | custo 80.000, ×1.300 |
+| Arquitetura | custo 3.000, ×50 |
+
+| Meta | Resultado |
+|---|---|
+| primeira compra < 10 s | **2,5 s** (o Script de treino, com 10 passos à mão) |
+| nenhuma espera > 90 s | **82 s** no máximo |
+| era em 15–20 min | **16,6 min**, 55 compras |
+
+**O ritmo:** Parâmetros e Dados se alternam a era toda, baratos e rápidos. As GPUs, a Precisão e a Interconexão são as compras caras, com esperas de 20 a 80 s. O MLP chega aos 7,5 min, a LSTM aos 12 e o Transformer aos 14,6. Até os 11 min, os treinos duram horas; daí em diante o limite de computação aparece, e no fim um treino leva 28 dias dos 30. O "?" aparece aos 12,9 min (1 bilhão de parâmetros), e a era termina aos 16,6 min com erro 1,94.
+
+## 26. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
