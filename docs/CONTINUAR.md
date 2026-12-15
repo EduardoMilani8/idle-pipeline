@@ -2,7 +2,7 @@
 
 Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou numa conversa nova com o Claude. Ele diz o estado atual, o que falta fazer e como a gente trabalha.
 
-> **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3 e 16 a 24).
+> **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3 e 16 a 25).
 
 ## Estado (15 de dezembro de 2026)
 
@@ -10,6 +10,12 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 - **A v0.6** trouxe a Conexão e a Era 5 (a planta baixa em cianotipia, com a fila M/M/1, o joelho perto de 100% e hub × switch), com o design aprovado em 15/12 (ARQUITETURA, seção 23). A v0.5 trouxe o Primeiro boot, a Era 4 e o **modo de teste** (`?debug`, seções 10 e 22).
 - **Testes:** falta o Eduardo testar a Conexão e a Era 5 (lista abaixo; o modo de teste ajuda).
 - **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.6.0` saem do teu computador (comandos abaixo).
+- **v0.7 (o Online e a Era 6, Datacenter) em construção**, com o design aprovado em 15/12 (ARQUITETURA, seção 24). Etapas:
+  1. ✅ regras do Online e da Era 6 (a Lei de Amdahl, com os limites de servidores, energia e rede), o simulador (17,4 min) e o meio e o fim da Era 6 para o modo de teste;
+  2. a tela da sala dos servidores e a Era 6 entrando no jogo;
+  3. as animações (os LEDs na parte sequencial e na paralela);
+  4. a transição Online e o fim da Era 6 ("Em breve: IA");
+  5. revisão geral, documentação e versão 0.7.0.
 
 ## Preparar a máquina
 

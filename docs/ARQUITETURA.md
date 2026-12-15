@@ -822,7 +822,56 @@ Os custos saíram de uma busca automática (sorteio e depois ajuste fino), com r
 - **Até o fim:** o servidor fica sempre entre 50% e 90% ocupado. Cada serviço novo empurra ele para perto do joelho, e um nível de servidor traz de volta.
 - **A internet** chega nos últimos 4 minutos, com cada nível enchendo a fila de pedidos de fora.
 
-## 24. Decisões combinadas
+## 24. O Online e a Era 6, Datacenter (v0.7)
+
+### O Online (`rede/logic.ts`)
+
+A Rede local ganhou uma saída. Ela fica pronta no momento em que hoje aparece "Em breve: Datacenter" (o marcador `rede.complete`: a fibra e pelo menos 90% dos usuários satisfeitos). A peça congelada é a **satisfação**, `{ satisfaction }`, que no datacenter vira o **SLA**, o nível de serviço prometido nos contratos. SLAs se medem em "noves", como a pureza da Era 0.
+
+Na Era 6, cada tarefa vale ×0,1 ÷ (1 − satisfação), de ×1 a ×5 (`onlineBonus` em `pieces.ts`): com 90% dá ×1, com 95% dá ×2 e com 98% ou mais dá ×5.
+
+### A fórmula da Era 6 (`datacenter/`)
+
+```
+servidores trabalhando juntos (N) = o menor entre: os comprados,
+                                    os que a energia liga e
+                                    os que a rede interna junta
+aceleração (Amdahl)  = 1 ÷ (s + (1 − s) ÷ N)      s: a parte sequencial
+eficiência paralela  = aceleração ÷ N
+produção             = tarefas de um servidor × aceleração × SLA
+```
+
+É a **Lei de Amdahl** (1967): se uma parte `s` do trabalho só pode ser feita por uma máquina de cada vez, a aceleração nunca passa de 1 ÷ s, com 100 ou com 100 mil servidores. Com 5% sequencial, o máximo é 20×. É o mesmo efeito de um `for` em Go com uma parte dentro de um `mutex`: as goroutines a mais ficam esperando o lock. Comprar servidores sem dividir melhor o trabalho só baixa a **eficiência** (a aceleração dividida pelo número de servidores). O que sobe o teto é a **Paralelização**.
+
+- **Os três limites:** os servidores comprados (2ⁿ, até 8.192), os que a energia liga (`energia ÷ (PUE × 0,5 kW)`) e os que a rede interna deixa trabalhar juntos (16, 128, 1.024 ou 8.192). O menor manda; o datasheet e os cards dizem qual é.
+- **PUE** (*Power Usage Effectiveness*) é a energia total do prédio dividida pela energia que chega aos computadores. O resto vai para a refrigeração. Ar-condicionado 2,0, corredores quente e frio 1,6, ar de fora 1,3, resfriamento líquido 1,1. Um PUE menor liga mais servidores com a mesma energia.
+- **Peças:** Primeiro rack (a automação; antes, "tu ligas os cabos"), Servidores (×2 por nível), Paralelização (a parte sequencial cai de 50% a 0,02%, em 10 níveis), Geração dos servidores (a peça sem fim, ×1,6 tarefas por servidor), Energia (×2 por nível, a partir de 10 kW), Refrigeração e Rede interna.
+- **A virtualização ficou de fora**, de propósito. Ela enche os servidores ociosos com trabalho de outros clientes, e com isso esconderia a lição da era (um trabalho grande dividido entre milhares de máquinas). Está no banco de ideias.
+
+**Fim (v0.7):** com 4.096 servidores trabalhando juntos e **aceleração de pelo menos 2.048×** (metade do ideal), "Em breve: IA". A primeira versão pedia eficiência de pelo menos 50%, mas com 8.192 servidores a eficiência nunca passa de 38%, mesmo com a menor parte sequencial: a meta castigaria quem comprou servidores demais. O simulador achou isso (a era nunca terminava). Uma meta de aceleração só fica mais perto quando se compra algo.
+
+### Balanceamento
+
+O primeiro chute já cumpria as metas (15,1 min). Uma pequena grade de valores para o crescimento do custo da Geração e da Paralelização levou aos 17,4 min.
+
+| | Valor final |
+|---|---|
+| Servidores | custo 20, ×3 (2ⁿ servidores) |
+| Paralelização | custo 50, ×8 |
+| Geração dos servidores | custo 40, ×2,15; ×1,6 tarefas |
+| Energia | custo 100, ×3; ×2 kW |
+| Refrigeração | custo 1.000, ×50 |
+| Rede interna | custo 500, ×60 |
+
+| Meta | Resultado |
+|---|---|
+| primeira compra < 10 s | **2,5 s** (o Primeiro rack, com 10 cabos ligados à mão) |
+| nenhuma espera > 90 s | **37 s** no máximo |
+| era em 15–20 min | **17,4 min**, 64 compras |
+
+**O ritmo:** os três limites se revezam a era toda. Primeiro faltam servidores; com 10 servidores falta energia; com 16, a rede; e assim por diante, até 8.192. A Paralelização é comprada a cada 1 ou 2 minutos, e cada nível dobra ou mais a aceleração. A eficiência cai a cada leva de servidores (até 5%) e sobe com a Paralelização. O "?" aparece aos 10 minutos (1.024 servidores juntos), e o último nível de Paralelização fecha a era.
+
+## 25. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|

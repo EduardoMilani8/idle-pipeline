@@ -2,6 +2,20 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [Não lançado]
+
+A v0.7 em construção: o Online e a Era 6, Datacenter (etapa 1 de 5).
+
+### Novo
+
+- As regras da **Era 6, Datacenter**: a Lei de Amdahl. A aceleração é 1 ÷ (s + (1 − s) ÷ N), e nunca passa de 1 ÷ s; a Paralelização sobe esse teto. Os servidores que trabalham juntos são o menor entre os comprados, os que a energia liga (com o PUE da refrigeração) e os que a rede interna junta.
+- O **Online**, a saída da Rede local: a satisfação vira o SLA, e cada tarefa vale até ×5 no datacenter.
+- O simulador joga a Era 6 (17,4 min), e o modo de teste já tem o meio e o fim dela.
+
+### Ainda falta
+
+- A Era 6 ainda não está no jogo: a tela vem na etapa 2.
+
 ## [0.6.0] - 2026-12-15
 
 A Conexão e a Era 5, Rede local: o escritório e a fila.
