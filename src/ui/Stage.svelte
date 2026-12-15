@@ -23,12 +23,15 @@
     children: Snippet;
     /** Not scaled: screens over the game, at their own size. */
     overlay?: Snippet;
+    /** Pixels kept free on the left (the open test panel): the sheet fits in the rest. */
+    reserveLeft?: number;
   }
 
-  let { theme, reduceMotion = false, inert = false, children, overlay }: Props = $props();
+  let { theme, reduceMotion = false, inert = false, children, overlay, reserveLeft = 0 }: Props = $props();
 
-  let viewportWidth = $state(STAGE_WIDTH);
+  let windowWidth = $state(STAGE_WIDTH);
   let viewportHeight = $state(STAGE_HEIGHT);
+  const viewportWidth = $derived(Math.max(1, windowWidth - reserveLeft));
 
   const scale = $derived(Math.min(viewportWidth / STAGE_WIDTH, viewportHeight / STAGE_HEIGHT));
   const offsetX = $derived((viewportWidth - STAGE_WIDTH * scale) / 2);
@@ -42,12 +45,13 @@
   );
 </script>
 
-<svelte:window bind:innerWidth={viewportWidth} bind:innerHeight={viewportHeight} />
+<svelte:window bind:innerWidth={windowWidth} bind:innerHeight={viewportHeight} />
 
 <main
   class="viewport"
   class:reduce-motion={reduceMotion}
   style={themeStyle(theme)}
+  style:left="{reserveLeft}px"
   style:--scale={scale}
   style:background-image={gridImage}
   style:background-size="{GRID * scale}px {GRID * scale}px"

@@ -66,6 +66,9 @@ export class Game {
   /** While the mini window is open the game keeps running with the tab hidden. */
   keepRunningWhenHidden = false;
 
+  /** Test panel only (?debug): how many seconds of play each real second is worth. */
+  timeScale = $state(1);
+
   private loop = new FixedStepLoop((dt) => tick(this.state, ERA_LOGICS, dt), TICK_SECONDS);
   private host: TimerHost | null = null;
   private timer: number | null = null;
@@ -124,10 +127,11 @@ export class Game {
 
   private step(): void {
     const now = performance.now();
-    const { overflowSeconds } = this.loop.advance((now - this.lastTime) / 1000);
+    const { overflowSeconds } = this.loop.advance(((now - this.lastTime) / 1000) * this.timeScale);
     this.lastTime = now;
     // The computer slept or the browser froze the page: that time counts as away.
-    if (overflowSeconds > 0) this.creditAway(overflowSeconds);
+    // (Not while the test panel speeds time up: that overflow is the speed-up itself.)
+    if (overflowSeconds > 0 && this.timeScale === 1) this.creditAway(overflowSeconds);
   }
 
   /** The tab was hidden: save and pause (unless the mini window is showing the game). */

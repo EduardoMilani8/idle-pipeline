@@ -8,7 +8,7 @@
   import { allBoughtSeenFlag, comingSoonSeenFlag, type ThemeTokens } from './eras/types';
   import ClickTarget from './ui/ClickTarget.svelte';
   import ComingSoon from './ui/ComingSoon.svelte';
-  import DebugPanel from './ui/DebugPanel.svelte';
+  import DebugPanel, { DEBUG_PANEL_COLUMN, debugPanelInitiallyOpen } from './ui/DebugPanel.svelte';
   import EraTransition from './ui/EraTransition.svelte';
   import { browserStorage, Game } from './ui/game.svelte';
   import Hud from './ui/Hud.svelte';
@@ -25,6 +25,8 @@
   const game = new Game(browserStorage());
   const era = $derived(currentEraModule(game.state));
   const debug = new URLSearchParams(location.search).has('debug');
+  /** The test panel (?debug) is open: on a big screen it gets a column of its own, beside the game. */
+  let debugOpen = $state(debug && debugPanelInitiallyOpen());
   const reduceMotion = $derived(game.state.settings.reduceMotion || prefersReducedMotion.current);
 
   // ---- layout: full drawing, or the mini layout (narrow screens / no PiP)
@@ -226,7 +228,7 @@
     {@render overlays()}
   </div>
 {:else}
-  <Stage theme={era.theme} {reduceMotion} inert={activeOverlay !== null}>
+  <Stage theme={era.theme} {reduceMotion} inert={activeOverlay !== null} reserveLeft={debug && debugOpen ? DEBUG_PANEL_COLUMN : 0}>
     <Hud
       balance={game.state.balance}
       production={game.stats.production}
@@ -255,7 +257,7 @@
 {/if}
 
 {#if debug}
-  <DebugPanel {game} />
+  <DebugPanel {game} bind:open={debugOpen} />
 {/if}
 
 <style>

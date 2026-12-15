@@ -1,73 +1,394 @@
 <!--
-  Developer panel, only with ?debug in the URL: buy pieces without the market
-  and add to the balance, or jump to any era. Also exposes the game as window.__game for automated
-  browser checks. Not part of the game itself.
+  The test panel, only with ?debug in the address: jump to any era, put the
+  era at its start, middle or end, set each piece's level, add balance, speed
+  time up, simulate time away, and see the one-time screens again. Also
+  exposes the game as window.__game for automated browser checks. Not part of
+  the game itself, so it has its own neutral look, the same in every era.
 -->
+<script lang="ts" module>
+  /** Width of the panel's column beside the game, when open on a big screen. */
+  export const DEBUG_PANEL_COLUMN = 316;
+  const PANEL_KEY = 'idle-pipeline:debug-panel';
+
+  /** Open or folded, as last time (folded at first on small screens). */
+  export function debugPanelInitiallyOpen(): boolean {
+    try {
+      const saved = localStorage.getItem(PANEL_KEY);
+      if (saved !== null) return saved === 'open';
+    } catch {
+      // storage blocked: fall through
+    }
+    return window.innerWidth >= 700;
+  }
+</script>
+
 <script lang="ts">
-  import { D } from '../core/decimal';
-  import { t } from '../i18n';
+  import { D, ZERO } from '../core/decimal';
+  import { formatDecimal } from '../core/format';
+  import { ERA_DEBUG_PRESETS } from '../eras/debug-presets';
+  import { ERA_LOGICS } from '../eras/logic-registry';
   import { currentEraModule, ERA_MODULES } from '../eras/registry';
+  import { t } from '../i18n';
+  import { applyEraMoment, earnedIn, fillEarlierPieces, setUpgradeLevel, showEndScreensAgain, type EraMoment } from './debug';
   import type { Game } from './game.svelte';
 
-  let { game }: { game: Game } = $props();
+  let { game, open = $bindable(true) }: { game: Game; open?: boolean } = $props();
+  const d = t.debug;
 
   $effect(() => {
     (window as unknown as { __game: Game }).__game = game;
   });
 
-  const visible = $derived(game.upgrades.filter((u) => u.revealed));
+  function toggle(): void {
+    open = !open;
+    try {
+      localStorage.setItem(PANEL_KEY, open ? 'open' : 'closed');
+    } catch {
+      // storage blocked: the panel just does not remember
+    }
+  }
+
   const era = $derived(currentEraModule(game.state));
-  const addMany = () => (game.state.balance = game.state.balance.mul(10).add(D(1000)));
+  const isLastBuilt = $derived(!era.transitionView);
+  const status = $derived(
+    game.advanceReady ? d.statusReady : era.isComplete(game.state) ? (isLastBuilt ? d.statusComplete : d.statusReady) : d.statusOnTheWay,
+  );
+
+  function goTo(eraId: string): void {
+    fillEarlierPieces(game.state, ERA_LOGICS, ERA_DEBUG_PRESETS, eraId);
+    game.jumpToEra(eraId);
+  }
+
+  function moment(which: EraMoment): void {
+    applyEraMoment(game.state, ERA_LOGICS, ERA_DEBUG_PRESETS, which);
+    if (which === 'start') game.clicks = 0;
+    game.save();
+  }
+
+  function setLevel(id: string, level: number): void {
+    setUpgradeLevel(game.state, ERA_LOGICS, id, level);
+    game.save();
+  }
+
+  function earn(seconds: number): void {
+    const amount = earnedIn(seconds, game.stats.production, game.clickValue);
+    game.state.balance = game.state.balance.add(amount);
+    game.state.eraTotal = game.state.eraTotal.add(amount);
+  }
+  const times10 = () => (game.state.balance = game.state.balance.mul(10).add(D(1000)));
+  const zero = () => (game.state.balance = ZERO);
+
+  const SPEEDS = [1, 10, 100];
+  const AWAY = [
+    { label: '10 min', seconds: 10 * 60 },
+    { label: '3 h', seconds: 3 * 60 * 60 },
+  ];
+
+  function endScreensAgain(): void {
+    showEndScreensAgain(game.state);
+    game.save();
+  }
+
+  let savedFlash = $state(false);
+  function saveNow(): void {
+    game.save();
+    savedFlash = true;
+    setTimeout(() => (savedFlash = false), 1500);
+  }
+
+  let confirmReset = $state(false);
+  function reset(): void {
+    if (!confirmReset) {
+      confirmReset = true;
+      setTimeout(() => (confirmReset = false), 4000);
+      return;
+    }
+    confirmReset = false;
+    game.timeScale = 1;
+    game.reset();
+  }
 </script>
 
-<aside class="debug" aria-label="Painel de desenvolvimento">
-  <strong>debug</strong>
-  <div class="eras" role="group" aria-label="Ir para a era">
-    {#each ERA_MODULES as module (module.id)}
-      <button type="button" aria-pressed={game.state.era === module.id} onclick={() => game.jumpToEra(module.id)}>
-        {t.game.eraLabel(module.number)}
-      </button>
-    {/each}
-  </div>
-  <button type="button" onclick={addMany}>saldo ×10 +1 k</button>
-  {#each visible as upgrade (upgrade.def.id)}
-    <button type="button" disabled={!upgrade.canBuy} onclick={() => game.buy(upgrade.def.id)}>
-      {era.describeUpgrade(upgrade, game.state).name} · {upgrade.maxed ? 'máx.' : era.currency.short(upgrade.cost)}
-    </button>
-  {/each}
+<aside class="debug" class:fechado={!open} aria-label={d.aria} style:--column="{DEBUG_PANEL_COLUMN}px">
+  <button type="button" class="cabecalho" aria-expanded={open} onclick={toggle}>
+    <span><span aria-hidden="true">🔧</span> {d.title}</span>
+    <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+  </button>
+
+  {#if open}
+    <div class="corpo">
+      <section>
+        <h3>{d.now}</h3>
+        <p><strong>{d.era(era.number, era.name)}</strong></p>
+        <p>{game.manual ? d.byHand : d.production(`${era.currency.short(game.stats.production)}/s`)}</p>
+        <p>{d.balance(era.currency.amount(game.state.balance))}</p>
+        <p class:pronta={game.advanceReady || era.isComplete(game.state)}>{status}</p>
+        <p class="nota">{d.playTime(formatDecimal(game.state.playTimeSeconds / 60, 1))}</p>
+      </section>
+
+      <section>
+        <h3>{d.goToEra}</h3>
+        <div class="eras">
+          {#each ERA_MODULES as module (module.id)}
+            <button type="button" aria-pressed={game.state.era === module.id} onclick={() => goTo(module.id)}>
+              <span class="numero">{module.number}</span>
+              <span>{module.name}</span>
+            </button>
+          {/each}
+        </div>
+        <p class="nota">{d.goToEraNote}</p>
+      </section>
+
+      <section>
+        <h3>{d.moment}</h3>
+        <div class="linha">
+          <button type="button" onclick={() => moment('start')}>{d.start}</button>
+          <button type="button" onclick={() => moment('middle')}>{d.middle}</button>
+          <button type="button" onclick={() => moment('end')}>{d.end}</button>
+        </div>
+        <p class="nota">{d.momentNote}</p>
+      </section>
+
+      <section>
+        <h3>{d.balanceTitle}</h3>
+        <div class="linha">
+          <button type="button" onclick={() => earn(60)}>{d.plusMinute}</button>
+          <button type="button" onclick={() => earn(60 * 60)}>{d.plusHour}</button>
+          <button type="button" onclick={times10}>{d.times10}</button>
+          <button type="button" onclick={zero}>{d.zero}</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>{d.time}</h3>
+        <div class="linha" role="group" aria-label={d.speed}>
+          <span class="rotulo">{d.speed}</span>
+          {#each SPEEDS as speed (speed)}
+            <button type="button" aria-pressed={game.timeScale === speed} aria-label={d.speedAria(speed)} onclick={() => (game.timeScale = speed)}>
+              ×{speed}
+            </button>
+          {/each}
+        </div>
+        <div class="linha">
+          {#each AWAY as away (away.seconds)}
+            <button type="button" onclick={() => game.creditAway(away.seconds)}>{d.away(away.label)}</button>
+          {/each}
+        </div>
+        <p class="nota">{d.awayNote}</p>
+      </section>
+
+      <section>
+        <h3>{d.screens}</h3>
+        <div class="linha">
+          <button type="button" onclick={endScreensAgain}>{d.endScreensAgain}</button>
+          <button
+            type="button"
+            aria-pressed={game.state.settings.reduceMotion}
+            onclick={() => game.setReduceMotion(!game.state.settings.reduceMotion)}
+          >
+            {d.reduceMotion}
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h3>{d.pieces}</h3>
+        <ul class="pecas">
+          {#each game.upgrades as upgrade (upgrade.def.id)}
+            {@const name = era.describeUpgrade(upgrade, game.state).name}
+            <li class:oculta={!upgrade.revealed}>
+              <span class="nome">
+                {name}
+                {#if !upgrade.revealed}<em>({d.hidden})</em>{/if}
+              </span>
+              <span class="nivel">{d.level(upgrade.level, upgrade.def.maxLevel)}</span>
+              <button type="button" aria-label={d.less(name)} disabled={upgrade.level === 0} onclick={() => setLevel(upgrade.def.id, upgrade.level - 1)}>−</button>
+              <button type="button" aria-label={d.more(name)} disabled={upgrade.maxed} onclick={() => setLevel(upgrade.def.id, upgrade.level + 1)}>+</button>
+              <button type="button" aria-label={d.max(name)} disabled={upgrade.maxed} onclick={() => setLevel(upgrade.def.id, upgrade.def.maxLevel)}>máx</button>
+            </li>
+          {/each}
+        </ul>
+      </section>
+
+      <section>
+        <h3>{d.game}</h3>
+        <div class="linha">
+          <button type="button" onclick={saveNow}>{savedFlash ? d.saved : d.save}</button>
+          <button type="button" class:perigo={confirmReset} onclick={reset}>{confirmReset ? d.resetConfirm : d.reset}</button>
+        </div>
+      </section>
+    </div>
+  {/if}
 </aside>
 
 <style>
+  /*
+   * Big screens: open, the panel fills a column on the left and the game
+   * shrinks to fit beside it (App passes the column to the Stage), so the
+   * panel never covers a click target. Folded, it is a small tab at the
+   * bottom left. Below the screens over the game (z-index 10), which dim it.
+   */
   .debug {
     position: fixed;
-    right: 8px;
+    left: 8px;
+    top: 8px;
     bottom: 8px;
-    z-index: 100;
+    z-index: 9;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 8px;
-    max-width: 260px;
+    width: calc(var(--column) - 16px);
+    color: #2a2926;
+    background: #fffdf8;
+    border: 1.5px solid #2a2926;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .debug.fechado {
+    top: auto;
+    width: auto;
+  }
+  .cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #2a2926;
+    color: #fffdf8;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .corpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 12px 12px;
+  }
+  /*
+   * Phones (the mini layout): no room for a column, so the panel floats at
+   * the top, under the full-screen market (z-index 5) when that is open.
+   */
+  @media (max-width: 699px) {
+    .debug {
+      bottom: auto;
+      z-index: 4;
+      width: calc(100vw - 16px);
+      max-height: calc(100vh - 16px);
+    }
+    .debug.fechado {
+      top: 8px;
+      width: auto;
+    }
+  }
+  section {
+    padding: 8px 0;
+    border-bottom: 1px dashed #c9c4b8;
+  }
+  section:last-child {
+    border-bottom: 0;
+  }
+  h3 {
+    margin: 0 0 6px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5f5b52;
+  }
+  p {
+    margin: 2px 0;
+  }
+  .pronta {
+    color: #1f6b3a;
+    font-weight: 600;
+  }
+  .nota {
+    margin-top: 4px;
     font-size: 11px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px dashed #3a3936;
+    color: #5f5b52;
+  }
+  button {
+    min-height: 30px;
+    padding: 4px 8px;
+    border: 1px solid #2a2926;
+    border-radius: 5px;
+    background: #fff;
+    color: #2a2926;
+    font: inherit;
+    cursor: pointer;
+  }
+  /* Only plain buttons light up (a pressed one, the header or the red one would lose their text). */
+  button:hover:not(:disabled, [aria-pressed='true'], .cabecalho, .perigo) {
+    background: #f1ede2;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  button[aria-pressed='true'] {
+    background: #2a2926;
+    color: #fffdf8;
+  }
+  .perigo {
+    background: #a3322a;
+    border-color: #a3322a;
+    color: #fff;
+  }
+  .linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .rotulo {
+    margin-right: 4px;
   }
   .eras {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 4px;
   }
   .eras button {
-    flex: 1;
-    text-align: center;
-  }
-  .eras button[aria-pressed='true'] {
-    background: #3a3936;
-    color: #fff;
-  }
-  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     text-align: left;
-    padding: 4px 6px;
-    font-size: 11px;
-    cursor: pointer;
+  }
+  .numero {
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .pecas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pecas li {
+    display: grid;
+    grid-template-columns: 1fr auto 30px 30px 40px;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 0;
+  }
+  .pecas li.oculta .nome {
+    color: #5f5b52;
+  }
+  .pecas em {
+    margin-left: 4px;
+    font-size: 10px;
+  }
+  .nivel {
+    font-variant-numeric: tabular-nums;
+  }
+  .pecas button {
+    padding: 2px 0;
+    text-align: center;
   }
 </style>
