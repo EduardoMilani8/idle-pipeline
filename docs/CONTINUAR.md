@@ -13,7 +13,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 - **v0.6 (a Conexão e a Era 5, Rede local) em construção**, com o design aprovado em 15/12 (ARQUITETURA, seção 23). Etapas:
   1. ✅ regras da Conexão e da Era 5 (a fila M/M/1), o simulador (17,4 min) e o meio e o fim da Era 5 para o modo de teste;
   2. ✅ a tela da planta baixa em cianotipia e a Era 5 entrando no jogo;
-  3. as animações (os pacotes, as colisões e a fila);
+  3. ✅ as animações (os pacotes, as colisões e a fila);
   4. a transição Conexão e o fim da Era 5 ("Em breve: Datacenter");
   5. revisão geral, documentação e versão 0.6.0.
 
@@ -102,7 +102,8 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Hub e switch:** com o hub, o cabo compartilhado enche e trava a compra de computadores; o switch libera.
 - [ ] **A curva:** o ponto anda na curva do tempo de resposta conforme o servidor fica mais ou menos ocupado.
 - [ ] **Internet:** só com o roteador; o modem aparece na porta.
-- [ ] **Ainda não tem:** o card da Conexão no fim do Computador, o fim da Era 5 e as animações. Vêm nas etapas 3 e 4.
+- [ ] **Animações:** os pacotes andam pelos cabos até o servidor; no hub, alguns colidem (✕ coral). A fila cresce e diminui de um em um, e o rack acende quando atende. O clique leva um pacote em arco.
+- [ ] **Ainda não tem:** o card da Conexão no fim do Computador e o fim da Era 5. Vêm na etapa 4.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.

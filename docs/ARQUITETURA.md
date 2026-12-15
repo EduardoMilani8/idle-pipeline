@@ -772,6 +772,15 @@ A segunda era escura: linhas brancas sobre o azul da cianotipia, o processo das 
 - **O carimbo da planta** no canto, como nas plantas de verdade: "PLANTA BAIXA · ESCRITÓRIO", a escala e a folha (5 de 11 eras).
 - **Os cards do mercado** dizem o que a compra faz com a fila antes de comprar: "servidor 50% → 75%, satisf. 74% → 62%". Assim dá para ver quando um computador a mais passa do joelho. O Concentrador e o Cabeamento dizem o que fazem com o cabo ("switch: cabo 78% → 18%").
 
+### Animação (etapa 3, `rede/motion.ts`)
+
+- **A fila anda de um em um.** A cada evento chega um pedido (com chance ρ ÷ (1 + ρ)) ou sai um, nunca abaixo de zero. É uma "cadeia de nascimento e morte": no longo prazo, ela passa uma parte do tempo proporcional a ρᵏ com k pedidos esperando, a mesma distribuição da fila M/M/1. Então a média é ρ ÷ (1 − ρ), o número da fórmula, e o servidor fica ocupado ρ do tempo. Dois testes conferem isso numa caminhada de 400 mil eventos.
+- **O laço não pula:** um ciclo toca meia caminhada para a frente e depois de trás para a frente, então o último instante encaixa no primeiro. A primeira versão sorteava um tamanho novo a cada instante, também com a média certa, mas a fila pulava de 22 para 0 e de volta, o que não parece uma fila.
+- **O rack acende** enquanto atende (com pelo menos um pedido na fila).
+- **Os pacotes andam pelos cabos:** mesa → cabo da fileira → concentrador → servidor, mais rápidos com cabeamento melhor. Num cabo compartilhado (barramento e hub), parte deles colide no meio do caminho: o pacote some e um ✕ coral fica no lugar por um instante. A parte que colide cresce com o cabo ocupado, até 60%.
+- **O clique** leva um pedido em arco, de uma mesa até o servidor.
+- Os sorteios vêm do mesmo número pseudoaleatório fixo da Era 4 (agora em `eras/shared-motion.ts`, junto com os quadros-chave por instante), então o desenho é sempre igual para os mesmos números. Com "reduzir animações", nada se mexe, e a fila aparece parada no tamanho médio.
+
 **Paleta** (`rede/theme.ts`): fundo `#1B4C82`, linhas e texto `#F4F7FB` (8,1:1 no fundo, 6,6:1 nos diálogos), texto secundário `#C3D3E8` (5,7:1 e 4,7:1). O âmbar dos pacotes e o coral da fila cheia são só de desenho. O tema escuro da Era 4 já cobria o mercado, os Ajustes, o datasheet e o relatório, então a Era 5 não precisou de nenhuma mudança nessas telas. A auditoria de acessibilidade deu zero problemas em todas elas, no computador e no celular.
 
 ### Balanceamento
