@@ -55,6 +55,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} tarefas`,
       produced: 'tarefas feitas',
     },
+    answers: {
+      perSecond: (rate: string) => `respostas · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} respostas pra gastar`,
+      cost: (cost: string) => `${cost} respostas`,
+      produced: 'respostas dadas',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -296,6 +302,43 @@ export const ptBR = {
     },
     hint: ['tu ligas os cabos:', 'clica no rack ←'],
     clickAria: (gain: string) => `Ligar um cabo: +${gain} ${gain === '1' ? 'tarefa' : 'tarefas'}`,
+  },
+
+  /** Era 7: AI, a GPU campus training models, on lab graph paper. */
+  ia: {
+    eraName: 'IA',
+    ariaLabel:
+      'Um papel milimetrado de laboratório. À esquerda, o gráfico do erro do modelo pela computação do treino, em escala logarítmica: a fronteira da arquitetura de agora em azul, as das arquiteturas anteriores pontilhadas, o piso em vermelho, o limite do que o campus treina em 30 dias e um ponto vermelho onde está o treino de agora. Embaixo, onde está o erro: o piso, a parte do modelo e a parte dos dados. À direita, os pesos, o modelo e o campus de GPUs',
+    chartTitle: 'ERRO DO MODELO × COMPUTAÇÃO DO TREINO',
+    floor: 'piso: 1,69 (o que nenhum modelo aprende)',
+    frontier: '— fronteira: 20 tokens por parâmetro',
+    window: '30 dias do campus',
+    now: (loss: string) => `treino de agora: erro ${loss}`,
+    axisX: 'operações do treino (6 × P × D)',
+    axisY: 'erro',
+    whereTitle: 'ONDE ESTÁ O ERRO',
+    parts: { floor: 'piso', model: 'modelo pequeno', data: 'poucos dados' },
+    weights: 'PESOS',
+    modelTitle: 'O MODELO',
+    params: (n: string) => `${n} de parâmetros`,
+    tokens: (n: string) => `${n} de tokens de dados`,
+    ratio: (r: string) => `${r} tokens por parâmetro`,
+    balance: { low: '(poucos dados para o tamanho)', even: '(o ponto ótimo do Chinchilla)', high: '(modelo pequeno para tantos dados)' },
+    architectureNames: ['perceptron (1958)', 'MLP (1986)', 'LSTM (1997)', 'Transformer (2017)'],
+    architectureShort: ['perceptron', 'MLP', 'LSTM', 'Transformer'],
+    campusTitle: 'O CAMPUS',
+    gpus: (n: string) => (n === '1' ? '1 GPU' : `${n} GPUs`),
+    perCell: (n: string) => `cada quadrado: ${n} GPUs`,
+    precisionNames: ['FP32', 'TF32', 'FP16', 'FP8', 'FP4'],
+    interconnectNames: ['PCIe', 'NVLink', 'InfiniBand', 'NVLink switch'],
+    run: (days: string) => `treino: ${days} · limite: 30 dias`,
+    power: (power: string) => `energia: ${power}`,
+    note: ['dobrar o modelo tira cada vez', 'menos do erro: nunca passa do piso'],
+    noScript: 'nenhum treino rodando',
+    mini: (loss: string, params: string) => `erro ${loss} · ${params}`,
+    doesNotFit: 'não cabe em 30 dias: mais GPUs',
+    hint: ['tu ajustas os pesos:', 'clica nos pesos ←'],
+    clickAria: (gain: string) => `Ajustar os pesos: +${gain} ${gain === '1' ? 'resposta' : 'respostas'}`,
   },
 
   /** The test panel (?debug in the address). Not part of the game. */
@@ -557,6 +600,34 @@ export const ptBR = {
     'datacenter.rede': {
       name: 'Rede interna',
       effect: (name: string, cluster: string) => `${name}: até ${cluster} juntos`,
+    },
+    'ia.script': {
+      name: 'Script de treino',
+      effect: 'o modelo treina sozinho',
+    },
+    'ia.parametros': {
+      name: 'Parâmetros',
+      effect: (size: string, loss: string) => `${size}: erro ${loss}`,
+    },
+    'ia.dados': {
+      name: 'Dados',
+      effect: (size: string, loss: string) => `${size} tokens: erro ${loss}`,
+    },
+    'ia.gpus': {
+      name: 'GPUs',
+      effect: (count: string, days: string) => `${count} GPUs: treino ${days}`,
+    },
+    'ia.precisao': {
+      name: 'Precisão',
+      effect: (name: string) => `${name}: o dobro de contas por GPU`,
+    },
+    'ia.interconexao': {
+      name: 'Interconexão',
+      effect: (name: string, share: string) => `${name}: ${share} do campus junto`,
+    },
+    'ia.arquitetura': {
+      name: 'Arquitetura',
+      effect: (name: string, loss: string) => `${name}: erro ${loss}`,
     },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
@@ -823,6 +894,28 @@ export const ptBR = {
       sla: 'bônus do SLA (Era 5)',
       production: 'tarefas por segundo',
       noRack: 'nenhum rack ligado: tu ligas os cabos',
+    },
+    ia: {
+      intro: 'A conta que o campus faz, com os valores de agora.',
+      formula: 'produção = respostas do primeiro campus × computação × qualidade',
+      lawFormula: 'erro = 1,69 + 406,4 ÷ P^0,34 + 410,7 ÷ D^0,28   (Chinchilla)',
+      computeNote: 'um treino cabe se 6 × P × D ≤ computação × 30 dias',
+      params: 'parâmetros (P)',
+      tokens: 'tokens de dados (D)',
+      ratio: 'tokens por parâmetro',
+      architecture: 'arquitetura',
+      loss: 'erro (piso + modelo + dados)',
+      quality: 'qualidade (vs. o primeiro modelo)',
+      gpus: 'GPUs',
+      precision: 'precisão',
+      interconnect: 'interconexão',
+      deploy: 'bônus do deploy (Era 6)',
+      compute: 'computação (operações por segundo)',
+      trainingOps: 'operações do treino (6 × P × D)',
+      trainingDays: 'duração do treino',
+      power: 'energia',
+      production: 'respostas por segundo',
+      noScript: 'nenhum treino rodando: tu ajustas os pesos',
     },
     memoria: {
       intro: 'A conta que a hierarquia de memória faz, com os valores de agora.',
