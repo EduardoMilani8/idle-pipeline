@@ -850,6 +850,18 @@ produção             = tarefas de um servidor × aceleração × SLA
 
 **Fim (v0.7):** com 4.096 servidores trabalhando juntos e **aceleração de pelo menos 2.048×** (metade do ideal), "Em breve: IA". A primeira versão pedia eficiência de pelo menos 50%, mas com 8.192 servidores a eficiência nunca passa de 38%, mesmo com a menor parte sequencial: a meta castigaria quem comprou servidores demais. O simulador achou isso (a era nunca terminava). Uma meta de aceleração só fica mais perto quando se compra algo.
 
+### A tela (etapa 2): a sala escura com os LEDs
+
+A terceira era escura, com os LEDs nas cores do "silício sob a lente" do design original (dourado, magenta, verde-água e violeta). As posições estão em `datacenter/layout.ts`.
+
+- **A sala:** 32 racks em 4 fileiras, entre corredores frios e quentes, com 8 LEDs cada. Os racks que faltam comprar ficam tracejados. O primeiro rack é a área do clique antes da automação ("tu ligas os cabos").
+- **Cada LED é um servidor** até 256 servidores. Daí em diante, cada LED vale um grupo (2, 4, … 32 servidores), e a sala avisa ("cada LED: 16 servidores"). A conta está em `datacenter/leds.ts`, com testes. As cores mostram os três limites: **verde-água** para os que trabalham juntos, **violeta** para os ligados que a rede interna não junta e **apagado** para os que estão sem energia.
+- **A curva de Amdahl,** em escala logarítmica nos dois eixos: a reta ideal (o dobro de servidores, o dobro da velocidade), a curva real dobrando sob o teto 1 ÷ s (tracejado dourado) e um ponto onde o datacenter está. Embaixo aparecem os servidores juntos e a aceleração, a eficiência, a parte sequencial e o que segura os servidores, mais a barra da energia com o PUE.
+- **Os cards** dizem o efeito antes da compra e o limite que vai segurar: "512 servidores: acel. 42× → 43× (falta energia)", "sequencial 5% → 2%: teto 50×" e "ar de fora: PUE 1,6 → 1,3".
+- **Números do datacenter:** contagens com ponto de milhar ("8.192"), partes pequenas com casas decimais ("0,02%", em vez de arredondar para "0%"), energia em kW ou MW e aceleração com "×" (`datacenter/describe.ts`).
+
+O tema escuro das eras 4 e 5 já cobria o mercado, os Ajustes, o datasheet e o relatório. A auditoria de acessibilidade deu zero problemas em todas as telas, no computador e no celular.
+
 ### Balanceamento
 
 O primeiro chute já cumpria as metas (15,1 min). Uma pequena grade de valores para o crescimento do custo da Geração e da Paralelização levou aos 17,4 min.

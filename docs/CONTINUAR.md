@@ -12,7 +12,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 - **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.6.0` saem do teu computador (comandos abaixo).
 - **v0.7 (o Online e a Era 6, Datacenter) em construção**, com o design aprovado em 15/12 (ARQUITETURA, seção 24). Etapas:
   1. ✅ regras do Online e da Era 6 (a Lei de Amdahl, com os limites de servidores, energia e rede), o simulador (17,4 min) e o meio e o fim da Era 6 para o modo de teste;
-  2. a tela da sala dos servidores e a Era 6 entrando no jogo;
+  2. ✅ a tela da sala dos servidores e a Era 6 entrando no jogo;
   3. as animações (os LEDs na parte sequencial e na paralela);
   4. a transição Online e o fim da Era 6 ("Em breve: IA");
   5. revisão geral, documentação e versão 0.7.0.
@@ -105,6 +105,12 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Animações:** os pacotes andam pelos cabos até o servidor; no hub, alguns colidem (✕ coral). A fila cresce e diminui de um em um, e o rack acende quando atende. O clique leva um pacote em arco.
 - [ ] **Bônus da Conexão:** o datasheet mostra "bônus do computador (Era 4)".
 - [ ] **Fim:** com o primeiro modem aparece o "?" ("o mundo inteiro quer entrar…"). Com a fibra e a satisfação de pelo menos 90%, aparece **"Em breve: Datacenter"**, uma vez só.
+
+**Era 6, Datacenter (em construção: só pelo botão 6 do modo de teste)**
+- [ ] **Abertura:** "tu ligas os cabos". Cada clique no primeiro rack faz uma tarefa. 10 cliques compram o Primeiro rack: 1 servidor, aceleração 1×, teto 2×.
+- [ ] **Amdahl:** mais servidores aproximam a aceleração do teto, mas a eficiência cai; a Paralelização sobe o teto. A curva mostra o ideal, o real e o ponto.
+- [ ] **Os três limites:** os LEDs apagados (sem energia) e violeta (fora da rede). Os cards dizem o que segura ("falta energia"). A Refrigeração baixa o PUE e liga mais servidores com a mesma energia.
+- [ ] **Ainda não tem:** as animações, o card do Online no fim da Rede local e o fim da Era 6. Vêm nas etapas 3 e 4.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.
