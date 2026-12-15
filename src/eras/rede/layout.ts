@@ -9,7 +9,7 @@ const SVG = { left: 60, top: 150, width: 1120, height: 620 } as const;
 const BUILDING = { x: 10, y: 10, width: 740, height: 450, innerWall: 520, doorY: 380 } as const;
 
 /** The server rack, in the server room. */
-const RACK = { x: 560, y: 40, width: 100, height: 130 } as const;
+const RACK = { x: 560, y: 52, width: 100, height: 126 } as const;
 
 export const REDE_LAYOUT = {
   svg: SVG,
@@ -23,6 +23,8 @@ export const REDE_LAYOUT = {
   rack: RACK,
   /** The queue: packets stacked under the rack, up to this many drawn. */
   queue: { x: RACK.x + 8, y: RACK.y + RACK.height + 16, size: 14, gap: 4, max: 10 },
+  /** The server's cable comes along the far wall and into the rack's side. */
+  serverCableX: 730,
   /** The modem by the door, and the line to the street. */
   modem: { x: 30, y: 395, width: 76, height: 22 },
   /** The response time curve. */

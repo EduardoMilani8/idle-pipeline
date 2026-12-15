@@ -107,7 +107,7 @@
         {/each}
       {/each}
       <path d="M{L.riserX} {trunkY(0)} V{H.y}" />
-      <path d="M{H.x + H.width} {H.y + H.height / 2} H{Q.x + Q.size / 2} V{Q.y + Q.max * (Q.size + Q.gap)}" />
+      <path d="M{H.x + H.width} {H.y + H.height / 2} H{L.serverCableX} V{R.y + R.height - 24} H{R.x + R.width}" />
     </g>
     <!-- the concentrator, its ports -->
     <g class="aparece">
@@ -151,7 +151,7 @@
 
   <!-- the server room: the rack and its queue -->
   <g class="aparece">
-    <text x={R.x} y={R.y - 14} font-size="11" letter-spacing="1.2" fill={theme.textMuted}>{t.rede.server}</text>
+    <text x={R.x} y={R.y - 12} font-size="11" letter-spacing="1.2" fill={theme.textMuted}>{t.rede.server}</text>
     <rect x={R.x} y={R.y} width={R.width} height={R.height} fill={theme.paper} stroke={theme.ink} stroke-width="2" />
     {#each Array.from({ length: 6 }, (_, i) => i) as i (i)}
       <path d="M{R.x + 10} {R.y + 20 + i * 20} H{R.x + R.width - 10}" stroke={theme.ink} stroke-width="1" />
