@@ -10,7 +10,8 @@ import type { MemoriaStats } from '../eras/memoria/stats';
 import { computeStats } from '../core/engine';
 import { COMPUTADOR } from '../eras/computador/logic';
 import type { ComputadorStats } from '../eras/computador/stats';
-import { computadorSetup, cpuSetup, materiaSetup, memoriaSetup, SIM_ERAS, transistorSetup } from './eras';
+import { computadorSetup, cpuSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
+import { REDE } from '../eras/rede/logic';
 import { checkGoals, simulateEra } from './pacing';
 
 describe.each(SIM_ERAS().map((setup) => [setup.label, setup] as const))('%s pacing (same as `npm run sim`)', (_label, setup) => {
@@ -128,5 +129,29 @@ describe('Era 4 · Computador, in detail', () => {
   it('ends with the CPU busy most of the time', () => {
     const stats = computeStats(result.finalState, [setup.logic]) as ComputadorStats;
     expect(stats.utilization).toBeGreaterThanOrEqual(0.9);
+  });
+});
+
+describe('Era 5 · Rede local, in detail', () => {
+  const result = simulateEra(redeSetup());
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+  const switchAt = bought(REDE.topology).find((row) => row.level === 2)!.time;
+
+  it('starts with the coaxial cable, bought by carrying packets by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(REDE.cable);
+  });
+
+  it('holds back on computers while they share one cable, and fills the room after the switch', () => {
+    const before = bought(REDE.computers).filter((row) => row.time < switchAt).length;
+    const after = bought(REDE.computers).filter((row) => row.time >= switchAt).length;
+    expect(after).toBeGreaterThan(before * 2);
+  });
+
+  it('keeps buying server as the services push it past the knee', () => {
+    expect(bought(REDE.server).length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('goes online in the last part of the era', () => {
+    expect(bought(REDE.internet)[0].time).toBeGreaterThan(result.doneSeconds! * 0.6);
   });
 });

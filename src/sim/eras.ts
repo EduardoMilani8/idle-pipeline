@@ -24,6 +24,9 @@ import { upgradeCost } from '../core/engine';
 import { COMPUTADOR_BALANCE, type ComputadorBalance } from '../eras/computador/balance';
 import { COMPUTADOR, COMPUTADOR_FLAGS, createComputadorLogic } from '../eras/computador/logic';
 import type { ComputadorStats } from '../eras/computador/stats';
+import { REDE_BALANCE, type RedeBalance } from '../eras/rede/balance';
+import { createRedeLogic, REDE, REDE_FLAGS } from '../eras/rede/logic';
+import type { RedeStats } from '../eras/rede/stats';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -198,5 +201,45 @@ export function computadorSetup(balance: ComputadorBalance = COMPUTADOR_BALANCE)
   };
 }
 
+export function redeSetup(balance: RedeBalance = REDE_BALANCE): EraSimSetup {
+  const logic = createRedeLogic(balance);
+  const helpers = [REDE.server, REDE.cabling, REDE.topology];
+  const statsOf = (state: Parameters<typeof logic.computeStats>[0]) => logic.computeStats(state, state.results) as RedeStats;
+  return {
+    id: 'rede',
+    label: 'Era 5 · Rede local',
+    logic,
+    goals: ERA_GOALS,
+    isDone: (state) => hasFlag(state, REDE_FLAGS.complete),
+    milestones: { '"?" (modem)': (state) => getLevel(state, REDE.internet) > 0 },
+    // Chase the requirement like a player: the router, then the internet up
+    // to fiber, then whichever piece lifts the satisfaction most for its cost.
+    goalUpgrades(state) {
+      if (getLevel(state, REDE.cable) === 0) return [];
+      if (getLevel(state, REDE.topology) < balance.internet.requiresTopology) return [REDE.topology];
+      if (getLevel(state, REDE.internet) < balance.complete.internetLevel) return [REDE.internet];
+      const now = statsOf(state).satisfaction;
+      if (now >= balance.complete.minSatisfaction) return [];
+      let best: { id: string; value: number } | null = null;
+      for (const id of helpers) {
+        const def = logic.upgrades.find((u) => u.id === id)!;
+        const level = getLevel(state, id);
+        if (level >= def.maxLevel) continue;
+        const after = { ...state, levels: { ...state.levels, [id]: level + 1 } };
+        const gain = statsOf(after).satisfaction - now;
+        const value = gain / upgradeCost(def, level).toNumber();
+        if (gain > 0 && (!best || value > best.value)) best = { id, value };
+      }
+      return best ? [best.id] : [];
+    },
+    detail(stats) {
+      const s = stats as RedeStats;
+      const pct = (x: number) => formatPercent(Math.min(x, 0.99)).padStart(4);
+      return `n ${String(s.computers).padStart(2)}  srv ${pct(s.serverUtilization)}  cabo ${pct(s.networkUtilization)}  sat ${pct(s.satisfaction)}  serv ${String(s.services).padStart(2)}  rede ${s.topology}/${s.cabling}  inet ${s.internet}`;
+    },
+    formatAmount: (value) => formatNumber(value),
+  };
+}
+
 /** Every simulated era, in route order. */
-export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup(), memoriaSetup(), computadorSetup()];
+export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup(), memoriaSetup(), computadorSetup(), redeSetup()];
