@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialState, setFlag } from '../core/state';
+import { createInitialState, hasFlag, setFlag } from '../core/state';
 import { CPU, CPU_FLAGS, cpuLogic } from './cpu/logic';
-import { bootBonus, processBonus, readBoot, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
+import { bootBonus, connectionBonus, processBonus, readBoot, readConnection, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
+import { COMPUTADOR_DEBUG } from './computador/debug';
+import { COMPUTADOR_FLAGS, computadorLogic } from './computador/logic';
 import { MEMORIA, MEMORIA_FLAGS, memoriaLogic } from './memoria/logic';
 
 describe('the wafer from Era 0', () => {
@@ -110,5 +112,29 @@ describe('the memory from the first boot', () => {
     setFlag(state, MEMORIA_FLAGS.complete);
     expect(memoriaLogic.transition!.isReady(state, stats)).toBe(true);
     expect(memoriaLogic.transition!.result(state, stats)).toEqual({ averageCycles: stats.averageCycles });
+  });
+});
+
+describe('the computer from the connection', () => {
+  it('reads nothing before Era 4 ends, and then counts as the minimum', () => {
+    expect(readConnection({})).toBeNull();
+    expect(connectionBonus(null)).toBe(1);
+  });
+
+  it('makes the server faster with a faster disk: hard disk ×1, SSD ×1,42, never below ×1', () => {
+    expect(connectionBonus({ waitShare: 0.4 })).toBeCloseTo(1);
+    expect(connectionBonus({ waitShare: 0.15 })).toBeCloseTo(0.85 / 0.6);
+    expect(connectionBonus({ waitShare: 0.6 })).toBe(1); // a floppy with virtual memory: still ×1
+  });
+
+  it('is the disk of the computer that finished Era 4', () => {
+    const state = createInitialState(0, 'computador');
+    state.levels = { ...COMPUTADOR_DEBUG.end };
+    const stats = computadorLogic.computeStats(state, {});
+    computadorLogic.updateProgress(state, stats);
+    expect(computadorLogic.transition!.isReady(state, stats)).toBe(hasFlag(state, COMPUTADOR_FLAGS.complete));
+    expect(computadorLogic.transition!.isReady(state, stats)).toBe(true);
+    expect(computadorLogic.transition!.result(state, stats)).toEqual({ waitShare: stats.waitShare });
+    expect(readConnection({ computador: computadorLogic.transition!.result(state, stats) })).toEqual({ waitShare: 0.15 });
   });
 });

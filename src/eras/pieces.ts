@@ -142,3 +142,29 @@ export function bootBonus(piece: BootPiece | null): number {
   if (!piece) return 1;
   return Math.max(1, (BOOT.referenceCycles / piece.averageCycles) ** BOOT.exponent);
 }
+
+/**
+ * The computer from Era 4 (the connection): its disk. In the office the
+ * computer becomes the file server, and a file server lives off its disk: it
+ * waits for it a share p of the time (the same p as in Era 4). The server's
+ * capacity is × (1 − p) ÷ (1 − 0,4), never less than ×1: a hard disk gives
+ * ×1, an SSD ×1,42.
+ */
+export const CONNECTION = { referenceWaitShare: 0.4 } as const;
+
+export interface ConnectionPiece {
+  waitShare: number;
+}
+
+/** The computer frozen at the connection, if there is one. */
+export function readConnection(results: EraResults): ConnectionPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.computador];
+  if (!piece || !(piece.waitShare >= 0 && piece.waitShare < 1)) return null;
+  return { waitShare: piece.waitShare };
+}
+
+/** The server's capacity multiplier in the local network era: × (1 − p) ÷ 0,6, at least ×1. */
+export function connectionBonus(piece: ConnectionPiece | null): number {
+  if (!piece) return 1;
+  return Math.max(1, (1 - piece.waitShare) / (1 - CONNECTION.referenceWaitShare));
+}

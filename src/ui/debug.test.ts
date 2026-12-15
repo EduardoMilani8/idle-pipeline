@@ -44,8 +44,9 @@ describe('test panel presets: every era has them, and they still work', () => {
 
         applyEraMoment(state, ERA_LOGICS, ERA_DEBUG_PRESETS, 'end');
         expect(era.isComplete(state)).toBe(true);
-        // an era with a way out is ready to go on
-        if (era.transition) expect(canAdvance(state, ERA_LOGICS)).toBe(true);
+        // an era with a way out is ready to go on (once the next era is built)
+        const hasNext = ERA_LOGICS.indexOf(era) < ERA_LOGICS.length - 1;
+        if (era.transition && hasNext) expect(canAdvance(state, ERA_LOGICS)).toBe(true);
       });
     });
   }

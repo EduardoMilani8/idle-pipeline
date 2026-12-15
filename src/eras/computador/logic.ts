@@ -21,7 +21,7 @@ export const COMPUTADOR = {
 } as const;
 
 export const COMPUTADOR_FLAGS = {
-  /** The compiler runs and the CPU is busy: "Em breve: Rede local" (v0.5). */
+  /** The compiler runs and the CPU is busy: the connection is ready. */
   complete: 'computador.complete',
 } as const;
 
@@ -129,7 +129,7 @@ export function createComputadorLogic(b: ComputadorBalance = COMPUTADOR_BALANCE)
     upgrades,
     computeStats,
 
-    // The era's end in v0.5: the compiler installed and the CPU busy.
+    // The era's end: the compiler installed and the CPU busy.
     updateProgress(state: GameState, stats: ComputadorStats): void {
       if (stats.programLevel >= b.complete.compilerLevel && stats.utilization >= b.complete.minUtilization) {
         setFlag(state, COMPUTADOR_FLAGS.complete);
@@ -137,6 +137,13 @@ export function createComputadorLogic(b: ComputadorBalance = COMPUTADOR_BALANCE)
     },
 
     isComplete: (state) => hasFlag(state, COMPUTADOR_FLAGS.complete),
+
+    // The connection: once the compiler runs and the CPU is busy, the
+    // computer goes into the office as the file server. Its disk goes along.
+    transition: {
+      isReady: (state) => hasFlag(state, COMPUTADOR_FLAGS.complete),
+      result: (_state, stats) => ({ waitShare: stats.waitShare }),
+    },
   };
 }
 
