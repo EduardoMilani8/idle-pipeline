@@ -8,6 +8,9 @@
 //
 // Pure functions, no DOM: the keyframes are plain objects for the Web
 // Animations API (element.animate).
+import { noise, slotKeyframes } from '../shared-motion';
+
+export { noise, slotKeyframes };
 
 export const COMPUTADOR_MOTION = {
   /** Time slots in one cycle of the animation, and seconds per slot. */
@@ -16,17 +19,6 @@ export const COMPUTADOR_MOTION = {
 } as const;
 
 export type ProgramState = 'running' | 'ready' | 'disk';
-
-/** A small, fixed pseudo-random number in [0, 1) for a pair of integers. */
-export function noise(a: number, b: number): number {
-  let h = Math.imul(a + 1, 0x9e3779b1) ^ Math.imul(b + 1, 0x85ebca6b);
-  h ^= h >>> 15;
-  h = Math.imul(h, 0x2c1b3c6d);
-  h ^= h >>> 12;
-  h = Math.imul(h, 0x297a2d39);
-  h ^= h >>> 15;
-  return (h >>> 0) / 4294967296;
-}
 
 /** Each program's state in each slot: states[program][slot]. */
 export function schedule(waitShare: number, programs: number, slots: number = COMPUTADOR_MOTION.slots): ProgramState[][] {
@@ -55,12 +47,6 @@ export function busyShare(states: ProgramState[][]): number {
   let busy = 0;
   for (let slot = 0; slot < slots; slot++) if (states.some((row) => row[slot] === 'running')) busy++;
   return busy / slots;
-}
-
-/** Shows something (opacity 1) in the slots where `on` holds, jumping from slot to slot. */
-export function slotKeyframes(on: boolean[]): Keyframe[] {
-  const frames = on.map((value, i) => ({ offset: i / on.length, opacity: value ? 1 : 0, easing: 'steps(1, end)' }));
-  return [...frames, { offset: 1, opacity: on[0] ? 1 : 0 }];
 }
 
 /** The CPU is busy in a slot if some program runs in it. */
