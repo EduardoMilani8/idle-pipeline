@@ -134,7 +134,18 @@
       <path d="M{cpu.x + 94} {cpu.y + 96} h16 l5 6 l5 -6 h16 l-10 30 h-22 z" />
     </g>
     {#if cpuPiece || bootPiece}
-      <text x={cpu.x} y={cpu.y + cpu.size + 22} font-family="Martian Mono, monospace" font-size="10" fill={theme.textMuted}>
+      <!-- A halo in the board's colour: the traces pass under the label, as under silkscreen. -->
+      <text
+        x={cpu.x}
+        y={cpu.y + cpu.size + 22}
+        font-family="Martian Mono, monospace"
+        font-size="10"
+        fill={theme.textMuted}
+        stroke={theme.paper}
+        stroke-width="5"
+        stroke-linejoin="round"
+        paint-order="stroke"
+      >
         {cpuPiece && bootPiece
           ? t.computador.cpuSpecs(formatHz(cpuPiece.clockHz), t.memoria.cycles(formatDecimal(bootPiece.averageCycles, 2)))
           : cpuPiece
@@ -163,7 +174,7 @@
 
   <!-- the disk of this generation -->
   <g class="aparece">
-    <text x={disk.x} y={disk.y - 12} font-family="Martian Mono, monospace" font-size="11" letter-spacing="1.2" fill={theme.textMuted}>{t.computador.disks[stats.disk]}</text>
+    <text x={disk.x} y={disk.y - 12} font-family="Martian Mono, monospace" font-size="11" letter-spacing="1.2" stroke={theme.paper} stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill={theme.textMuted}>{t.computador.disks[stats.disk]}</text>
     <rect x={disk.x} y={disk.y} width={disk.width} height={disk.height} rx="6" fill={C.chip} stroke={theme.ink} stroke-width="2" />
     {#if stats.disk === 0}
       <!-- tape: two reels -->
@@ -211,7 +222,7 @@
 
   <!-- the video card -->
   <g class="aparece">
-    <text x={video.x} y={video.y - 12} font-family="Martian Mono, monospace" font-size="11" letter-spacing="1.2" fill={theme.textMuted}>{t.computador.video}</text>
+    <text x={video.x} y={video.y - 12} font-family="Martian Mono, monospace" font-size="11" letter-spacing="1.2" stroke={theme.paper} stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill={theme.textMuted}>{t.computador.video}</text>
     {#if videoLevel > 0}
       <rect x={video.x} y={video.y} width={video.width} height={video.height} rx="4" fill={C.chip} stroke={theme.ink} stroke-width="1.5" />
       <circle cx={video.x + 40} cy={video.y + 35} r="22" fill="none" stroke={theme.ink} stroke-width="1.5" />
