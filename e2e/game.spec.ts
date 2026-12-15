@@ -537,3 +537,29 @@ test('the end of the local network era: the "?" with the modem, then "Em breve: 
   await expect(page.getByText(/^pacotes · .+ por segundo$/)).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Em breve: Datacenter' })).toHaveCount(0);
 });
+
+test('the server room: plug cables by hand, buy the first rack, watch the speedup against its ceiling', async ({ page }) => {
+  await seedEraSave(page, {
+    era: 'datacenter',
+    levels: {},
+    results: { computador: { waitShare: 0.4 }, rede: { satisfaction: 0.9 } },
+  });
+  await page.goto('./');
+  await expect(page.getByText('tu ligas os cabos:')).toBeVisible();
+  const rack = page.getByRole('button', { name: /Ligar um cabo/ });
+  for (let i = 0; i < 10; i++) await rack.click();
+  await expect(page.locator('.total')).toHaveText(/^10/);
+
+  const market = page.getByRole('button', { name: /Abrir o mercado/ });
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Primeiro rack por 10 tarefas/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/^tarefas · .+ por segundo$/)).toBeVisible();
+  // one server, half of the work sequential: the ceiling is 2×
+  await expect(page.getByText('1 servidor · aceleração 1×')).toBeVisible();
+  await expect(page.getByText('teto: 1 ÷ s = 2×')).toBeVisible();
+
+  // the servers card says what a second one would do: 1 ÷ (0,5 + 0,5 ÷ 2) = 1,3×
+  await market.click();
+  await expect(page.getByText('2 servidores: acel. 1× → 1,3×')).toBeVisible();
+});

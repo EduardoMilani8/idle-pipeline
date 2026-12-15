@@ -49,6 +49,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} pacotes`,
       produced: 'pacotes entregues',
     },
+    tasks: {
+      perSecond: (rate: string) => `tarefas · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} tarefas pra gastar`,
+      cost: (cost: string) => `${cost} tarefas`,
+      produced: 'tarefas feitas',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -252,6 +258,36 @@ export const ptBR = {
     hint: ['tu és o pacote:', 'clica no servidor ↑'],
     clickAria: (gain: string) => `Levar um pedido até o servidor: +${gain} ${gain === '1' ? 'pacote' : 'pacotes'}`,
     needsRouter: 'precisa do roteador',
+  },
+
+  /** Era 6: the datacenter, a dark server room with LEDs. */
+  datacenter: {
+    eraName: 'Datacenter',
+    ariaLabel:
+      'A sala escura dos servidores: fileiras de racks com LEDs, verdes quando trabalham, violeta quando a rede não os junta e apagados quando falta energia, entre corredores frios e quentes. À direita, a curva da Lei de Amdahl, a aceleração pelo número de servidores, com o teto de 1 ÷ s e um ponto onde o datacenter está',
+    hall: (working: string, bought: string) => `SALA DOS SERVIDORES · ${working} JUNTOS DE ${bought}`,
+    hallEmpty: 'SALA DOS SERVIDORES',
+    perLed: (n: string) => (n === '1' ? 'cada LED: 1 servidor' : `cada LED: ${n} servidores`),
+    coldAisle: 'corredor frio',
+    hotAisle: 'corredor quente',
+    legend: { working: 'trabalhando', waiting: 'esperando a parte sequencial', serial: 'a parte sequencial', idle: 'fora da rede', off: 'sem energia' },
+    power: 'ENERGIA',
+    powerLine: (used: string, budget: string, pue: string) => `${used} de ${budget} · PUE ${pue}`,
+    coolingNames: ['ar-condicionado', 'corredores quente e frio', 'ar de fora', 'resfriamento líquido'],
+    networkNames: ['1 Gb/s', '10 Gb/s', 'spine-leaf', 'spine-leaf 400 Gb/s'],
+    limits: { bought: 'servidores', power: 'energia', network: 'rede' },
+    chartTitle: 'ACELERAÇÃO (LEI DE AMDAHL)',
+    ceiling: (x: string) => `teto: 1 ÷ s = ${x}`,
+    ideal: 'ideal',
+    chartAxis: 'servidores trabalhando juntos',
+    together: (n: string, speedup: string) => `${n === '1' ? '1 servidor' : `${n} juntos`} · aceleração ${speedup}`,
+    efficiency: (pct: string) => `eficiência ${pct}`,
+    serial: (pct: string) => `parte sequencial: ${pct}`,
+    limitedBy: (limit: string) => `o que segura: ${limit}`,
+    note: 'o que não se divide limita tudo',
+    noRack: 'nenhum rack ligado: tu ligas os cabos',
+    hint: ['tu ligas os cabos:', 'clica no rack ←'],
+    clickAria: (gain: string) => `Ligar um cabo: +${gain} ${gain === '1' ? 'tarefa' : 'tarefas'}`,
   },
 
   /** The test panel (?debug in the address). Not part of the game. */
@@ -484,6 +520,35 @@ export const ptBR = {
     'rede.internet': {
       name: 'Internet',
       effect: (name: string, satisfaction: string) => `${name}, satisf. ${satisfaction}`,
+    },
+    'datacenter.rack': {
+      name: 'Primeiro rack',
+      effect: 'os servidores trabalham sozinhos',
+    },
+    'datacenter.servidores': {
+      name: 'Servidores',
+      effect: (count: string, speedup: string) => `${count} servidores: acel. ${speedup}`,
+      held: (limit: string) => `falta ${limit}`,
+    },
+    'datacenter.paralelizacao': {
+      name: 'Paralelização',
+      effect: (serial: string, ceiling: string) => `sequencial ${serial}: teto ${ceiling}`,
+    },
+    'datacenter.geracao': {
+      name: 'Geração dos servidores',
+      effect: 'tarefas por servidor ×1,6',
+    },
+    'datacenter.energia': {
+      name: 'Energia',
+      effect: (power: string, powered: string) => `${power}: ligados ${powered}`,
+    },
+    'datacenter.refrigeracao': {
+      name: 'Refrigeração',
+      effect: (name: string, pue: string) => `${name}: PUE ${pue}`,
+    },
+    'datacenter.rede': {
+      name: 'Rede interna',
+      effect: (name: string, cluster: string) => `${name}: até ${cluster} juntos`,
     },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
@@ -718,6 +783,26 @@ export const ptBR = {
       connectionBonus: 'bônus do computador (Era 4)',
       production: 'pacotes por segundo',
       noCable: 'ainda sem cabo: tu és o pacote',
+    },
+    datacenter: {
+      intro: 'A conta que o datacenter faz, com os valores de agora.',
+      formula: 'produção = tarefas de um servidor × aceleração × SLA',
+      amdahlFormula: 'aceleração = 1 ÷ (s + (1 − s) ÷ N)   (Lei de Amdahl)',
+      limitsNote: 'N = o menor entre os comprados, os que a energia liga e os que a rede junta',
+      bought: 'servidores comprados',
+      powered: 'ligados pela energia',
+      cluster: 'a rede junta até',
+      together: 'trabalhando juntos (N)',
+      serial: 'parte sequencial (s)',
+      ceiling: 'teto (1 ÷ s)',
+      speedup: 'aceleração',
+      efficiency: 'eficiência (aceleração ÷ N)',
+      power: 'energia usada',
+      cooling: 'refrigeração',
+      generation: 'tarefas de um servidor',
+      sla: 'bônus do SLA (Era 5)',
+      production: 'tarefas por segundo',
+      noRack: 'nenhum rack ligado: tu ligas os cabos',
     },
     memoria: {
       intro: 'A conta que a hierarquia de memória faz, com os valores de agora.',

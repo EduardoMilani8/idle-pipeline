@@ -3,13 +3,14 @@
 import type { GameState } from '../core/state';
 import { computadorEra } from './computador';
 import { cpuEra } from './cpu';
+import { datacenterEra } from './datacenter';
 import { materiaEra } from './materia';
 import { memoriaEra } from './memoria';
 import { redeEra } from './rede';
 import { transistorEra } from './transistor';
 import type { AnyEraModule } from './types';
 
-export const ERA_MODULES: readonly AnyEraModule[] = [materiaEra, transistorEra, cpuEra, memoriaEra, computadorEra, redeEra];
+export const ERA_MODULES: readonly AnyEraModule[] = [materiaEra, transistorEra, cpuEra, memoriaEra, computadorEra, redeEra, datacenterEra];
 
 /** The era being played. An unknown or empty id means the first era of the route. */
 export function currentEraModule(state: GameState): AnyEraModule {
