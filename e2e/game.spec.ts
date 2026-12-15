@@ -587,6 +587,35 @@ test('the server room: plug cables by hand, buy the first rack, watch the speedu
   await expect(page.getByText('2 servidores: acel. 1× → 1,3×')).toBeVisible();
 });
 
+test('the lab graph paper: adjust the weights by hand, buy the training script, read the loss and the cards', async ({ page }) => {
+  await seedEraSave(page, {
+    era: 'ia',
+    levels: {},
+    results: { rede: { satisfaction: 0.9 }, datacenter: { speedup: 2048 } },
+  });
+  await page.goto('./');
+  await expect(page.getByText('tu ajustas os pesos:')).toBeVisible();
+  const weights = page.getByRole('button', { name: /Ajustar os pesos/ });
+  for (let i = 0; i < 10; i++) await weights.click();
+  await expect(page.locator('.total')).toHaveText(/^10/);
+
+  const market = page.getByRole('button', { name: /Abrir o mercado/ });
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Script de treino por 10 respostas/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/^respostas · .+ por segundo$/)).toBeVisible();
+  // the first model: a perceptron with 1 million parameters and 20 million tokens
+  await expect(page.getByText('treino de agora: erro 16,52')).toBeVisible();
+  await expect(page.getByText(/^1.mi de parâmetros$/)).toBeVisible();
+  await expect(page.getByText('20 tokens por parâmetro', { exact: true })).toBeVisible();
+
+  // the cards say what each piece does to the loss before buying
+  await market.click();
+  await expect(page.getByText(/^1.mi → 2.mi: erro 16,52 → 14,96$/)).toBeVisible();
+  await expect(page.getByText(/^20.mi → 40.mi tokens: erro 16,52 → 15,21$/)).toBeVisible();
+  await expect(page.getByText('MLP: erro 16,52 → 12,81')).toBeVisible();
+});
+
 test('the end of the datacenter era: the "?" with 1.024 servers together, then "Em breve: IA"', async ({ page }) => {
   // 1.024 servers together, the speedup still far from 2.048: the "?" shows, the era is not over.
   await seedEraSave(page, {

@@ -9,7 +9,6 @@ export const IA_DEBUG: EraDebugPresets = {
     'ia.script': 1,
     'ia.gpus': 5,
     'ia.precisao': 1,
-    'ia.interconexao': 0,
     'ia.parametros': 7,
     'ia.dados': 7,
     'ia.arquitetura': 1,
