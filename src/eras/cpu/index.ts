@@ -20,6 +20,7 @@ const tapeout = t.transition.cpu;
 export const cpuEra: EraModule<CpuStats> = {
   ...cpuLogic,
   number: 2,
+  name: t.transition.cpu.eraName,
   theme: cpuTheme,
   currency: {
     amount: (value) => formatNumber(value),

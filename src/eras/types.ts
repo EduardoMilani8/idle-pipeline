@@ -92,6 +92,8 @@ export interface NextEraTeaser {
 export interface EraModule<S extends EraStats = EraStats> extends EraLogic<S> {
   /** Position in the route (0 raw materials, 1 transistor, 2 processor…). Shown as "ERA 2". */
   number: number;
+  /** The era's name ("Matéria-prima", "Processador"). */
+  name: string;
   theme: ThemeTokens;
   currency: CurrencyTexts;
   clickTarget: ClickTarget;

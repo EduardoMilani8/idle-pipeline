@@ -21,6 +21,7 @@ const boot = t.transition.memoria;
 export const memoriaEra: EraModule<MemoriaStats> = {
   ...memoriaLogic,
   number: 3,
+  name: t.memoria.eraName,
   theme: memoriaTheme,
   currency: {
     amount: (value) => formatUnit(value, 'B'),

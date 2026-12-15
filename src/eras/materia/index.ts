@@ -19,6 +19,7 @@ const wafer = t.transition.materia;
 export const materiaEra: EraModule<MateriaStats> = {
   ...materiaLogic,
   number: 0,
+  name: t.materia.eraName,
   theme: materiaTheme,
   currency: {
     amount: (value) => formatMass(value),

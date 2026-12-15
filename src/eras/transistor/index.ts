@@ -21,6 +21,7 @@ const lens = TRANSISTOR_BALANCE.lens;
 export const transistorEra: EraModule<TransistorStats> = {
   ...transistorLogic,
   number: 1,
+  name: t.transistor.eraName,
   theme: transistorTheme,
   currency: {
     amount: (value) => formatNumber(value),

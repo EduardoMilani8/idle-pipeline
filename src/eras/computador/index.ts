@@ -19,6 +19,7 @@ const commands = t.currency.commands;
 export const computadorEra: EraModule<ComputadorStats> = {
   ...computadorLogic,
   number: 4,
+  name: t.computador.eraName,
   theme: computadorTheme,
   currency: {
     amount: (value) => formatNumber(value),
