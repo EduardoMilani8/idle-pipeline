@@ -294,8 +294,8 @@ test('the integrated circuit: from the yellow room to the processor, taking the 
   expect(saved.results.transistor).toEqual({ featureUm: 1.5 });
 });
 
-test('the whole route so far: sand → yellow room → processor → memory → computer → office, by hand and through every screen', async ({ page }) => {
-  test.setTimeout(120_000); // five eras by hand and five transitions
+test('the whole route so far: sand → yellow room → processor → memory → computer → office → datacenter, by hand and through every screen', async ({ page }) => {
+  test.setTimeout(150_000); // six eras by hand and six transitions
   // ?debug exposes the game, to skip the waiting between the hand-made starts
   await page.goto('./?debug');
   type DebugGame = { state: { levels: Record<string, number> } };
@@ -379,10 +379,26 @@ test('the whole route so far: sand → yellow room → processor → memory → 
   await page.getByRole('button', { name: /Comprar Cabo coaxial/ }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByText(/^pacotes · .+ por segundo$/)).toBeVisible();
+  await setLevels({ 'rede.computadores': 30, 'rede.servidor': 26, 'rede.servicos': 34, 'rede.concentrador': 3, 'rede.cabeamento': 2, 'rede.internet': 4 });
+  await page.evaluate(() => (window as unknown as { __game: { save(): void } }).__game.save());
+  await page.reload();
+  await market.click();
+  await page.getByRole('button', { name: /Ver o Online/ }).click();
+  await page.getByRole('button', { name: 'Seguir para o Datacenter' }).click();
+
+  // Era 6, by hand
+  await expect(page.getByText('tu ligas os cabos:')).toBeVisible();
+  const rack = page.getByRole('button', { name: /Ligar um cabo/ });
+  for (let i = 0; i < 10; i++) await rack.click();
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Primeiro rack/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/^tarefas · .+ por segundo$/)).toBeVisible();
 
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
-  expect(saved.era).toBe('rede');
+  expect(saved.era).toBe('datacenter');
   expect(saved.results.computador).toEqual({ waitShare: 0.15 });
+  expect(saved.results.rede.satisfaction).toBeGreaterThanOrEqual(0.9);
   expect(saved.results.materia).toEqual({ nines: 9, waferMm: 300 });
   expect(saved.results.transistor).toEqual({ featureUm: 3 });
   expect(saved.results.cpu).toMatchObject({ widthBits: 64, extraClockLevels: 0 });
@@ -508,7 +524,7 @@ test('the office floor plan: carry requests by hand, buy the cable, watch the se
   await expect(page.getByText('servidor 50% → 75%, satisf. 74% → 62%')).toBeVisible();
 });
 
-test('the end of the local network era: the "?" with the modem, then "Em breve: Datacenter"', async ({ page }) => {
+test('going online: from the office to the datacenter, taking the satisfaction along as the SLA', async ({ page }) => {
   // Online by dial-up: the "?" shows, the era is not over.
   await seedEraSave(page, {
     era: 'rede',
@@ -516,26 +532,33 @@ test('the end of the local network era: the "?" with the modem, then "Em breve: 
     results: { computador: { waitShare: 0.4 } },
   });
   await page.goto('./?debug');
-  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  const market = page.getByRole('button', { name: /Abrir o mercado/ });
+  await market.click();
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Em breve: Datacenter' })).toHaveCount(0);
   await page.keyboard.press('Escape');
 
-  // Fiber, and the users satisfied: the era's end, one screen, once.
+  // Fiber, and the users satisfied: going online takes the place of "Em breve: Datacenter".
   await page.evaluate(() => {
     const game = (window as unknown as { __game: { state: { levels: Record<string, number> }; save(): void } }).__game;
     Object.assign(game.state.levels, { 'rede.internet': 4, 'rede.servidor': 26, 'rede.servicos': 34, 'rede.cabeamento': 2 });
     game.save();
   });
   await page.reload();
-  const screen = page.getByRole('dialog', { name: 'Em breve: Datacenter' });
-  await expect(screen).toBeVisible();
-  await expect(screen).toContainText('Era 5 completa');
-  await screen.getByRole('button', { name: 'Continuar' }).click();
-  await expect(screen).toBeHidden();
-  await page.reload();
-  await expect(page.getByText(/^pacotes · .+ por segundo$/)).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Em breve: Datacenter' })).toHaveCount(0);
+  await expect(market).toHaveAccessibleName(/Online: pronto para seguir/);
+  await market.click();
+  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way
+  await page.getByRole('button', { name: /Ver o Online/ }).click();
+  const screen = page.getByRole('dialog', { name: 'Online' });
+  await expect(screen).toContainText('Era 5 completa');
+  await expect(screen).toContainText('satisfação dos usuários: 96%');
+  await expect(screen).toContainText('no Datacenter: cada tarefa ×2,58 (o SLA)');
+  await page.getByRole('button', { name: 'Seguir para o Datacenter' }).click();
+
+  await expect(page.getByText('tu ligas os cabos:')).toBeVisible();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
+  expect(saved.era).toBe('datacenter');
+  expect(saved.results.rede.satisfaction).toBeCloseTo(0.961, 2);
 });
 
 test('the server room: plug cables by hand, buy the first rack, watch the speedup against its ceiling', async ({ page }) => {
@@ -562,4 +585,34 @@ test('the server room: plug cables by hand, buy the first rack, watch the speedu
   // the servers card says what a second one would do: 1 ÷ (0,5 + 0,5 ÷ 2) = 1,3×
   await market.click();
   await expect(page.getByText('2 servidores: acel. 1× → 1,3×')).toBeVisible();
+});
+
+test('the end of the datacenter era: the "?" with 1.024 servers together, then "Em breve: IA"', async ({ page }) => {
+  // 1.024 servers together, the speedup still far from 2.048: the "?" shows, the era is not over.
+  await seedEraSave(page, {
+    era: 'datacenter',
+    levels: { 'datacenter.rack': 1, 'datacenter.servidores': 10, 'datacenter.paralelizacao': 6, 'datacenter.energia': 8, 'datacenter.rede': 3 },
+    results: { rede: { satisfaction: 0.9 } },
+  });
+  await page.goto('./?debug');
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Em breve: IA' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // 8.192 servers on the smallest sequential part: the era's end, one screen, once.
+  await page.evaluate(() => {
+    const game = (window as unknown as { __game: { state: { levels: Record<string, number> }; save(): void } }).__game;
+    Object.assign(game.state.levels, { 'datacenter.servidores': 13, 'datacenter.paralelizacao': 10, 'datacenter.energia': 10 });
+    game.save();
+  });
+  await page.reload();
+  const screen = page.getByRole('dialog', { name: 'Em breve: IA' });
+  await expect(screen).toBeVisible();
+  await expect(screen).toContainText('Era 6 completa');
+  await screen.getByRole('button', { name: 'Continuar' }).click();
+  await expect(screen).toBeHidden();
+  await page.reload();
+  await expect(page.getByText(/^tarefas · .+ por segundo$/)).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Em breve: IA' })).toHaveCount(0);
 });

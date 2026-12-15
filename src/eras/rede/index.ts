@@ -1,9 +1,11 @@
 // The local network era as the UI sees it: rules + theme + drawing + texts.
-import { formatNumber } from '../../core/format';
+import { formatDecimal, formatNumber } from '../../core/format';
 import { getLevel } from '../../core/state';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
-import { describeUpgrade } from './describe';
+import { describeUpgrade, percent, serviceName } from './describe';
+import { onlineBonus } from '../pieces';
+import OnlinePreview from './OnlinePreview.svelte';
 import { REDE_LAYOUT } from './layout';
 import { REDE, redeLogic } from './logic';
 import DatacenterTeaser from './DatacenterTeaser.svelte';
@@ -14,6 +16,7 @@ import type { RedeStats } from './stats';
 import { redeTheme } from './theme';
 
 const packets = t.currency.packets;
+const online = t.transition.rede;
 
 export const redeEra: EraModule<RedeStats> = {
   ...redeLogic,
@@ -39,8 +42,21 @@ export const redeEra: EraModule<RedeStats> = {
   MiniView: MiniRede,
   Datasheet: RedeDatasheet,
   describeUpgrade,
-  // Era 6 is not built yet: the "?" card with the first modem, then
-  // "Em breve: Datacenter" with fiber and the users satisfied (the era's end).
+  // Going online: the office's service goes out to the world, and the users'
+  // satisfaction becomes the datacenter's SLA.
+  transitionView: {
+    name: online.name,
+    effect: online.effect,
+    body: online.body,
+    piece: (stats) => [online.satisfaction(percent(stats.satisfaction)), online.service(serviceName(stats.services))],
+    bonus: (stats) => online.bonus(formatDecimal(onlineBonus({ satisfaction: stats.satisfaction }))),
+    later: online.later,
+    confirm: online.confirm,
+    eraName: t.rede.eraName,
+    coverLabel: online.cover,
+    Preview: OnlinePreview,
+  },
+  // The "?" card with the first modem stays as a warning, until going online is ready.
   teaser: {
     isTeased: (state) => getLevel(state, REDE.internet) > 0,
     name: t.teaser.name,

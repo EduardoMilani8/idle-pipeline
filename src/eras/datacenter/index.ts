@@ -1,5 +1,6 @@
 // The datacenter era as the UI sees it: rules + theme + drawing + texts.
 import { formatNumber } from '../../core/format';
+import type { GameState } from '../../core/state';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
 import DatacenterDatasheet from './DatacenterDatasheet.svelte';
@@ -7,6 +8,8 @@ import DatacenterDrawing from './DatacenterDrawing.svelte';
 import { describeUpgrade } from './describe';
 import { DATACENTER_LAYOUT } from './layout';
 import { datacenterLogic } from './logic';
+import { DATACENTER_BALANCE } from './balance';
+import AiTeaser from './AiTeaser.svelte';
 import MiniDatacenter from './MiniDatacenter.svelte';
 import type { DatacenterStats } from './stats';
 import { datacenterTheme } from './theme';
@@ -37,4 +40,15 @@ export const datacenterEra: EraModule<DatacenterStats> = {
   MiniView: MiniDatacenter,
   Datasheet: DatacenterDatasheet,
   describeUpgrade,
+  // Era 7 is not built yet: the "?" card with 1.024 servers working together,
+  // then "Em breve: IA" with 4.096 together and a speedup of 2.048 (the era's end).
+  teaser: {
+    isTeased: (state: GameState) => datacenterLogic.computeStats(state, state.results).servers >= DATACENTER_BALANCE.teaserServers,
+    name: t.teaser.name,
+    effect: t.datacenter.teaser.effect,
+    aria: t.teaser.aria,
+    title: t.datacenter.teaser.title,
+    body: t.datacenter.teaser.body,
+    Preview: AiTeaser,
+  },
 };

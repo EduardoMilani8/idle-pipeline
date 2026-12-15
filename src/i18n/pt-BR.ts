@@ -286,6 +286,14 @@ export const ptBR = {
     limitedBy: (limit: string) => `o que segura: ${limit}`,
     note: 'o que não se divide limita tudo',
     noRack: 'nenhum rack ligado: tu ligas os cabos',
+    // The end of Era 6 in v0.7: Era 7 (IA) is not built yet.
+    teaser: {
+      effect: 'milhares de máquinas, um trabalho só…',
+      title: 'Em breve: IA',
+      body: 'Quatro mil servidores trabalham juntos no mesmo problema, e a parte que não se divide quase sumiu. É exatamente do que um treino de inteligência artificial precisa: bilhões de contas repetidas em milhares de máquinas ao mesmo tempo, ajustando os pesos de uma rede neural até ela aprender. Falta o modelo: uma IA.',
+      previewCaption: 'o erro cai a cada passo',
+      previewAria: 'Uma curva de erro descendo a cada passo do treino, sobre uma grade',
+    },
     hint: ['tu ligas os cabos:', 'clica no rack ←'],
     clickAria: (gain: string) => `Ligar um cabo: +${gain} ${gain === '1' ? 'tarefa' : 'tarefas'}`,
   },
@@ -695,6 +703,18 @@ export const ptBR = {
       confirm: 'Seguir para a Rede local',
       cover: 'placa de circuito',
       previewCaption: (disk: string) => `servidor · ${disk}`,
+    },
+    rede: {
+      name: 'Online',
+      effect: 'o escritório abre as portas para o mundo',
+      body: 'A fibra está ligada e o servidor dá conta: mais de 90% dos usuários esperam a resposta. Mas agora o mundo inteiro pode bater na porta, e um servidor só não aguenta. É hora de levar o serviço para um prédio feito para isso, cheio de servidores: um datacenter. A satisfação dos teus usuários vira o SLA, o nível de serviço que os contratos prometem.',
+      satisfaction: (pct: string) => `satisfação dos usuários: ${pct}`,
+      service: (name: string) => `serviço mais novo: ${name}`,
+      bonus: (multiplier: string) => `no Datacenter: cada tarefa ×${multiplier} (o SLA)`,
+      later: 'Ficar mais um pouco vale a pena: cada ponto de satisfação acima de 90% vale mais no datacenter. Com 95%, cada tarefa vale ×2; com 98%, ×5.',
+      confirm: 'Seguir para o Datacenter',
+      cover: 'planta baixa',
+      previewCaption: (pct: string) => `SLA · ${pct}`,
     },
   },
 

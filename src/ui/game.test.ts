@@ -9,6 +9,8 @@ import { CPU } from '../eras/cpu/logic';
 import { MATERIA } from '../eras/materia/logic';
 import { MEMORIA } from '../eras/memoria/logic';
 import { COMPUTADOR_DEBUG } from '../eras/computador/debug';
+import { REDE_DEBUG } from '../eras/rede/debug';
+import { onlineBonus } from '../eras/pieces';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
@@ -190,7 +192,24 @@ describe('Game: from one era to the next', () => {
     expect(game.state.results.computador).toEqual({ waitShare: 0.15 });
     expect(game.state.results.memoria).toEqual({ averageCycles: 1.27 }); // the memory stays too
     expect(game.stats).toMatchObject({ connectionBonus: 0.85 / 0.6 });
-    expect(game.advance()).toBe(false); // Era 6 is not built yet
+    expect(game.advance()).toBe(false); // the cable is not even bought
+  });
+
+  it('goes on to the datacenter era going online, and keeps the office', () => {
+    const state = createInitialState(0, 'rede');
+    // the end of Era 5: fiber, and the users satisfied
+    state.levels = { ...REDE_DEBUG.end };
+    state.results = { computador: { waitShare: 0.15 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advanceReady).toBe(true);
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('datacenter');
+    expect(game.manual).toBe(true); // "tu ligas os cabos"
+    const satisfaction = (game.state.results.rede as { satisfaction: number }).satisfaction;
+    expect(satisfaction).toBeGreaterThanOrEqual(0.9);
+    expect(game.state.results.computador).toEqual({ waitShare: 0.15 }); // the computer stays too
+    expect(game.stats).toMatchObject({ slaBonus: onlineBonus({ satisfaction }) });
+    expect(game.advance()).toBe(false); // Era 7 is not built yet
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {
