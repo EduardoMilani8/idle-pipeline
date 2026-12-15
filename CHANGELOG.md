@@ -4,21 +4,19 @@ O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de d
 
 ## [Não lançado]
 
-A v0.5 em construção: o Primeiro boot e a Era 4, Computador (etapas 1 a 3 de 5).
+A v0.5 em construção: o Primeiro boot e a Era 4, Computador (etapas 1 a 4 de 5).
 
 ### Novo
 
+- **Primeiro boot:** a saída da Memória. Quando a hierarquia esconde a RAM, o card do Primeiro boot toma o lugar de "Em breve: Computador". O tempo médio de acesso vai junto e vira velocidade no Computador: ×(1,5 ÷ tempo médio)².
 - **Era 4, Computador:** a placa de circuito, a primeira era escura. Começa à mão ("tu és o usuário": cada clique no teclado roda um comando), e o Monitor de lote roda os comandos sozinho.
 - **Multiprogramação:** a CPU fica ocupada 1 − pⁿ do tempo (p: espera do disco; n: programas na memória). Sistema operacional (1 → 2 → 4 → 8 programas, com memória virtual), Armazenamento (fita → disquete → HD → SSD), Pentes de RAM, Placa de vídeo e Programas.
 - **Lei de Wirth:** cada programa novo vale mais, mas é maior; os cards dizem quantos vão caber depois da compra.
 - O terminal mostra o escalonador em ação: cada programa rodando, pronto ou esperando o disco, instante por instante.
 - As telas do jogo (mercado, Ajustes, datasheet, relatório offline e celular) funcionam num tema escuro.
 - O simulador pesa compras em par, para peças que só ajudam juntas.
+- **Fim da Era 4:** com o compilador e a CPU ocupada pelo menos 90% do tempo, "Em breve: Rede local".
 - No painel do `?debug`, o botão ERA 4.
-
-### Ainda falta
-
-- A transição **Primeiro boot** (a saída da Memória) e o fim da Era 4 ("Em breve: Rede local"). Até lá, a Era 4 só é alcançada pelo `?debug`.
 
 ## [0.4.0] - 2026-12-14
 

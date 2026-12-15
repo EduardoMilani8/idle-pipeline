@@ -652,6 +652,24 @@ As cores de texto passam em 4,5:1 tanto no verde da placa quanto no verde um pou
 - No terminal, cada programa mostra "● rodando", "· pronto" ou "◌ disco" a cada instante, e a linha do que está rodando se acende. A CPU no soquete acende quando roda alguma coisa, e na janelinha também.
 - A fita gira os dois carretéis, o prato do HD gira e o braço procura, os chips do SSD piscam. O clique aperta uma tecla.
 
+### A saída da Memória e o fim da Era 4 (etapa 4)
+
+**A tela do Primeiro boot.** A Memória ganhou uma `transitionView`, como o Processador ganhou o Tape-out na v0.4. As regras do `App.svelte` são as mesmas:
+- o "?" do L3 continua no mercado como aviso, até a saída ficar pronta; daí o card "Primeiro boot · pronto!" toma o lugar dele, e a aba mostra "!";
+- as telas "Em breve" e "Todas as peças compradas" só aparecem em eras **sem** saída. Por isso "Em breve: Computador" não aparece mais.
+
+A tela mostra o tempo médio de acesso que vai junto, o tamanho dos três caches e o bônus no Computador, `×(1,5 ÷ tempo médio)²`. A prévia (`memoria/BootPreview.svelte`) reaproveita o desenho da antiga tela "Em breve: Computador" (o disco e o botão de ligar na mesa de luz), com o tempo médio embaixo. Ao seguir, a capa "mesa de luz · Memória · Era 3 completa" se fecha e a placa de circuito começa à mão.
+
+Um save da v0.4 que já viu "Em breve: Computador" tem o marcador `memoria.complete` gravado, então o card do Primeiro boot aparece logo ao abrir.
+
+**O fim da Era 4.** A Era 5 ainda não existe, então a Era 4 termina como a Memória terminava na v0.4:
+- o "?" aparece quando o **compilador** é instalado ("cada computador é uma ilha…");
+- "Em breve: Rede local" aparece quando, além do compilador, a CPU fica ocupada pelo menos 90% do tempo (o marcador `computador.complete`).
+
+A prévia (`computador/NetworkTeaser.svelte`) mostra dois computadores, um disquete levado à mão de um para o outro e, tracejado em cobre, o cabo que ainda falta. O texto lembra a *sneakernet*, a "rede de tênis": o nome que os programadores davam a levar arquivos de uma máquina para outra a pé. É a primeira tela "Em breve" num tema escuro, e passou na auditoria de acessibilidade sem nenhum problema, no computador e no celular.
+
+**Testes:** `game.test.ts` faz a passagem Memória → Computador e confere o bônus. Os testes no navegador fazem o Primeiro boot (no lugar do antigo teste de "Em breve: Computador"), o fim da Era 4 (o "?" com o compilador num disquete, depois a tela com o SSD, uma vez só), e a rota inteira, do zero até o Computador, passando pelas quatro transições.
+
 ### O simulador agora olha compras em par
 
 O sistema operacional e a RAM se completam. Um SO que permite 4 programas não ajuda se só cabe 1, e mais RAM não ajuda se o SO só deixa rodar 1. Comprando uma peça de cada vez, o simulador guloso nunca via ganho e ficava preso. A opção `lookaheadPairs` em `EraSimSetup` faz ele pesar também **pares de compras** (o ganho dos dois juntos dividido pela soma dos custos), comprando o mais barato do par primeiro. Ela é ligada só na Era 4: as eras anteriores foram balanceadas sem ela, e mudar a estratégia mudaria os números delas.

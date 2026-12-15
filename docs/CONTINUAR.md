@@ -4,17 +4,17 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 > **Para o Claude numa conversa nova:** antes de começar, lê este arquivo, a [rota](design/ROTA.md) e a [ARQUITETURA.md](ARQUITETURA.md) (principalmente as seções 3 e 16 a 23).
 
-## Estado (14 de dezembro de 2026)
+## Estado (15 de dezembro de 2026)
 
 - **v0.4.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **O Ato I está completo:** Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória, que termina em "Em breve: Computador".
-- **Pausa em 14/12, para testes:** o Eduardo vai testar as eras novas (lista abaixo) e criar as releases `v0.2.0`, `v0.3.0` e `v0.4.0` no GitHub. Na volta, a v0.5 segue pela **etapa 4**.
+- **Testes de 14/12:** o Eduardo testou as eras novas e gostou. As releases `v0.2.0`, `v0.3.0` e `v0.4.0` ainda não foram criadas no GitHub (comandos abaixo).
 - **v0.5 (Primeiro boot e Era 4, Computador) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 22). Etapas:
   1. ✅ regras do Primeiro boot e da Era 4, e o simulador (17,3 min);
   2. ✅ a tela da placa de circuito, o tema escuro nas telas do jogo e a Era 4 entrando no jogo;
   3. ✅ as animações (os programas se revezando entre a CPU e o disco);
-  4. a transição Primeiro boot e o fim da Era 4 ("Em breve: Rede local");
+  4. ✅ a transição Primeiro boot e o fim da Era 4 ("Em breve: Rede local");
   5. testes, documentação e versão 0.5.0.
-- A Era 4 já está no jogo depois da Memória, mas o Primeiro boot só ganha card e tela na etapa 4. Até lá, dá para chegar nela pelo botão ERA 4 do `?debug`.
+- A rota inteira já está no jogo: a Memória termina no **Primeiro boot**, e a Era 4 em **"Em breve: Rede local"**. Falta a etapa 5.
 
 ## Preparar a máquina
 
@@ -78,21 +78,22 @@ Usa uma **janela anônima** para jogar do zero sem perder o save da janela norma
 - [ ] **Onde vai o tempo:** a barra divide o tempo médio por nível, com a maior fatia circulada. No começo é a RAM; com a hierarquia montada, é o L1.
 - [ ] **Os cards** dos caches, da associatividade e do prefetcher mostram o tempo médio depois da compra. Comprar clock aumenta o tempo médio (a RAM fica para trás).
 - [ ] **Animações:** as palavras voltam no nível que as tem; um cache novo é cortado no filme.
-- [ ] **Fim:** com o L3 e o tempo médio até 1,5 ciclo, aparece "Em breve: Computador"; depois de "Continuar", o "?" fica no mercado.
+- [ ] **Fim:** com o L3 cortado aparece o "?". Com o tempo médio até 1,5 ciclo, o "?" dá lugar ao card **"Primeiro boot · pronto!"** e a aba mostra "!". A tela mostra o tempo médio, os três caches e o bônus no Computador; "Seguir para o Computador" fecha a capa da mesa de luz.
 
-**Era 4, Computador (em construção: só pelo botão ERA 4 do `?debug`)**
+**Era 4, Computador**
 - [ ] **Tema escuro:** a placa verde, o mercado, os Ajustes, o datasheet e o relatório offline legíveis, no computador e no celular.
 - [ ] **Abertura:** "tu és o usuário". Cada clique no teclado roda um comando. 10 cliques compram o Monitor de lote, e a CPU fica ocupada só 20% do tempo (1 − 0,8¹).
 - [ ] **Multiprogramação:** o sistema operacional deixa rodar mais programas (1 → 2 → 4 → 8), mas só cabem os que a RAM comporta. O terminal mostra a conta da utilização.
 - [ ] **Lei de Wirth:** cada programa novo é maior. O card diz quantos vão caber depois da compra, e às vezes cabe menos; mais RAM traz de volta.
 - [ ] **Animações:** no terminal, a marca "rodando" passa de um programa para outro; os outros ficam "prontos" ou esperando o disco. A CPU acende quando roda algo. O disco gira.
-- [ ] **Ainda não tem:** o card do Primeiro boot no fim da Memória e o fim da Era 4. Ambos vêm na etapa 4.
+- [ ] **Bônus do Primeiro boot:** o datasheet mostra "bônus da memória (Era 3)", e a CPU no soquete diz o tempo médio que veio da Memória.
+- [ ] **Fim:** com o compilador aparece o "?" ("cada computador é uma ilha…"). Com o compilador e a CPU ocupada pelo menos 90% do tempo, aparece **"Em breve: Rede local"**, uma vez só.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.
 - [ ] **Relatório offline:** fecha a aba numa era e volta depois de alguns minutos. O relatório mostra o que foi feito, na unidade da era.
 - [ ] **Janelinha e celular** em cada era.
-- [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0, ~17,5 para a Era 1 e ~17,5 para a Era 3. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
+- [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0, ~17,5 para a Era 1, ~17,5 para a Era 3 e ~17,3 para a Era 4. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
 
 ## Criar as releases v0.2.0, v0.3.0 e v0.4.0
 
@@ -118,22 +119,22 @@ O `3ad183d` é o último commit da v0.2, o `74e0442` o último da v0.3, e o últ
 
 Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor` ou `v0.4.0: Era 3, Memória`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
 
-## Próximo: v0.5, Era 4, Computador e o Primeiro boot
+## Próximo: etapa 5 da v0.5, depois a v0.6 (Era 5, Rede local)
 
-Antes de programar, uma conversa de design, como nas outras eras. O que já está decidido na [rota](design/ROTA.md):
+**Etapa 5, o fechamento da v0.5:** uma revisão geral do jogo do zero até o Computador; README (a seção da Era 4 com um print da placa, o Primeiro boot e o roteiro); CHANGELOG com a 0.5.0 no lugar de "Não lançado"; a ROTA marcando a Era 4 como feita; a versão 0.5.0 e os comandos da tag.
 
-- **Ato II, a máquina:** plantas técnicas. **Era 4, escala de 1 m. Visual:** a placa de circuito, no verde da máscara de solda e no cobre.
-- **Começo à mão:** "tu és o usuário": cada clique roda um comando.
-- **O que se constrói:** placa-mãe, armazenamento (fita → disquete → HD → SSD), sistema operacional, GPU, programas (da Calculadora ao Compilador).
-- **Conceitos:** entrada e saída, disco lento, escalonamento.
-- **Gargalo:** o computador sozinho não fala com ninguém. **Transição:** "Conexão", para a Era 5, Rede local.
-- **O Primeiro boot:** a saída da Memória. Hoje ela termina em "Em breve: Computador"; na v0.5 isso vira a transição de verdade.
+**Depois, a v0.6:** a Era 5, Rede local, e a transição **"Conexão"**, que tira a Era 4 do "Em breve: Rede local". Antes de programar, uma conversa de design. O que já está decidido na [rota](design/ROTA.md):
+
+- **Escala:** 10 m, um escritório. **Começo à mão:** "tu és o pacote" (cada clique leva um pacote).
+- **O que se constrói:** cabos, hub → switch → roteador, servidor, modem discado → banda larga.
+- **Conceitos:** pacotes, largura de banda × latência, TCP/IP.
+- **Gargalo:** gente demais acessando um servidor de escritório. **Transição:** "Online", para a Era 6, Datacenter.
 
 Perguntas para essa conversa:
 
-1. **A mecânica:** Era 0 é um mínimo (a estação mais lenta), Era 1 um tamanho ótimo (rendimento), Era 2 a fórmula com o memory wall e Era 3 uma soma (o tempo médio de acesso). O que faz a Era 4 jogar diferente? Por exemplo, o escalonamento: vários programas disputando a CPU e o disco.
-2. **O Primeiro boot:** quando a Memória está pronta para sair (hoje: L3 e tempo médio até 1,5 ciclo) e o que ela entrega à Era 4.
-3. **A peça da Era 4** para a Era 5, que só vem na v0.6.
+1. **A mecânica:** Era 0 é um mínimo, Era 1 um tamanho ótimo, Era 2 o memory wall, Era 3 uma soma (o tempo médio) e Era 4 uma curva que satura (1 − pⁿ). O que faz a Era 5 jogar diferente? Por exemplo, largura de banda × latência, ou colisões num hub.
+2. **A Conexão:** o que a Era 4 entrega à Era 5 (a utilização? a velocidade?) e quando ela fica pronta.
+3. **O visual:** a planta do escritório, no traço técnico do Ato II.
 
 ### Como se adiciona uma era
 
