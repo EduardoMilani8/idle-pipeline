@@ -2,6 +2,20 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [Não lançado]
+
+A v0.6 em construção: a Conexão e a Era 5, Rede local (etapa 1 de 5).
+
+### Novo
+
+- As regras da **Era 5, Rede local**: a fila M/M/1. O tempo de resposta é o tempo de serviço ÷ (1 − utilização), então perto de 100% a fila explode, e um computador a mais pode diminuir a produção. Cabo coaxial, Computadores, Servidor, Concentrador (hub, switch, roteador), Cabeamento, Serviços e Internet.
+- A **Conexão**, a saída do Computador: o disco vai junto e vira a capacidade do servidor no escritório (SSD ×1,42).
+- O simulador joga a Era 5 (17,4 min), e o modo de teste já tem o meio e o fim dela.
+
+### Ainda falta
+
+- A Era 5 ainda não está no jogo: a tela vem na etapa 2.
+
 ## [0.5.0] - 2026-12-15
 
 O Primeiro boot e a Era 4: começa o Ato II, a máquina.

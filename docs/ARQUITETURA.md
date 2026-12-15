@@ -714,7 +714,79 @@ A primeira proposta tinha o sistema operacional indo a 4, 16 e 64 programas. Mas
 
 O ritmo: o SO chega aos 1,8, 4,1 e 8,7 min; os discos aos 11, 14 e 17 min (na história real, a multiprogramação veio antes dos discos rápidos, justamente porque eles eram lentos); e, ao longo da era, o número de programas na memória sobe e desce entre 1 e 5 conforme programas e RAM se alternam.
 
-## 23. Decisões combinadas
+## 23. A Conexão e a Era 5, Rede local (v0.6)
+
+### A Conexão (`computador/logic.ts`)
+
+O Computador ganhou uma saída. Ela fica pronta no mesmo momento em que hoje aparece "Em breve: Rede local" (o marcador `computador.complete`: o compilador instalado e a CPU ocupada pelo menos 90% do tempo). A peça congelada é o **disco**, `{ waitShare }`: a parte do tempo em que um programa espera por ele (o `p` da Era 4).
+
+No escritório, o computador vira o servidor de arquivos, e um servidor de arquivos depende do disco. Na Era 5, a capacidade do servidor é multiplicada por (1 − p) ÷ (1 − 0,4), nunca menos que ×1 (`connectionBonus` em `pieces.ts`): com HD, ×1; com SSD, ×1,42.
+
+### A fórmula da Era 5 (`rede/`)
+
+```
+pedidos por segundo (λ)   = computadores × pedidos de cada um × (1 + pedidos de fora)
+utilização do servidor (ρ) = λ ÷ capacidade do servidor
+tempo numa fila           = tempo de serviço ÷ (1 − ρ)
+tempo de resposta          = fila do cabo + fila do servidor
+satisfação                 = paciência ÷ (paciência + tempo de resposta)
+produção                   = pedidos atendidos × valor × satisfação
+```
+
+É a **fila M/M/1** dos livros de redes e de sistemas operacionais: os pedidos chegam ao acaso e o servidor atende um de cada vez. O tempo numa fila é o tempo de serviço dividido por (1 − ρ):
+
+| Servidor ocupado | Tempo de resposta |
+|---|---|
+| 0% | 1 × o tempo de serviço |
+| 50% | 2 × |
+| 80% | 5 × |
+| 90% | 10 × |
+| 99% | 100 × |
+
+Esse é o **joelho** da curva. Mais computadores trazem mais pedidos, e a produção cresce, até o servidor passar do joelho. Daí em diante, um computador a mais **diminui** a produção, porque os outros passam a esperar demais e desistem (a satisfação cai). Um teste confere isso. Para comparar com o que tu já conheces: é o mesmo efeito de um pool de conexões de banco de dados ou de um servidor HTTP perto de 100% de CPU, em que a latência explode bem antes de o uso chegar a 100%.
+
+- **A fila desenhada** tem o tamanho médio ρ ÷ (1 − ρ): é a **Lei de Little** (L = λ × W), a mesma relação entre fila, chegada e espera que vale para qualquer sistema estável.
+- **Uma fila cheia demais** conta como 99% ocupada (`MAX_UTILIZATION`): o tempo de resposta fica 100 vezes o de serviço, e os pedidos atendidos ficam limitados ao que o servidor dá conta (`served = min(λ, capacidade do servidor, capacidade do cabo)`). Assim a produção cai muito, mas nunca vira negativa ou `NaN`.
+- **A rede também é uma fila.** O cabo carrega uma quantidade de pedidos por segundo (10 Mb/s, 100 Mb/s, 1 Gb/s, 10 Gb/s). No barramento coaxial e no hub, todos os computadores dividem o mesmo cabo e os pacotes colidem: só 35% e 45% dessa capacidade é aproveitada. O switch dá uma porta para cada computador, nos dois sentidos ao mesmo tempo (×2). O tempo no cabo entra na mesma conta, como uma segunda fila antes da do servidor. É a "largura de banda × latência" da rota.
+- **A satisfação** é a parte dos usuários que espera a resposta. Com 2 s de paciência, uma resposta em 2 s deixa metade satisfeita.
+
+**Peças:**
+- **Cabo coaxial:** liga os computadores, e a rede anda sozinha. Antes dele, "tu és o pacote": cada clique leva um pedido até o servidor (a *sneakernet* do fim da Era 4).
+- **Computadores:** um a mais na sala por nível, de 2 até 32.
+- **Servidor** (sem fim): capacidade ×1,6 por nível.
+- **Concentrador:** hub, switch e roteador. O roteador liga a rede local a outras redes e é o pré-requisito da internet.
+- **Cabeamento:** 100 Mb/s, 1 Gb/s e 10 Gb/s.
+- **Serviços** (sem fim): arquivos, impressora, e-mail, intranet, web… Cada um vale ×1,8, mas pesa ×1,3 no servidor. É uma tensão parecida com a da Lei de Wirth, agora contra o joelho da fila.
+- **Internet:** modem discado, ISDN, ADSL e fibra. Cada nível traz pedidos de fora (+25%, +50%, +100%, +200%) que valem mais (×2, ×4, ×8, ×16).
+
+**Fim (v0.6):** com a fibra e a satisfação de pelo menos 90%, "Em breve: Datacenter". A transição "Online" fica para a v0.7.
+
+### Balanceamento
+
+Os custos saíram de uma busca automática (sorteio e depois ajuste fino), com regras de formato: o modem perto do último terço da era, o switch antes da metade, o hub e os 100 Mb/s cedo, e a sala cheia de computadores no fim.
+
+| | Valor final |
+|---|---|
+| Computadores | custo 20, ×1,45 |
+| Serviços | custo 80, ×2,13; valem ×1,8 e pesam ×1,3 |
+| Servidor | custo 300, ×2,3; capacidade ×1,6 |
+| Concentrador | custo 600, ×250 |
+| Cabeamento | custo 300 k, ×100 |
+| Internet | custo 2 G, ×20 |
+
+| Meta | Resultado |
+|---|---|
+| primeira compra < 10 s | **2,5 s** (o Cabo coaxial, com 10 pacotes levados à mão) |
+| nenhuma espera > 90 s | **42 s** no máximo |
+| era em 15–20 min | **17,4 min**, 100 compras |
+
+**O ritmo, segundo o simulador:**
+- **Os primeiros 7 minutos:** o hub chega em 1,5 min, mas o cabo compartilhado fica 70 a 80% ocupado. Comprar computador piora a fila do cabo, então o simulador fica com 7 computadores e alterna serviços e servidor.
+- **O switch, aos 7 min:** a fila do cabo some, e a sala passa de 7 para 21 computadores em um minuto.
+- **Até o fim:** o servidor fica sempre entre 50% e 90% ocupado. Cada serviço novo empurra ele para perto do joelho, e um nível de servidor traz de volta.
+- **A internet** chega nos últimos 4 minutos, com cada nível enchendo a fila de pedidos de fora.
+
+## 24. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
