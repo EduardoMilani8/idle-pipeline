@@ -4,17 +4,19 @@ O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de d
 
 ## [Não lançado]
 
-A v0.6 em construção: a Conexão e a Era 5, Rede local (etapa 1 de 5).
+A v0.6 em construção: a Conexão e a Era 5, Rede local (etapas 1 e 2 de 5).
 
 ### Novo
 
 - As regras da **Era 5, Rede local**: a fila M/M/1. O tempo de resposta é o tempo de serviço ÷ (1 − utilização), então perto de 100% a fila explode, e um computador a mais pode diminuir a produção. Cabo coaxial, Computadores, Servidor, Concentrador (hub, switch, roteador), Cabeamento, Serviços e Internet.
 - A **Conexão**, a saída do Computador: o disco vai junto e vira a capacidade do servidor no escritório (SSD ×1,42).
 - O simulador joga a Era 5 (17,4 min), e o modo de teste já tem o meio e o fim dela.
+- A **planta baixa em cianotipia**, a segunda era escura: a sala de trabalho com os computadores, os cabos até o concentrador, a sala do servidor com a fila na frente dele, o modem na porta, a curva do tempo de resposta com o ponto do servidor e o carimbo da planta. Os cards do mercado dizem como ficam o servidor e a satisfação depois da compra.
 
 ### Ainda falta
 
-- A Era 5 ainda não está no jogo: a tela vem na etapa 2.
+- O card da Conexão no fim do Computador: por enquanto, a Era 5 só é alcançada pelo modo de teste.
+- As animações e o fim da Era 5 ("Em breve: Datacenter").
 
 ## [0.5.0] - 2026-12-15
 

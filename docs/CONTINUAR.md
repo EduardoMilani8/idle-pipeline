@@ -12,7 +12,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 - **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.5.0` saem do teu computador (comandos abaixo).
 - **v0.6 (a Conexão e a Era 5, Rede local) em construção**, com o design aprovado em 15/12 (ARQUITETURA, seção 23). Etapas:
   1. ✅ regras da Conexão e da Era 5 (a fila M/M/1), o simulador (17,4 min) e o meio e o fim da Era 5 para o modo de teste;
-  2. a tela da planta baixa em cianotipia e a Era 5 entrando no jogo;
+  2. ✅ a tela da planta baixa em cianotipia e a Era 5 entrando no jogo;
   3. as animações (os pacotes, as colisões e a fila);
   4. a transição Conexão e o fim da Era 5 ("Em breve: Datacenter");
   5. revisão geral, documentação e versão 0.6.0.
@@ -95,6 +95,14 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Animações:** no terminal, a marca "rodando" passa de um programa para outro; os outros ficam "prontos" ou esperando o disco. A CPU acende quando roda algo. O disco gira.
 - [ ] **Bônus do Primeiro boot:** o datasheet mostra "bônus da memória (Era 3)", e a CPU no soquete diz o tempo médio que veio da Memória.
 - [ ] **Fim:** com o compilador aparece o "?" ("cada computador é uma ilha…"). Com o compilador e a CPU ocupada pelo menos 90% do tempo, aparece **"Em breve: Rede local"**, uma vez só.
+
+**Era 5, Rede local (em construção: só pelo botão 5 do modo de teste)**
+- [ ] **Abertura:** "tu és o pacote". Cada clique no servidor leva um pedido. 10 cliques compram o Cabo coaxial, e o servidor fica 50% ocupado.
+- [ ] **O joelho:** os cards dos Computadores e dos Serviços dizem como fica o servidor e a satisfação depois da compra. Perto de 90%, a satisfação despenca, e a fila na frente do servidor cresce (e fica coral).
+- [ ] **Hub e switch:** com o hub, o cabo compartilhado enche e trava a compra de computadores; o switch libera.
+- [ ] **A curva:** o ponto anda na curva do tempo de resposta conforme o servidor fica mais ou menos ocupado.
+- [ ] **Internet:** só com o roteador; o modem aparece na porta.
+- [ ] **Ainda não tem:** o card da Conexão no fim do Computador, o fim da Era 5 e as animações. Vêm nas etapas 3 e 4.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.

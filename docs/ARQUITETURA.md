@@ -761,6 +761,19 @@ Esse é o **joelho** da curva. Mais computadores trazem mais pedidos, e a produ�
 
 **Fim (v0.6):** com a fibra e a satisfação de pelo menos 90%, "Em breve: Datacenter". A transição "Online" fica para a v0.7.
 
+### A tela (etapa 2): a planta baixa em cianotipia
+
+A segunda era escura: linhas brancas sobre o azul da cianotipia, o processo das cópias de plantas de engenharia (as "blueprints"). As posições estão em `rede/layout.ts`.
+
+- **A sala de trabalho:** as mesas em fileiras de 8, até 32. As compradas têm o computador desenhado; o resto da fileira fica tracejado. Cada fileira tem um cabo até o **concentrador**, que mostra o tipo (barramento, hub, switch ou roteador) e a velocidade do cabo. Num cabo compartilhado (barramento e hub), a linha é mais grossa.
+- **A sala do servidor:** o rack, que é a área do clique ("tu és o pacote: clica no servidor"), e a **fila** na frente dele: um pacote por pedido esperando, em média (ρ ÷ (1 − ρ)). Um pedaço de pedido aparece como um pacote apagado. Passando de 90% ocupado, a fila fica coral.
+- **O modem** aparece na porta quando há um roteador, tracejado até a internet ser comprada, com a linha "para a rua".
+- **A curva:** à direita, o tempo de resposta pela utilização do servidor (1 ÷ (1 − ρ), de 0 a 90%), com um ponto onde o servidor está agora. Embaixo, o servidor ocupado, o tempo de resposta, a satisfação, o cabo ocupado e o serviço mais novo.
+- **O carimbo da planta** no canto, como nas plantas de verdade: "PLANTA BAIXA · ESCRITÓRIO", a escala e a folha (5 de 11 eras).
+- **Os cards do mercado** dizem o que a compra faz com a fila antes de comprar: "servidor 50% → 75%, satisf. 74% → 62%". Assim dá para ver quando um computador a mais passa do joelho. O Concentrador e o Cabeamento dizem o que fazem com o cabo ("switch: cabo 78% → 18%").
+
+**Paleta** (`rede/theme.ts`): fundo `#1B4C82`, linhas e texto `#F4F7FB` (8,1:1 no fundo, 6,6:1 nos diálogos), texto secundário `#C3D3E8` (5,7:1 e 4,7:1). O âmbar dos pacotes e o coral da fila cheia são só de desenho. O tema escuro da Era 4 já cobria o mercado, os Ajustes, o datasheet e o relatório, então a Era 5 não precisou de nenhuma mudança nessas telas. A auditoria de acessibilidade deu zero problemas em todas elas, no computador e no celular.
+
 ### Balanceamento
 
 Os custos saíram de uma busca automática (sorteio e depois ajuste fino), com regras de formato: o modem perto do último terço da era, o switch antes da metade, o hub e os 100 Mb/s cedo, e a sala cheia de computadores no fim.
