@@ -27,6 +27,9 @@ import type { ComputadorStats } from '../eras/computador/stats';
 import { REDE_BALANCE, type RedeBalance } from '../eras/rede/balance';
 import { createRedeLogic, REDE, REDE_FLAGS } from '../eras/rede/logic';
 import type { RedeStats } from '../eras/rede/stats';
+import { DATACENTER_BALANCE, type DatacenterBalance } from '../eras/datacenter/balance';
+import { createDatacenterLogic, DATACENTER, DATACENTER_FLAGS } from '../eras/datacenter/logic';
+import type { DatacenterStats } from '../eras/datacenter/stats';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -241,5 +244,47 @@ export function redeSetup(balance: RedeBalance = REDE_BALANCE): EraSimSetup {
   };
 }
 
+export function datacenterSetup(balance: DatacenterBalance = DATACENTER_BALANCE): EraSimSetup {
+  const logic = createDatacenterLogic(balance);
+  const statsOf = (state: Parameters<typeof logic.computeStats>[0]) => logic.computeStats(state, state.results) as DatacenterStats;
+  const cheaper = (state: Parameters<typeof logic.computeStats>[0], ids: string[]) => {
+    let best: { id: string; cost: number } | null = null;
+    for (const id of ids) {
+      const def = logic.upgrades.find((u) => u.id === id)!;
+      const level = getLevel(state, id);
+      if (level >= def.maxLevel) continue;
+      const cost = upgradeCost(def, level).toNumber();
+      if (!best || cost < best.cost) best = { id, cost };
+    }
+    return best ? [best.id] : [];
+  };
+  return {
+    id: 'datacenter',
+    label: 'Era 6 · Datacenter',
+    logic,
+    goals: ERA_GOALS,
+    isDone: (state) => hasFlag(state, DATACENTER_FLAGS.complete),
+    milestones: { '"?" (1.024 servidores)': (state) => statsOf(state).servers >= balance.teaserServers },
+    // Chase the requirement like a player: lift whichever limit holds the
+    // servers working together, then the parallelization for the speedup.
+    goalUpgrades(state) {
+      if (getLevel(state, DATACENTER.rack) === 0) return [];
+      const s = statsOf(state);
+      if (s.servers < balance.complete.servers) {
+        if (s.limitedBy === 'bought') return [DATACENTER.servers];
+        if (s.limitedBy === 'network') return [DATACENTER.network];
+        return cheaper(state, [DATACENTER.power, DATACENTER.cooling]);
+      }
+      return s.speedup < balance.complete.minSpeedup ? [DATACENTER.parallel] : [];
+    },
+    detail(stats) {
+      const s = stats as DatacenterStats;
+      const limit = { bought: 'comp', power: 'enrg', network: 'rede' }[s.limitedBy];
+      return `N ${String(s.servers).padStart(4)} (${limit})  s ${formatPercent(s.serialShare).padStart(5)}  ace ${s.speedup.toFixed(1).padStart(6)}  ef ${formatPercent(s.efficiency).padStart(4)}  kW ${String(Math.round(s.budgetKw)).padStart(5)}  PUE ${s.pue}  gen ${s.generation}`;
+    },
+    formatAmount: (value) => formatNumber(value),
+  };
+}
+
 /** Every simulated era, in route order. */
-export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup(), memoriaSetup(), computadorSetup(), redeSetup()];
+export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup(), memoriaSetup(), computadorSetup(), redeSetup(), datacenterSetup()];

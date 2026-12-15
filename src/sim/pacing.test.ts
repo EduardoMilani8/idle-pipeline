@@ -10,7 +10,8 @@ import type { MemoriaStats } from '../eras/memoria/stats';
 import { computeStats } from '../core/engine';
 import { COMPUTADOR } from '../eras/computador/logic';
 import type { ComputadorStats } from '../eras/computador/stats';
-import { computadorSetup, cpuSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
+import { computadorSetup, cpuSetup, datacenterSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
+import { DATACENTER } from '../eras/datacenter/logic';
 import { REDE } from '../eras/rede/logic';
 import { checkGoals, simulateEra } from './pacing';
 
@@ -153,5 +154,27 @@ describe('Era 5 · Rede local, in detail', () => {
 
   it('goes online in the last part of the era', () => {
     expect(bought(REDE.internet)[0].time).toBeGreaterThan(result.doneSeconds! * 0.6);
+  });
+});
+
+describe('Era 6 · Datacenter, in detail', () => {
+  const result = simulateEra(datacenterSetup());
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+
+  it('starts with the first rack, bought by plugging cables by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(DATACENTER.rack);
+  });
+
+  it('runs into each limit along the era: the servers bought, the power and the network', () => {
+    for (const limit of ['(comp)', '(enrg)', '(rede)']) expect(result.rows.some((row) => row.detail.includes(limit)), limit).toBe(true);
+    expect(bought(DATACENTER.network).length).toBeGreaterThanOrEqual(3);
+    expect(bought(DATACENTER.cooling).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('raises the ceiling all along the era, the last level at the end', () => {
+    const parallel = bought(DATACENTER.parallel);
+    expect(parallel).toHaveLength(10);
+    expect(parallel[4].time).toBeLessThan(result.doneSeconds! * 0.6);
+    expect(parallel.at(-1)!.time).toBeCloseTo(result.doneSeconds!, 0);
   });
 });
