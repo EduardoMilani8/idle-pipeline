@@ -10,8 +10,9 @@ import type { MemoriaStats } from '../eras/memoria/stats';
 import { computeStats } from '../core/engine';
 import { COMPUTADOR } from '../eras/computador/logic';
 import type { ComputadorStats } from '../eras/computador/stats';
-import { computadorSetup, cpuSetup, datacenterSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
+import { computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
 import { DATACENTER } from '../eras/datacenter/logic';
+import { IA } from '../eras/ia/logic';
 import { REDE } from '../eras/rede/logic';
 import { checkGoals, simulateEra } from './pacing';
 
@@ -178,3 +179,37 @@ describe('Era 6 · Datacenter, in detail', () => {
     expect(parallel.at(-1)!.time).toBeCloseTo(result.doneSeconds!, 0);
   });
 });
+
+describe('Era 7 · IA, in detail', () => {
+  const result = simulateEra(iaSetup());
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+  const days = (row: { detail: string }) => Number(/dias +([0-9.]+)/.exec(row.detail)![1]);
+
+  it('starts with the training script, bought by adjusting the weights by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(IA.script);
+  });
+
+  it('grows the model and the data together, ending at about 20 tokens per parameter (Chinchilla)', () => {
+    expect(bought(IA.params).length).toBeGreaterThanOrEqual(12);
+    expect(bought(IA.data).length).toBeGreaterThanOrEqual(12);
+    const ratio = Number(/t\/p +([0-9.]+)/.exec(result.rows.at(-1)!.detail)![1]);
+    expect(ratio).toBeGreaterThanOrEqual(10);
+    expect(ratio).toBeLessThanOrEqual(40);
+  });
+
+  it('reaches the Transformer near the end, after the other architectures', () => {
+    const architecture = bought(IA.architecture);
+    expect(architecture).toHaveLength(3);
+    expect(architecture[0].time).toBeLessThan(result.doneSeconds! * 0.6);
+    expect(architecture.at(-1)!.time).toBeGreaterThan(result.doneSeconds! * 0.7);
+  });
+
+  it('runs into the compute limit at the end: the runs take weeks', () => {
+    const longest = Math.max(...result.rows.map(days));
+    expect(longest).toBeGreaterThan(15);
+    expect(longest).toBeLessThanOrEqual(30);
+    expect(bought(IA.precision).length).toBeGreaterThanOrEqual(2);
+    expect(bought(IA.interconnect).length).toBeGreaterThanOrEqual(1);
+  });
+});
+

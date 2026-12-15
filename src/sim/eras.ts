@@ -30,6 +30,9 @@ import type { RedeStats } from '../eras/rede/stats';
 import { DATACENTER_BALANCE, type DatacenterBalance } from '../eras/datacenter/balance';
 import { createDatacenterLogic, DATACENTER, DATACENTER_FLAGS } from '../eras/datacenter/logic';
 import type { DatacenterStats } from '../eras/datacenter/stats';
+import { IA_BALANCE, type IaBalance } from '../eras/ia/balance';
+import { createIaLogic, IA, IA_FLAGS } from '../eras/ia/logic';
+import type { IaStats } from '../eras/ia/stats';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -286,5 +289,60 @@ export function datacenterSetup(balance: DatacenterBalance = DATACENTER_BALANCE)
   };
 }
 
+export function iaSetup(balance: IaBalance = IA_BALANCE): EraSimSetup {
+  const logic = createIaLogic(balance);
+  type State = Parameters<typeof logic.computeStats>[0];
+  const statsOf = (state: State) => logic.computeStats(state, state.results) as IaStats;
+  const next = (state: State, id: string) => {
+    const def = logic.upgrades.find((u) => u.id === id)!;
+    const level = getLevel(state, id);
+    if (level >= def.maxLevel || !def.isAvailable(state)) return null;
+    return { def, level, cost: upgradeCost(def, level).toNumber() };
+  };
+  const short = (n: number) => (n >= 1e12 ? `${(n / 1e12).toFixed(1)}T` : n >= 1e9 ? `${(n / 1e9).toFixed(1)}G` : `${(n / 1e6).toFixed(0)}M`);
+  return {
+    id: 'ia',
+    label: 'Era 7 · IA',
+    logic,
+    goals: ERA_GOALS,
+    isDone: (state) => hasFlag(state, IA_FLAGS.complete),
+    milestones: { '"?" (1 bi de parâmetros)': (state) => statsOf(state).params >= balance.teaserParams },
+    // Chase the requirement like a player: the Transformer, then whichever of
+    // parameters and data takes the most loss away for its cost; when the
+    // run no longer fits in the window, the cheapest step up in compute.
+    goalUpgrades(state) {
+      if (getLevel(state, IA.script) === 0) return [];
+      if (getLevel(state, IA.architecture) < balance.architecture.factor.length - 1) return [IA.architecture];
+      const now = statsOf(state).loss;
+      let best: { id: string; value: number } | null = null;
+      for (const id of [IA.params, IA.data]) {
+        const step = next(state, id);
+        if (!step) continue;
+        const after = { ...state, levels: { ...state.levels, [id]: step.level + 1 } };
+        const value = (now - statsOf(after).loss) / step.cost;
+        if (!best || value > best.value) best = { id, value };
+      }
+      if (best) return [best.id];
+      const compute = [IA.gpus, IA.precision, IA.interconnect].map((id) => ({ id, step: next(state, id) })).filter((c) => c.step);
+      compute.sort((x, y) => x.step!.cost - y.step!.cost);
+      return compute.length ? [compute[0].id] : [];
+    },
+    detail(stats) {
+      const s = stats as IaStats;
+      return `P ${short(s.params).padStart(6)}  D ${short(s.tokens).padStart(6)}  t/p ${String(Math.round(s.tokensPerParam)).padStart(4)}  erro ${s.loss.toFixed(2)}  q ${s.quality.toFixed(1).padStart(5)}  gpus ${String(s.gpus).padStart(5)}  p${s.precision} i${s.interconnect} a${s.architecture}  dias ${s.trainingDays.toFixed(1).padStart(5)}`;
+    },
+    formatAmount: (value) => formatNumber(value),
+  };
+}
+
 /** Every simulated era, in route order. */
-export const SIM_ERAS = (): EraSimSetup[] => [materiaSetup(), transistorSetup(), cpuSetup(), memoriaSetup(), computadorSetup(), redeSetup(), datacenterSetup()];
+export const SIM_ERAS = (): EraSimSetup[] => [
+  materiaSetup(),
+  transistorSetup(),
+  cpuSetup(),
+  memoriaSetup(),
+  computadorSetup(),
+  redeSetup(),
+  datacenterSetup(),
+  iaSetup(),
+];
