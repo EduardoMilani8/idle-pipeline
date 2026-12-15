@@ -8,6 +8,7 @@ import { CPU_DEBUG } from './cpu/debug';
 import { ERA_IDS } from './ids';
 import { MATERIA_DEBUG } from './materia/debug';
 import { MEMORIA_DEBUG } from './memoria/debug';
+import { REDE_DEBUG } from './rede/debug';
 import { TRANSISTOR_DEBUG } from './transistor/debug';
 
 export interface EraDebugPresets {
@@ -23,4 +24,5 @@ export const ERA_DEBUG_PRESETS: Record<string, EraDebugPresets> = {
   [ERA_IDS.cpu]: CPU_DEBUG,
   [ERA_IDS.memoria]: MEMORIA_DEBUG,
   [ERA_IDS.computador]: COMPUTADOR_DEBUG,
+  [ERA_IDS.rede]: REDE_DEBUG,
 };
