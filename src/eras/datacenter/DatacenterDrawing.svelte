@@ -11,8 +11,15 @@
     twice as fast), the real curve bending under the ceiling 1 ÷ s, and a dot
     where the datacenter is. Under it, the speedup, the efficiency, the
     sequential share, what holds the servers, and the power with the PUE.
+  - Motion (stage 3): each round of the job starts with the sequential part,
+    one server gold and all the others working together magenta (waiting),
+    then the parallel part, all teal. The sequential part takes s × the
+    speedup of the round: with a big room and a big s, it waits almost all
+    the time. A click plugs a cable into the first rack. Nothing moves with
+    reduced motion.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { GameState } from '../../core/state';
   import { formatDecimal } from '../../core/format';
   import { t } from '../../i18n';
@@ -23,6 +30,8 @@
   import { amdahl, rackRunning } from './logic';
   import type { DatacenterStats } from './stats';
   import { DATACENTER_COLORS as C, datacenterTheme as theme } from './theme';
+  import { loopAnimation, playOnce } from '../../ui/loop-animation';
+  import { DATACENTER_MOTION as M, PLUG, serialKeyframes, serialPhase } from './motion';
 
   interface Props {
     state: GameState;
@@ -32,7 +41,7 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, clicks = 0, reduceMotion = false }: Props = $props();
 
   const running = $derived(rackRunning(gameState));
   const { hall: H, racks: R, chart: G } = L;
@@ -46,7 +55,26 @@
   const ledY = (rack: number, led: number) => rackY(rack) + 16 + Math.floor(led / 2) * 16;
   const color: Record<LedState, string> = { working: C.working, idle: C.idle, off: C.off };
   const slots = Array.from({ length: R.perRow * R.rows }, (_, i) => i);
+  /** Where each legend item starts (they have different lengths). */
+  const legendX = [0, 120, 350, 520, 640];
   const ledsOf = (rack: number) => plan.states.slice(rack * R.leds, (rack + 1) * R.leds);
+
+  // ---- motion: each round, the sequential part (one gold, the rest waiting) then the parallel part
+  const animate = $derived(running && !reduceMotion);
+  const waiting = $derived(serialKeyframes(serialPhase(stats.serialShare, stats.servers)));
+
+  // ---- clicks: a cable plugged into the first rack
+  const PLUG_SECONDS = 0.6;
+  let plugged: number[] = $state([]);
+  let lastClicks = 0;
+  $effect(() => {
+    const count = clicks;
+    if (count > lastClicks && !untrack(() => reduceMotion)) {
+      plugged = [...untrack(() => plugged).slice(-3), count];
+      setTimeout(() => (plugged = plugged.filter((c) => c !== count)), PLUG_SECONDS * 1000);
+    }
+    lastClicks = count;
+  });
 
   // ---- the Amdahl chart: log2 of the servers (1 … 8.192) against log2 of the speedup
   const maxLog = BAL.servers.maxLevel;
@@ -93,6 +121,17 @@
         <rect x={rackX(i)} y={rackY(i)} width={R.width} height={R.height} rx="3" fill={C.rack} stroke={theme.ink} stroke-opacity="0.6" />
         {#each ledsOf(i) as led, k (k)}
           <circle cx={ledX(i, k)} cy={ledY(i, k)} r="4" fill={color[led]} />
+          {#if animate && led === 'working'}
+            <!-- the sequential part: the first server works (gold), the others wait (magenta) -->
+            <circle
+              class="pisca"
+              cx={ledX(i, k)}
+              cy={ledY(i, k)}
+              r="4"
+              fill={i === 0 && k === 0 ? C.serial : C.waiting}
+              {@attach loopAnimation(waiting, { duration: M.cycleSeconds })}
+            />
+          {/if}
         {/each}
         <path d="M{rackX(i) + 10} {rackY(i) + R.height - 12} H{rackX(i) + R.width - 10}" stroke={theme.textMuted} stroke-opacity="0.5" />
       {:else}
@@ -101,11 +140,19 @@
     {/each}
   </g>
 
+  {#each plugged as p (p)}
+    <!-- a cable plugged by hand into the first rack -->
+    <g pointer-events="none" {@attach playOnce(PLUG, { duration: PLUG_SECONDS })}>
+      <path d="M{rackX(0) - 26} {rackY(0) + R.height / 2} H{rackX(0)}" stroke={C.serial} stroke-width="3" stroke-linecap="round" />
+      <circle cx={ledX(0, 0)} cy={ledY(0, 0)} r="5" fill={C.serial} />
+    </g>
+  {/each}
+
   <!-- the legend -->
   <g class="aparece" font-size="10" fill={theme.textMuted}>
-    {#each [['working', C.working], ['idle', C.idle], ['off', C.off]] as [key, fill], i (key)}
-      <circle cx={H.x + 8 + i * 170} cy={H.y + H.height + 24} r="4" {fill} stroke={key === 'off' ? theme.dashed : 'none'} />
-      <text x={H.x + 18 + i * 170} y={H.y + H.height + 28}>{t.datacenter.legend[key as 'working' | 'idle' | 'off']}</text>
+    {#each [['working', C.working], ['waiting', C.waiting], ['serial', C.serial], ['idle', C.idle], ['off', C.off]] as [key, fill], i (key)}
+      <circle cx={H.x + 8 + legendX[i]} cy={H.y + H.height + 24} r="4" {fill} stroke={key === 'off' ? theme.dashed : 'none'} />
+      <text x={H.x + 18 + legendX[i]} y={H.y + H.height + 28}>{t.datacenter.legend[key as keyof typeof t.datacenter.legend]}</text>
     {/each}
   </g>
 
@@ -160,6 +207,10 @@
   }
   .aparece {
     animation: aparece 0.8s 0.3s both;
+  }
+  /* Shown only by their animation (the sequential part of each round). */
+  .pisca {
+    opacity: 0;
   }
   @keyframes aparece {
     from {
