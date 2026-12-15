@@ -22,7 +22,7 @@ export const DATACENTER = {
 } as const;
 
 export const DATACENTER_FLAGS = {
-  /** Thousands of servers working together, fast enough: "Em breve: IA" (v0.7). */
+  /** Thousands of servers working together, fast enough: the deploy is ready. */
   complete: 'datacenter.complete',
 } as const;
 
@@ -121,7 +121,7 @@ export function createDatacenterLogic(b: DatacenterBalance = DATACENTER_BALANCE)
     upgrades,
     computeStats,
 
-    // The era's end in v0.7: thousands of servers working together, fast enough.
+    // The era's end: thousands of servers working together, fast enough.
     updateProgress(state: GameState, stats: DatacenterStats): void {
       if (stats.servers >= b.complete.servers && stats.speedup >= b.complete.minSpeedup) {
         setFlag(state, DATACENTER_FLAGS.complete);
@@ -129,6 +129,13 @@ export function createDatacenterLogic(b: DatacenterBalance = DATACENTER_BALANCE)
     },
 
     isComplete: (state) => hasFlag(state, DATACENTER_FLAGS.complete),
+
+    // The deploy: once thousands of servers work together, the datacenter
+    // becomes the campus that trains the models. Its speedup goes along.
+    transition: {
+      isReady: (state) => hasFlag(state, DATACENTER_FLAGS.complete),
+      result: (_state, stats) => ({ speedup: stats.speedup }),
+    },
   };
 }
 

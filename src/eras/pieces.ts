@@ -194,3 +194,28 @@ export function onlineBonus(piece: OnlinePiece | null): number {
   const bonus = (1 - ONLINE.referenceSatisfaction) / Math.max(1e-9, 1 - piece.satisfaction);
   return Math.min(ONLINE.maxBonus, Math.max(1, bonus));
 }
+
+/**
+ * The datacenter from Era 6 (the deploy): the speedup it reached. Making
+ * thousands of machines work together is what a GPU campus needs: its
+ * computing power is × speedup ÷ 2.048, never less than ×1 (about ×1,5 with
+ * 8.192 servers on the smallest sequential part).
+ */
+export const DEPLOY = { referenceSpeedup: 2048 } as const;
+
+export interface DeployPiece {
+  speedup: number;
+}
+
+/** The datacenter frozen at the deploy, if there is one. */
+export function readDeploy(results: EraResults): DeployPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.datacenter];
+  if (!piece || !(piece.speedup > 0)) return null;
+  return { speedup: piece.speedup };
+}
+
+/** The computing power multiplier in the AI era: × speedup ÷ 2.048, at least ×1. */
+export function deployBonus(piece: DeployPiece | null): number {
+  if (!piece) return 1;
+  return Math.max(1, piece.speedup / DEPLOY.referenceSpeedup);
+}

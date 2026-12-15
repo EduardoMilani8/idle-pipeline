@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, hasFlag, setFlag } from '../core/state';
 import { CPU, CPU_FLAGS, cpuLogic } from './cpu/logic';
-import { bootBonus, connectionBonus, onlineBonus, processBonus, readBoot, readConnection, readOnline, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
+import { DATACENTER_DEBUG } from './datacenter/debug';
+import { DATACENTER_FLAGS, datacenterLogic } from './datacenter/logic';
+import { bootBonus, connectionBonus, deployBonus, onlineBonus, processBonus, readBoot, readConnection, readDeploy, readOnline, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
 import { REDE_DEBUG } from './rede/debug';
 import { REDE_FLAGS, redeLogic } from './rede/logic';
 import { COMPUTADOR_DEBUG } from './computador/debug';
@@ -164,5 +166,30 @@ describe('the office from going online', () => {
     expect(redeLogic.transition!.isReady(state, stats)).toBe(true);
     expect(redeLogic.transition!.result(state, stats)).toEqual({ satisfaction: stats.satisfaction });
     expect(readOnline({ rede: redeLogic.transition!.result(state, stats) })).toEqual({ satisfaction: stats.satisfaction });
+  });
+});
+
+describe('the campus from the deploy', () => {
+  it('reads nothing before Era 6 ends, and then counts as the minimum', () => {
+    expect(readDeploy({})).toBeNull();
+    expect(deployBonus(null)).toBe(1);
+  });
+
+  it('makes the campus faster by the datacenter’s speedup over the 2.048 it needed', () => {
+    expect(deployBonus({ speedup: 2_048 })).toBeCloseTo(1);
+    expect(deployBonus({ speedup: 3_072 })).toBeCloseTo(1.5);
+    expect(deployBonus({ speedup: 1_000 })).toBe(1);
+  });
+
+  it('is the speedup of the datacenter that finished Era 6', () => {
+    const state = createInitialState(0, 'datacenter');
+    state.levels = { ...DATACENTER_DEBUG.end };
+    const stats = datacenterLogic.computeStats(state, {});
+    datacenterLogic.updateProgress(state, stats);
+    expect(hasFlag(state, DATACENTER_FLAGS.complete)).toBe(true);
+    expect(datacenterLogic.transition!.isReady(state, stats)).toBe(true);
+    expect(datacenterLogic.transition!.result(state, stats)).toEqual({ speedup: stats.speedup });
+    expect(readDeploy({ datacenter: { speedup: stats.speedup } })).toEqual({ speedup: stats.speedup });
+    expect(deployBonus(readDeploy({ datacenter: { speedup: stats.speedup } }))).toBeGreaterThanOrEqual(1);
   });
 });
