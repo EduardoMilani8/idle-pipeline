@@ -14,7 +14,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
   1. ✅ regras do Online e da Era 6 (a Lei de Amdahl, com os limites de servidores, energia e rede), o simulador (17,4 min) e o meio e o fim da Era 6 para o modo de teste;
   2. ✅ a tela da sala dos servidores e a Era 6 entrando no jogo;
   3. ✅ as animações (os LEDs na parte sequencial e na paralela);
-  4. a transição Online e o fim da Era 6 ("Em breve: IA");
+  4. ✅ a transição Online e o fim da Era 6 ("Em breve: IA");
   5. revisão geral, documentação e versão 0.7.0.
 
 ## Preparar a máquina
@@ -104,14 +104,15 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Internet:** só com o roteador; o modem aparece na porta.
 - [ ] **Animações:** os pacotes andam pelos cabos até o servidor; no hub, alguns colidem (✕ coral). A fila cresce e diminui de um em um, e o rack acende quando atende. O clique leva um pacote em arco.
 - [ ] **Bônus da Conexão:** o datasheet mostra "bônus do computador (Era 4)".
-- [ ] **Fim:** com o primeiro modem aparece o "?" ("o mundo inteiro quer entrar…"). Com a fibra e a satisfação de pelo menos 90%, aparece **"Em breve: Datacenter"**, uma vez só.
+- [ ] **Online:** com o primeiro modem aparece o "?" ("o mundo inteiro quer entrar…"). Com a fibra e a satisfação de pelo menos 90%, o "?" dá lugar ao card **"Online · pronto!"**. A tela mostra a satisfação e o SLA no datacenter (×1 a ×5); "Seguir para o Datacenter" fecha a capa da planta baixa.
 
-**Era 6, Datacenter (em construção: só pelo botão 6 do modo de teste)**
+**Era 6, Datacenter**
 - [ ] **Abertura:** "tu ligas os cabos". Cada clique no primeiro rack faz uma tarefa. 10 cliques compram o Primeiro rack: 1 servidor, aceleração 1×, teto 2×.
 - [ ] **Amdahl:** mais servidores aproximam a aceleração do teto, mas a eficiência cai; a Paralelização sobe o teto. A curva mostra o ideal, o real e o ponto.
 - [ ] **Os três limites:** os LEDs apagados (sem energia) e violeta (fora da rede). Os cards dizem o que segura ("falta energia"). A Refrigeração baixa o PUE e liga mais servidores com a mesma energia.
 - [ ] **Animações:** cada rodada começa com a parte sequencial (um LED dourado e os outros magenta, esperando) e termina com a paralela (todos verde-água). Com muitos servidores e uma parte sequencial grande, a sala fica magenta quase o tempo todo; a Paralelização deixa ela verde. O clique liga um cabo no primeiro rack.
-- [ ] **Ainda não tem:** o card do Online no fim da Rede local e o fim da Era 6. Vêm na etapa 4.
+- [ ] **Bônus do Online:** o datasheet mostra "bônus do SLA (Era 5)".
+- [ ] **Fim:** com 1.024 servidores juntos aparece o "?" ("milhares de máquinas, um trabalho só…"). Com 4.096 juntos e aceleração de pelo menos 2.048×, aparece **"Em breve: IA"**, uma vez só.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.

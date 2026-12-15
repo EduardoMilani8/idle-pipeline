@@ -874,6 +874,18 @@ A parte sequencial ocupa s ÷ (s + (1 − s) ÷ N) da rodada, que é s × a acel
 - Os LEDs violeta (fora da rede) e apagados (sem energia) não mudam: eles não participam do trabalho.
 - O clique liga um cabo dourado no primeiro rack. A janelinha mostra as mesmas fases nos pontos dela. Com "reduzir animações", nada se mexe.
 
+### A saída da Rede local e o fim da Era 6 (etapa 4)
+
+**A tela do Online.** A Rede local ganhou uma `transitionView`, com as mesmas regras das outras saídas: o "?" do modem continua como aviso até a saída ficar pronta, e daí o card **"Online · pronto!"** toma o lugar dele. "Em breve: Datacenter" não aparece mais. A tela mostra a satisfação dos usuários, o serviço mais novo e o que a satisfação vale no datacenter ("cada tarefa ×2,58 (o SLA)"). A prévia (`rede/OnlinePreview.svelte`) reaproveita o salão de racks do antigo "Em breve: Datacenter", com o SLA embaixo. Ao seguir, fecha-se a capa da planta baixa ("Rede local · Era 5 completa"), e a sala escura começa à mão.
+
+**O fim da Era 6.** A Era 7 ainda não existe, então a Era 6 termina como a Rede local terminava na v0.6:
+- o "?" aparece com 1.024 servidores trabalhando juntos ("milhares de máquinas, um trabalho só…");
+- "Em breve: IA" aparece com 4.096 juntos e aceleração de pelo menos 2.048× (o marcador `datacenter.complete`).
+
+A prévia (`datacenter/AiTeaser.svelte`) é a curva de erro de um treino descendo passo a passo, sobre uma grade: o desenho da Era 7, que vai ser o papel milimetrado com essa curva.
+
+**Testes:** `game.test.ts` faz a passagem Rede local → Datacenter e confere o SLA. No navegador, o teste do fim da Rede local virou o teste do Online; entrou um teste para o fim da Era 6; e a rota inteira agora vai do zero até a sala dos servidores, passando pelas seis transições. O teste do modo de teste passou a usar a Era 6 (a última) para a tela "Em breve" e para o começo à mão.
+
 ### Balanceamento
 
 O primeiro chute já cumpria as metas (15,1 min). Uma pequena grade de valores para o crescimento do custo da Geração e da Paralelização levou aos 17,4 min.

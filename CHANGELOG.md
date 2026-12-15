@@ -4,7 +4,7 @@ O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de d
 
 ## [Não lançado]
 
-A v0.7 em construção: o Online e a Era 6, Datacenter (etapas 1 a 3 de 5).
+A v0.7 em construção: o Online e a Era 6, Datacenter (etapas 1 a 4 de 5).
 
 ### Novo
 
@@ -15,10 +15,12 @@ A v0.7 em construção: o Online e a Era 6, Datacenter (etapas 1 a 3 de 5).
 
 - Animações: cada rodada do trabalho começa com a parte sequencial (um servidor dourado, os outros magenta, esperando) e termina com a paralela (todos verde-água), na proporção da conta.
 
-### Ainda falta
+- A tela do **Online**: a satisfação dos usuários e o SLA no datacenter. Ao seguir, fecha-se a capa da planta baixa.
+- **Fim da Era 6:** com 1.024 servidores juntos aparece o "?"; com 4.096 juntos e aceleração de pelo menos 2.048×, "Em breve: IA".
 
-- O card do Online no fim da Rede local: por enquanto, a Era 6 só é alcançada pelo modo de teste.
-- O fim da Era 6 ("Em breve: IA").
+### Mudou
+
+- A Rede local não mostra mais "Em breve: Datacenter": o Online ocupa o lugar dele. O "?" do modem continua como aviso.
 
 ## [0.6.0] - 2026-12-15
 
