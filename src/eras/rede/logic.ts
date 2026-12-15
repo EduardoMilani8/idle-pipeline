@@ -22,7 +22,7 @@ export const REDE = {
 } as const;
 
 export const REDE_FLAGS = {
-  /** Fiber, and the users satisfied: "Em breve: Datacenter" (v0.6). */
+  /** Fiber, and the users satisfied: the office can go online. */
   complete: 'rede.complete',
 } as const;
 
@@ -167,7 +167,7 @@ export function createRedeLogic(b: RedeBalance = REDE_BALANCE): EraLogic<RedeSta
     upgrades,
     computeStats,
 
-    // The era's end in v0.6: fiber, and the users satisfied all the same.
+    // The era's end: fiber, and the users satisfied all the same.
     updateProgress(state: GameState, stats: RedeStats): void {
       if (stats.internet >= b.complete.internetLevel && stats.satisfaction >= b.complete.minSatisfaction) {
         setFlag(state, REDE_FLAGS.complete);
@@ -175,6 +175,13 @@ export function createRedeLogic(b: RedeBalance = REDE_BALANCE): EraLogic<RedeSta
     },
 
     isComplete: (state) => hasFlag(state, REDE_FLAGS.complete),
+
+    // Going online: with fiber and the users satisfied, the office's service
+    // goes out to the world. The satisfaction goes along, as the SLA.
+    transition: {
+      isReady: (state) => hasFlag(state, REDE_FLAGS.complete),
+      result: (_state, stats) => ({ satisfaction: stats.satisfaction }),
+    },
   };
 }
 

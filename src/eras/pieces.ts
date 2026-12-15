@@ -168,3 +168,29 @@ export function connectionBonus(piece: ConnectionPiece | null): number {
   if (!piece) return 1;
   return Math.max(1, (1 - piece.waitShare) / (1 - CONNECTION.referenceWaitShare));
 }
+
+/**
+ * The office from Era 5 (going online): its users' satisfaction, which in the
+ * datacenter becomes the SLA, the service level the contracts promise. Each
+ * task is worth × 0,1 ÷ (1 − satisfaction), from ×1 (90%, the minimum to go
+ * online) up to ×5 (98%): customers pay for the nines.
+ */
+export const ONLINE = { referenceSatisfaction: 0.9, maxBonus: 5 } as const;
+
+export interface OnlinePiece {
+  satisfaction: number;
+}
+
+/** The office frozen when it went online, if there is one. */
+export function readOnline(results: EraResults): OnlinePiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.rede];
+  if (!piece || !(piece.satisfaction > 0 && piece.satisfaction <= 1)) return null;
+  return { satisfaction: piece.satisfaction };
+}
+
+/** What a task is worth in the datacenter: × 0,1 ÷ (1 − satisfaction), from ×1 to ×5. */
+export function onlineBonus(piece: OnlinePiece | null): number {
+  if (!piece) return 1;
+  const bonus = (1 - ONLINE.referenceSatisfaction) / Math.max(1e-9, 1 - piece.satisfaction);
+  return Math.min(ONLINE.maxBonus, Math.max(1, bonus));
+}

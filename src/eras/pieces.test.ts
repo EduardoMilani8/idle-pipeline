@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, hasFlag, setFlag } from '../core/state';
 import { CPU, CPU_FLAGS, cpuLogic } from './cpu/logic';
-import { bootBonus, connectionBonus, processBonus, readBoot, readConnection, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
+import { bootBonus, connectionBonus, onlineBonus, processBonus, readBoot, readConnection, readOnline, readProcess, readTapeout, readWafer, tapeoutInMemory, waferBonus } from './pieces';
+import { REDE_DEBUG } from './rede/debug';
+import { REDE_FLAGS, redeLogic } from './rede/logic';
 import { COMPUTADOR_DEBUG } from './computador/debug';
 import { COMPUTADOR_FLAGS, computadorLogic } from './computador/logic';
 import { MEMORIA, MEMORIA_FLAGS, memoriaLogic } from './memoria/logic';
@@ -136,5 +138,31 @@ describe('the computer from the connection', () => {
     expect(computadorLogic.transition!.isReady(state, stats)).toBe(true);
     expect(computadorLogic.transition!.result(state, stats)).toEqual({ waitShare: stats.waitShare });
     expect(readConnection({ computador: computadorLogic.transition!.result(state, stats) })).toEqual({ waitShare: 0.15 });
+  });
+});
+
+describe('the office from going online', () => {
+  it('reads nothing before Era 5 ends, and then counts as the minimum', () => {
+    expect(readOnline({})).toBeNull();
+    expect(onlineBonus(null)).toBe(1);
+  });
+
+  it('values the SLA in nines: 90% ×1, 95% ×2, 98% ×5, never past ×5', () => {
+    expect(onlineBonus({ satisfaction: 0.9 })).toBeCloseTo(1);
+    expect(onlineBonus({ satisfaction: 0.95 })).toBeCloseTo(2);
+    expect(onlineBonus({ satisfaction: 0.98 })).toBeCloseTo(5);
+    expect(onlineBonus({ satisfaction: 0.999 })).toBe(5);
+    expect(onlineBonus({ satisfaction: 0.5 })).toBe(1);
+  });
+
+  it('is the satisfaction of the office that finished Era 5', () => {
+    const state = createInitialState(0, 'rede');
+    state.levels = { ...REDE_DEBUG.end };
+    const stats = redeLogic.computeStats(state, {});
+    redeLogic.updateProgress(state, stats);
+    expect(hasFlag(state, REDE_FLAGS.complete)).toBe(true);
+    expect(redeLogic.transition!.isReady(state, stats)).toBe(true);
+    expect(redeLogic.transition!.result(state, stats)).toEqual({ satisfaction: stats.satisfaction });
+    expect(readOnline({ rede: redeLogic.transition!.result(state, stats) })).toEqual({ satisfaction: stats.satisfaction });
   });
 });
