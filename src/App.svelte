@@ -66,7 +66,9 @@
   // the screen; going on closes the old era's notebook over the page.
   let transitionOpen = $state(false);
   const transitionCard = $derived(
-    game.advanceReady && era.transitionView ? { name: era.transitionView.name, effect: era.transitionView.effect } : null,
+    game.advanceReady && era.transitionView
+      ? { name: era.transitionView.name, effect: era.transitionView.effect, feminine: era.transitionView.feminine }
+      : null,
   );
   /** Time for the cover to swing shut before the era changes under it (see NotebookCover). */
   const COVER_SHUT_MS = 560;

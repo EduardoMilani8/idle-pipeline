@@ -555,9 +555,9 @@ export const ptBR = {
 
   /** Moving on to the next era. */
   transition: {
-    ready: 'pronto!',
-    readyAria: (name: string) => `${name}: pronto para seguir`,
-    open: (name: string) => `Ver o ${name}`,
+    ready: (feminine = false) => (feminine ? 'pronta!' : 'pronto!'),
+    readyAria: (name: string, feminine = false) => `${name}: ${feminine ? 'pronta' : 'pronto'} para seguir`,
+    open: (name: string, feminine = false) => `Ver ${feminine ? 'a' : 'o'} ${name}`,
     later: 'Ainda não',
     piece: 'O que tu levas',
     notebook: 'caderno de campo',

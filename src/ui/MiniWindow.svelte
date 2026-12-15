@@ -95,7 +95,7 @@
     <div class="proxima">
       {#if game.advanceReady && era.transitionView}
         <!-- the era's way out is ready: it waits in the market -->
-        <p class="pronto">{t.transition.readyAria(era.transitionView.name)}</p>
+        <p class="pronto">{t.transition.readyAria(era.transitionView.name, era.transitionView.feminine)}</p>
       {/if}
       {#if next && nextName}
         <p class="rotulo">{t.mini.nextPiece} <span class="nome">{nextName}</span></p>

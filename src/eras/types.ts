@@ -118,6 +118,8 @@ export interface EraModule<S extends EraStats = EraStats> extends EraLogic<S> {
 export interface EraTransitionView<S extends EraStats = EraStats> {
   /** The card and the screen's title: "Primeiro wafer". */
   name: string;
+  /** The name is feminine ("Conexão"): "pronta!", "Ver a Conexão". */
+  feminine?: boolean;
   /** Handwritten line on the card. */
   effect: string;
   body: string;

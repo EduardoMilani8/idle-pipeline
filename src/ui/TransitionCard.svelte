@@ -9,10 +9,12 @@
   interface Props {
     name: string;
     effect: string;
+    /** The name is feminine ("Conexão"): "pronta!". */
+    feminine?: boolean;
     onopen: () => void;
   }
 
-  let { name, effect, onopen }: Props = $props();
+  let { name, effect, feminine = false, onopen }: Props = $props();
 </script>
 
 <div class="entra">
@@ -21,7 +23,9 @@
       <p class="name">{name}</p>
       <p class="effect">{effect}</p>
     </div>
-    <button type="button" class="buy" aria-label={`${t.transition.ready} ${t.transition.open(name)}`} onclick={onopen}>{t.transition.ready}</button>
+    <button type="button" class="buy" aria-label={`${t.transition.ready(feminine)} ${t.transition.open(name, feminine)}`} onclick={onopen}>
+      {t.transition.ready(feminine)}
+    </button>
   </div>
 </div>
 

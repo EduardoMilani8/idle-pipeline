@@ -23,7 +23,7 @@
     /** The "?" card, when the next era is being hinted. */
     teaser?: NextEraTeaser | null;
     /** The way out of the era, once it is ready ("Primeiro wafer"). */
-    transition?: { name: string; effect: string } | null;
+    transition?: { name: string; effect: string; feminine?: boolean } | null;
     ontransition?: () => void;
     reduceMotion?: boolean;
     open?: boolean;
@@ -53,7 +53,7 @@
   const tabLabel = $derived(
     [
       t.market.open,
-      transition ? ` (${t.transition.readyAria(transition.name)})` : '',
+      transition ? ` (${t.transition.readyAria(transition.name, transition.feminine)})` : '',
       buyable > 0 ? ` (${t.market.badgeAria(buyable)})` : '',
     ].join(''),
   );
@@ -151,7 +151,7 @@
   {#if listShown}
     <div class="lista">
       {#if transition}
-        <TransitionCard name={transition.name} effect={transition.effect} onopen={openTransition} />
+        <TransitionCard name={transition.name} effect={transition.effect} feminine={transition.feminine} onopen={openTransition} />
       {/if}
       {#if teaser}
         <TeaserCard {teaser} />
