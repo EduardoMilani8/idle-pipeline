@@ -42,7 +42,7 @@ Indo de 10 em 10 na escala, sem saltos grandes, cabem 12 eras. Elas se agrupam e
 
 | Era | Escala | Começo à mão | O que se constrói | Conceito real | Gargalo que leva à próxima | Transição |
 |---|---|---|---|---|---|---|
-| **4. Computador** | 1 m | tu és o usuário (cada clique roda um comando) | placa-mãe, armazenamento (fita → disquete → HD → SSD), sistema operacional, GPU, programas (Calculadora → Compilador) | entrada e saída, disco lento, escalonamento | o computador sozinho não fala com ninguém | **Conexão** |
+| **4. Computador** ✅ (v0.5) | 1 m | tu és o usuário (cada clique roda um comando) | placa-mãe, armazenamento (fita → disquete → HD → SSD), sistema operacional, GPU, programas (Calculadora → Compilador) | entrada e saída, disco lento, escalonamento | o computador sozinho não fala com ninguém | **Conexão** |
 | **5. Rede local** | 10 m (um escritório) | tu és o pacote (cada clique leva um pacote) | cabos, hub → switch → roteador, servidor, modem discado → banda larga | pacotes, largura de banda × latência, TCP/IP | gente demais acessando um servidor de escritório | **Online** |
 | **6. Datacenter** | 100 m | tu ligas os cabos | racks, virtualização, rede interna, refrigeração, energia | Lei de Amdahl, calor, eficiência de energia (PUE) | um treino de IA precisa de milhares de máquinas trabalhando juntas | **Deploy** |
 | **7. Inteligência artificial** | 1 km (um campus de GPUs) | tu ajustas os pesos (cada clique é um passo de treino) | GPUs, interconexão, precisão numérica (FP32 → FP8), dados, parâmetros | treino, paralelismo massivo, a curva de erro descendo | o treino consome a energia de uma cidade inteira | **Treino concluído** |
@@ -111,7 +111,7 @@ Cada ato tem uma linguagem. As eras do mesmo ato variam dentro dela:
 | Ato | Linguagem | Eras |
 |---|---|---|
 | **I. O chip** | os meios em que um chip é feito (o "do papel ao silício" original) | 0: caderno de campo de geologia (kraft, carvão) ✅ · 1: **sala amarela**, a luz UV gravando os transistores (original) ✅ · 2: **lápis no papel** ✅ · 3: **rubylith** na mesa de luz (original) ✅ |
-| **II. A máquina** | plantas técnicas | 4: placa de circuito (verde da máscara de solda e cobre) · 5: planta baixa em cianotipia (azul) · 6: sala escura com LEDs, nas cores de silício "sob a lente" (original) · 7: papel milimetrado com a curva de erro do treino |
+| **II. A máquina** | plantas técnicas | 4: placa de circuito (verde da máscara de solda e cobre) ✅ · 5: planta baixa em cianotipia (azul) · 6: sala escura com LEDs, nas cores de silício "sob a lente" (original) · 7: papel milimetrado com a curva de erro do treino |
 | **III. A rede** | cartografia | 8: mapa da cidade · 9: mapa do continente com as rotas de fibra · 10: a Terra à noite vista do espaço |
 | **IV. O espaço** | carta celeste | 11: órbitas e trajetórias |
 
@@ -132,7 +132,8 @@ As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato 
 | **v0.2** ✅ | O **núcleo de eras** (estado e moeda por era, transição, peça congelada, migração do save) + a **Era 0, Matéria-prima** (o novo começo do jogo). Enquanto o Transistor não existe, o "Primeiro wafer" leva direto ao Processador |
 | **v0.3** ✅ | **Era 1, Transistor** |
 | **v0.4** ✅ | **Era 3, Memória**, com o **Tape-out** saindo do Processador. **Fecha o Ato I** |
-| v0.5 a v0.8 | **Ato II**, uma era por versão: Computador, Rede local, Datacenter, IA |
+| **v0.5** ✅ | **Era 4, Computador**, com o **Primeiro boot** saindo da Memória. **Abre o Ato II** |
+| v0.6 a v0.8 | o resto do **Ato II**, uma era por versão: Rede local, Datacenter, IA |
 | v0.9 a v0.11 | **Ato III**: Cidade, Continente, Planeta |
 | v0.12 | **Ato IV**: Órbita e a partida |
 | **v1.0** | **Planetas** (prestígio), colônias e Laboratório |
@@ -169,5 +170,5 @@ A arquitetura de fases como módulos continua. Muda o que fica em volta delas:
 2. **Era 0:** a linha de produção limitada pela etapa mais lenta, aprovada e construída na v0.2. Moeda em gramas de silício; pureza e diâmetro como aproveitamento; o wafer vale ×1,25 por nove acima de 9 × (diâmetro ÷ 300)² no Processador.
 3. **Era 1, Transistor:** tamanho do circuito × rendimento (Poisson), com a sala limpa e a Lei de Moore; o wafer vale na Era 1 e o processo (µm) vale no Processador. Aprovada e construída na v0.3.
 4. **Era 3, Memória e o Tape-out:** o tempo médio de acesso (uma soma por nível), com o Clock da memória sem fim, os caches L1–L3 e os "3 Cs". O Tape-out sai no memory wall; o processador leva a largura e os níveis de clock depois do wall. Aprovada e construída na v0.4: **o Ato I está completo**.
-5. **Era 4, Computador, e o Primeiro boot:** mecânica, números e visual a combinar antes da v0.5.
+5. **Era 4, Computador, e o Primeiro boot:** a multiprogramação (a utilização da CPU é 1 − pⁿ, uma curva que satura), com o sistema operacional, a RAM, o disco e os programas (a Lei de Wirth), na placa de circuito verde, a primeira era escura. O Primeiro boot sai quando a hierarquia esconde a RAM; a memória leva o tempo médio de acesso, que vira velocidade ×(1,5 ÷ tempo médio)². Aprovada e construída na v0.5.
 

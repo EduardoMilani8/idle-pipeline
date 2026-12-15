@@ -210,7 +210,7 @@ Abrindo o jogo com `?debug` no endereço (por exemplo `http://localhost:5173/idl
 
 **A velocidade** é um multiplicador no laço do jogo (`Game.timeScale`): cada segundo real vale 10 ou 100 segundos de jogo. Enquanto ela passa de ×1, o tempo que sobra no laço não vira "tempo fora", senão a própria aceleração geraria relatórios.
 
-**Onde ele fica.** Numa tela grande, o painel aberto ganha uma coluna própria à esquerda, e o `Stage` encaixa o desenho no espaço que sobra (`reserveLeft`). Assim ele nunca cobre uma área de clique. A primeira versão ficava por cima do desenho e escondia a pá da Era 0; o teste da rota inteira acusou. Recolhido, vira uma aba pequena embaixo à esquerda. No celular, flutua no topo. Aberto ou recolhido, ele lembra como estava.
+**Onde ele fica.** Numa tela grande, o painel aberto ganha uma coluna própria à esquerda, e o `Stage` encaixa o desenho no espaço que sobra (`reserveLeft`). Assim ele nunca cobre uma área de clique. A primeira versão ficava por cima do desenho e escondia a pá da Era 0; o teste da rota inteira acusou. Recolhido, vira uma aba pequena embaixo à esquerda. No celular, flutua no topo e sai da frente enquanto uma tela do jogo (ou o mercado em tela cheia) está aberta, senão cobriria o botão "Continuar". Aberto ou recolhido, ele lembra como estava.
 
 ## 11. As animações (etapa 3)
 
