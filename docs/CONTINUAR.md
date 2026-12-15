@@ -6,9 +6,9 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (15 de dezembro de 2026)
 
-- **v0.5.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **O Ato I está completo e o Ato II começou:** Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador, que termina em "Em breve: Rede local".
+- **No ar** em https://eduardomilani8.github.io/idle-pipeline/: a v0.5.0 mais as etapas 1 a 4 da v0.6. A rota inteira: Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador → "Conexão" → Era 5, Rede local, que termina em "Em breve: Datacenter".
 - **A v0.5** trouxe o Primeiro boot, a Era 4 (a placa de circuito, a primeira era escura, com a multiprogramação e a Lei de Wirth) e o **modo de teste** novo (`?debug`), com o design aprovado em 14/12 (ARQUITETURA, seções 10 e 22).
-- **Testes:** o Eduardo testou as eras até a v0.4 e a Era 4 em 14/12 e gostou. Falta testar o Primeiro boot, o fim da Era 4 e o modo de teste (lista abaixo).
+- **Pausa em 15/12, para testes:** o Eduardo vai testar a Conexão e a Era 5 (lista abaixo, com o modo de teste). Na volta, a v0.6 segue pela **etapa 5** (revisão geral, README, CHANGELOG 0.6.0, ROTA e versão).
 - **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.5.0` saem do teu computador (comandos abaixo).
 - **v0.6 (a Conexão e a Era 5, Rede local) em construção**, com o design aprovado em 15/12 (ARQUITETURA, seção 23). Etapas:
   1. ✅ regras da Conexão e da Era 5 (a fila M/M/1), o simulador (17,4 min) e o meio e o fim da Era 5 para o modo de teste;
