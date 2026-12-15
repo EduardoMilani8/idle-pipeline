@@ -210,9 +210,15 @@
   {/if}
 {/snippet}
 
+<!-- The page's title for screen readers, inside each layout's main area. -->
+{#snippet pageTitle()}
+  <h1 class="sr-only">{t.game.title}</h1>
+{/snippet}
+
 {#if compact || inlineMini}
   <div class="mini-shell" style={themeStyle(era.theme)}>
     <main class="mini-page" inert={activeOverlay !== null || marketOpen}>
+      {@render pageTitle()}
       <MiniWindow
         {game}
         {era}
@@ -229,6 +235,7 @@
   </div>
 {:else}
   <Stage theme={era.theme} {reduceMotion} inert={activeOverlay !== null} reserveLeft={debug && debugOpen ? DEBUG_PANEL_COLUMN : 0}>
+    {@render pageTitle()}
     <Hud
       balance={game.state.balance}
       production={game.stats.production}
@@ -261,6 +268,17 @@
 {/if}
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
   .mini-shell {
     position: fixed;
     inset: 0;
