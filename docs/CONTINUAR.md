@@ -13,7 +13,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 - **v0.7 (o Online e a Era 6, Datacenter) em construção**, com o design aprovado em 15/12 (ARQUITETURA, seção 24). Etapas:
   1. ✅ regras do Online e da Era 6 (a Lei de Amdahl, com os limites de servidores, energia e rede), o simulador (17,4 min) e o meio e o fim da Era 6 para o modo de teste;
   2. ✅ a tela da sala dos servidores e a Era 6 entrando no jogo;
-  3. as animações (os LEDs na parte sequencial e na paralela);
+  3. ✅ as animações (os LEDs na parte sequencial e na paralela);
   4. a transição Online e o fim da Era 6 ("Em breve: IA");
   5. revisão geral, documentação e versão 0.7.0.
 
@@ -110,7 +110,8 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Abertura:** "tu ligas os cabos". Cada clique no primeiro rack faz uma tarefa. 10 cliques compram o Primeiro rack: 1 servidor, aceleração 1×, teto 2×.
 - [ ] **Amdahl:** mais servidores aproximam a aceleração do teto, mas a eficiência cai; a Paralelização sobe o teto. A curva mostra o ideal, o real e o ponto.
 - [ ] **Os três limites:** os LEDs apagados (sem energia) e violeta (fora da rede). Os cards dizem o que segura ("falta energia"). A Refrigeração baixa o PUE e liga mais servidores com a mesma energia.
-- [ ] **Ainda não tem:** as animações, o card do Online no fim da Rede local e o fim da Era 6. Vêm nas etapas 3 e 4.
+- [ ] **Animações:** cada rodada começa com a parte sequencial (um LED dourado e os outros magenta, esperando) e termina com a paralela (todos verde-água). Com muitos servidores e uma parte sequencial grande, a sala fica magenta quase o tempo todo; a Paralelização deixa ela verde. O clique liga um cabo no primeiro rack.
+- [ ] **Ainda não tem:** o card do Online no fim da Rede local e o fim da Era 6. Vêm na etapa 4.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.

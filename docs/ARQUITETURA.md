@@ -862,6 +862,18 @@ A terceira era escura, com os LEDs nas cores do "silício sob a lente" do design
 
 O tema escuro das eras 4 e 5 já cobria o mercado, os Ajustes, o datasheet e o relatório. A auditoria de acessibilidade deu zero problemas em todas as telas, no computador e no celular.
 
+### Animação (etapa 3, `datacenter/motion.ts`)
+
+Cada ciclo de 3 s é uma rodada do trabalho:
+- **A parte sequencial** vem primeiro: um servidor trabalha (LED dourado) e todos os outros que trabalham juntos esperam (magenta).
+- **A parte paralela** vem depois: todos em verde-água.
+
+A parte sequencial ocupa s ÷ (s + (1 − s) ÷ N) da rodada, que é s × a aceleração. Com 32 servidores e 20% sequencial, a sala fica magenta 89% do tempo; com 1.024 servidores e 5%, 98%. Com muitos servidores, esse número é quase exatamente 1 − a eficiência, e um teste confere isso. É a Lei de Amdahl vista de dentro da sala: o desperdício não é um número no datasheet, é a sala esperando um servidor só.
+
+- Uma fase pequena demais ainda aparece como uma piscada (no mínimo 3% da rodada), senão sumiria.
+- Os LEDs violeta (fora da rede) e apagados (sem energia) não mudam: eles não participam do trabalho.
+- O clique liga um cabo dourado no primeiro rack. A janelinha mostra as mesmas fases nos pontos dela. Com "reduzir animações", nada se mexe.
+
 ### Balanceamento
 
 O primeiro chute já cumpria as metas (15,1 min). Uma pequena grade de valores para o crescimento do custo da Geração e da Paralelização levou aos 17,4 min.

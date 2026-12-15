@@ -4,7 +4,7 @@ O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de d
 
 ## [Não lançado]
 
-A v0.7 em construção: o Online e a Era 6, Datacenter (etapas 1 e 2 de 5).
+A v0.7 em construção: o Online e a Era 6, Datacenter (etapas 1 a 3 de 5).
 
 ### Novo
 
@@ -13,10 +13,12 @@ A v0.7 em construção: o Online e a Era 6, Datacenter (etapas 1 e 2 de 5).
 - O simulador joga a Era 6 (17,4 min), e o modo de teste já tem o meio e o fim dela.
 - A **sala escura dos servidores**, a terceira era escura: os racks com os LEDs (trabalhando, fora da rede ou sem energia), os corredores frios e quentes e a curva da Lei de Amdahl com o ideal, o teto e o ponto do datacenter. Os cards dizem o que a compra faz com a aceleração e qual limite vai segurar.
 
+- Animações: cada rodada do trabalho começa com a parte sequencial (um servidor dourado, os outros magenta, esperando) e termina com a paralela (todos verde-água), na proporção da conta.
+
 ### Ainda falta
 
 - O card do Online no fim da Rede local: por enquanto, a Era 6 só é alcançada pelo modo de teste.
-- As animações e o fim da Era 6 ("Em breve: IA").
+- O fim da Era 6 ("Em breve: IA").
 
 ## [0.6.0] - 2026-12-15
 
