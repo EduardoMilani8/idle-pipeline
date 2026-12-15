@@ -7,6 +7,7 @@ import { createInitialState } from '../core/state';
 import { ERA_LOGICS } from '../eras/logic-registry';
 import { CPU } from '../eras/cpu/logic';
 import { MATERIA } from '../eras/materia/logic';
+import { MEMORIA } from '../eras/memoria/logic';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
@@ -148,6 +149,31 @@ describe('Game: from one era to the next', () => {
     expect(game.manual).toBe(true); // "tu és o barramento"
     expect(game.state.results.cpu).toMatchObject({ widthBits: 64, extraClockLevels: 2 });
     expect(game.clickValue.toNumber()).toBe(8); // a 64-bit word
+  });
+
+  it('goes on to the computer era with the first boot, and keeps the memory', () => {
+    const state = createInitialState(0, 'memoria');
+    // the L3 cut and the hierarchy hiding the RAM: 1,27 cycles on average
+    state.levels = {
+      [MEMORIA.controller]: 1,
+      [MEMORIA.clock]: 20,
+      [MEMORIA.cache('l1')]: 7,
+      [MEMORIA.cache('l2')]: 7,
+      [MEMORIA.cache('l3')]: 6,
+      [MEMORIA.ways]: 3,
+      [MEMORIA.prefetcher]: 3,
+    };
+    state.results = { cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advanceReady).toBe(true); // loading records the end of the era
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('computador');
+    expect(game.manual).toBe(true); // "tu és o usuário"
+    const average = (game.state.results.memoria as { averageCycles: number }).averageCycles;
+    expect(average).toBeCloseTo(1.27, 2);
+    expect(game.state.results.cpu).toMatchObject({ widthBits: 64 }); // the processor stays too
+    expect(game.stats).toMatchObject({ bootBonus: (1.5 / average) ** 2 });
+    expect(game.advance()).toBe(false); // Era 5 is not built yet
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {

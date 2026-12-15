@@ -1,10 +1,12 @@
 // The memory era as the UI sees it: rules + theme + drawing + texts.
-import { formatUnit } from '../../core/format';
+import { formatDecimal, formatUnit } from '../../core/format';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
 import { getLevel } from '../../core/state';
+import { bootBonus } from '../pieces';
+import BootPreview from './BootPreview.svelte';
 import ComputerTeaser from './ComputerTeaser.svelte';
-import { describeUpgrade } from './describe';
+import { describeUpgrade, formatKb } from './describe';
 import { MEMORIA_LAYOUT } from './layout';
 import { MEMORIA, memoriaLogic } from './logic';
 import MemoriaDatasheet from './MemoriaDatasheet.svelte';
@@ -14,6 +16,7 @@ import type { MemoriaStats } from './stats';
 import { memoriaTheme } from './theme';
 
 const bytes = t.currency.bytes;
+const boot = t.transition.memoria;
 
 export const memoriaEra: EraModule<MemoriaStats> = {
   ...memoriaLogic,
@@ -38,7 +41,23 @@ export const memoriaEra: EraModule<MemoriaStats> = {
   MiniView: MiniMemoria,
   Datasheet: MemoriaDatasheet,
   describeUpgrade,
-  // Era 4 is not built yet: the "?" card once the L3 is cut, then "Em breve: Computador".
+  // The first boot: the memory hierarchy, with its average access time, goes into the computer.
+  transitionView: {
+    name: boot.name,
+    effect: boot.effect,
+    body: boot.body,
+    piece: (stats) => [
+      boot.average(t.memoria.cycles(formatDecimal(stats.averageCycles))),
+      boot.hierarchy(formatKb(stats.cacheKb.l1), formatKb(stats.cacheKb.l2), formatKb(stats.cacheKb.l3)),
+    ],
+    bonus: (stats) => boot.bonus(formatDecimal(bootBonus({ averageCycles: stats.averageCycles }))),
+    later: boot.later,
+    confirm: boot.confirm,
+    eraName: t.memoria.eraName,
+    coverLabel: boot.cover,
+    Preview: BootPreview,
+  },
+  // The "?" card once the L3 is cut stays as a warning, until the first boot is ready.
   teaser: {
     isTeased: (state) => getLevel(state, MEMORIA.cache('l3')) > 0,
     name: t.teaser.name,

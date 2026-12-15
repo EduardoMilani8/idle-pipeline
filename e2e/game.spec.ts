@@ -116,7 +116,7 @@ test('the processor at the memory wall: the Tape-out takes the place of "Em brev
   expect(saved.results.cpu).toMatchObject({ widthBits: 64, extraClockLevels: 0 });
 });
 
-test('the end of the memory era: the "?" card and "Em breve: Computador"', async ({ page }) => {
+test('the first boot: from the light table to the circuit board, taking the memory along', async ({ page }) => {
   await seedEraSave(page, {
     era: 'memoria',
     levels: {
@@ -131,15 +131,25 @@ test('the end of the memory era: the "?" card and "Em breve: Computador"', async
     results: { cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 } },
   });
   await page.goto('./');
-  // The hierarchy hides the RAM: one screen, once.
-  const screen = page.getByRole('dialog', { name: 'Em breve: Computador' });
-  await expect(screen).toBeVisible();
-  await expect(screen).toContainText('Era 3 completa');
-  await screen.getByRole('button', { name: 'Continuar' }).click();
-  await expect(screen).toBeHidden();
+  // The hierarchy hides the RAM: the first boot takes the place of "Em breve: Computador".
+  const tab = page.getByRole('button', { name: /Abrir o mercado/ });
+  await expect(tab).toHaveAccessibleName(/Primeiro boot: pronto para seguir/);
+  await expect(page.getByRole('dialog', { name: 'Em breve: Computador' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
-  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
+  await tab.click();
+  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way
+  await page.getByRole('button', { name: /Ver o Primeiro boot/ }).click();
+  const screen = page.getByRole('dialog', { name: 'Primeiro boot' });
+  await expect(screen).toContainText('Era 3 completa');
+  await expect(screen).toContainText('tempo médio de acesso de 1,27 ciclos');
+  await expect(screen).toContainText('L1 de 64 KB, L2 de 4 MB, L3 de 32 MB');
+  await expect(screen).toContainText('no Computador: velocidade ×1,39');
+  await page.getByRole('button', { name: 'Seguir para o Computador' }).click();
+
+  await expect(page.getByText('tu és o usuário:')).toBeVisible();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
+  expect(saved.era).toBe('computador');
+  expect(saved.results.memoria.averageCycles).toBeCloseTo(1.27, 2);
 });
 
 test('settings: datasheet, export, import and reset', async ({ page }) => {

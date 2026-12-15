@@ -478,6 +478,18 @@ export const ptBR = {
       eraName: 'Processador',
       cover: 'papel milimetrado',
     },
+    memoria: {
+      name: 'Primeiro boot',
+      effect: 'a memória acompanha a CPU; falta ligar a máquina',
+      body: 'A hierarquia esconde a RAM: a CPU quase não espera mais. Mas tudo o que está na memória some quando a energia acaba, e os programas grandes não cabem nela. É hora de montar o computador: a CPU e a memória numa placa, com um disco que guarda os dados, e ligar a máquina pela primeira vez.',
+      average: (cycles: string) => `tempo médio de acesso de ${cycles}`,
+      hierarchy: (l1: string, l2: string, l3: string) => `L1 de ${l1}, L2 de ${l2}, L3 de ${l3}`,
+      bonus: (multiplier: string) => `no Computador: velocidade ×${multiplier}`,
+      later: 'Ficar mais um pouco vale a pena: quanto menor o tempo médio, mais rápido o Computador. Com 1 ciclo, a velocidade fica ×2,25.',
+      confirm: 'Seguir para o Computador',
+      cover: 'mesa de luz',
+      previewCaption: (cycles: string) => `memória · ${cycles}`,
+    },
   },
 
   datasheet: {
