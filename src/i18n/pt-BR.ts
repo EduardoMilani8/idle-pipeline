@@ -43,6 +43,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} comandos`,
       produced: 'comandos executados',
     },
+    packets: {
+      perSecond: (rate: string) => `pacotes · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} pacotes pra gastar`,
+      cost: (cost: string) => `${cost} pacotes`,
+      produced: 'pacotes entregues',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -205,6 +211,39 @@ export const ptBR = {
     },
     hint: ['tu és o usuário:', 'digita um comando ↑'],
     clickAria: (gain: string) => `Digitar um comando: +${gain} ${gain === '1' ? 'comando' : 'comandos'}`,
+  },
+
+  /** Era 5: the local network, an office floor plan in cyanotype. */
+  rede: {
+    eraName: 'Rede local',
+    ariaLabel:
+      'A planta baixa do escritório em cianotipia: a sala de trabalho com os computadores nas mesas, os cabos até o concentrador, a sala do servidor com a fila de pedidos na frente dele e o modem na porta. À direita, a curva do tempo de resposta pela utilização do servidor, com um ponto onde ele está agora',
+    workRoom: (n: number) => `SALA DE TRABALHO · ${n} ${n === 1 ? 'COMPUTADOR' : 'COMPUTADORES'}`,
+    computers: (n: number) => `${n} ${n === 1 ? 'computador' : 'computadores'}`,
+    server: 'SERVIDOR',
+    topology: ['BARRAMENTO', 'HUB', 'SWITCH', 'ROTEADOR'],
+    topologyNames: ['barramento coaxial', 'hub', 'switch', 'roteador'],
+    cabling: ['10 Mb/s', '100 Mb/s', '1 Gb/s', '10 Gb/s'],
+    internet: ['SEM INTERNET', 'MODEM DISCADO', 'ISDN', 'ADSL', 'FIBRA'],
+    internetNames: ['sem internet', 'modem discado', 'ISDN', 'ADSL', 'fibra'],
+    street: 'rua',
+    /** The services, in the order they are installed; then new versions of them. */
+    services: ['arquivos', 'impressora', 'e-mail', 'agenda', 'intranet', 'web'],
+    version: (name: string, version: number) => `${name} ${version}.0`,
+    serviceLine: (name: string) => `serviço: ${name}`,
+    queue: (n: string) => `fila: ${n} ${n === '1' ? 'pedido' : 'pedidos'}`,
+    busy: (pct: string) => `ocupado ${pct}`,
+    chartTitle: 'TEMPO DE RESPOSTA',
+    chartAxis: 'utilização do servidor',
+    response: (seconds: string) => `resposta em ${seconds} s`,
+    satisfaction: (pct: string) => `satisfação ${pct}`,
+    cableBusy: (pct: string) => `cabo ocupado ${pct}`,
+    note: 'perto de 100%, a fila explode',
+    noNetwork: 'sem cabo: cada pedido vai a pé',
+    titleBlock: ['PLANTA BAIXA · ESCRITÓRIO', 'rede local · Era 5', 'esc. 1:100', 'folha 5/11'],
+    hint: ['tu és o pacote:', 'clica no servidor ↑'],
+    clickAria: (gain: string) => `Levar um pedido até o servidor: +${gain} ${gain === '1' ? 'pacote' : 'pacotes'}`,
+    needsRouter: 'precisa do roteador',
   },
 
   /** The test panel (?debug in the address). Not part of the game. */
@@ -410,6 +449,34 @@ export const ptBR = {
       name: 'Placa de vídeo',
       effect: 'velocidade ×1,5',
     },
+    'rede.cabo': {
+      name: 'Cabo coaxial',
+      effect: 'liga as mesas: a rede anda sozinha',
+    },
+    'rede.computadores': {
+      name: 'Computadores',
+      effect: (busy: string, satisfaction: string) => `servidor ${busy}, satisf. ${satisfaction}`,
+    },
+    'rede.servidor': {
+      name: 'Servidor',
+      effect: (busy: string, satisfaction: string) => `servidor ${busy}, satisf. ${satisfaction}`,
+    },
+    'rede.concentrador': {
+      name: 'Concentrador',
+      effect: (name: string, cable: string) => `${name}: cabo ${cable}`,
+    },
+    'rede.cabeamento': {
+      name: 'Cabeamento',
+      effect: (speed: string, cable: string) => `${speed}: cabo ${cable}`,
+    },
+    'rede.servicos': {
+      name: 'Serviços',
+      effect: (service: string, satisfaction: string) => `${service}, satisf. ${satisfaction}`,
+    },
+    'rede.internet': {
+      name: 'Internet',
+      effect: (name: string, satisfaction: string) => `${name}, satisf. ${satisfaction}`,
+    },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
       effect: (hz: string) => `clock automático: ${hz}`,
@@ -609,6 +676,28 @@ export const ptBR = {
       utilization: 'utilização da CPU',
       production: 'comandos por segundo',
       noMonitor: 'os comandos ainda não rodam sozinhos: tu és o usuário',
+    },
+    rede: {
+      intro: 'A conta que o escritório faz, com os valores de agora.',
+      formula: 'produção = pedidos atendidos × valor × satisfação',
+      queueFormula: 'tempo numa fila = tempo de serviço ÷ (1 − utilização)',
+      satisfactionFormula: 'satisfação = paciência (2 s) ÷ (paciência + tempo de resposta)',
+      computers: 'computadores',
+      requests: 'pedidos por segundo (λ)',
+      capacity: 'capacidade do servidor (μ)',
+      service: 'tempo de serviço',
+      serverBusy: 'servidor ocupado (ρ = λ ÷ μ)',
+      queue: 'fila média (ρ ÷ (1 − ρ))',
+      network: 'rede',
+      cableBusy: 'cabo ocupado',
+      response: 'tempo de resposta',
+      satisfaction: 'satisfação',
+      services: 'serviço mais novo',
+      internet: 'internet',
+      value: 'valor de um pedido',
+      connectionBonus: 'bônus do computador (Era 4)',
+      production: 'pacotes por segundo',
+      noCable: 'ainda sem cabo: tu és o pacote',
     },
     memoria: {
       intro: 'A conta que a hierarquia de memória faz, com os valores de agora.',

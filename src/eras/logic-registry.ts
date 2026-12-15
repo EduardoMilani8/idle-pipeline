@@ -6,7 +6,8 @@ import type { AnyEraLogic } from '../core/era';
 import { computadorLogic } from './computador/logic';
 import { cpuLogic } from './cpu/logic';
 import { memoriaLogic } from './memoria/logic';
+import { redeLogic } from './rede/logic';
 import { materiaLogic } from './materia/logic';
 import { transistorLogic } from './transistor/logic';
 
-export const ERA_LOGICS: readonly AnyEraLogic[] = [materiaLogic, transistorLogic, cpuLogic, memoriaLogic, computadorLogic];
+export const ERA_LOGICS: readonly AnyEraLogic[] = [materiaLogic, transistorLogic, cpuLogic, memoriaLogic, computadorLogic, redeLogic];

@@ -454,3 +454,34 @@ test('the end of the computer era: the "?" card with the compiler, then "Em brev
   await expect(page.getByText('comandos ·')).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Em breve: Rede local' })).toHaveCount(0);
 });
+
+test('the office floor plan: carry requests by hand, buy the cable, watch the server queue', async ({ page }) => {
+  await seedEraSave(page, {
+    era: 'rede',
+    levels: {},
+    results: {
+      cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 },
+      memoria: { averageCycles: 1.27 },
+      computador: { waitShare: 0.4 },
+    },
+  });
+  await page.goto('./');
+  await expect(page.getByText('tu és o pacote:')).toBeVisible();
+  await expect(page.getByText('sem cabo: cada pedido vai a pé')).toBeVisible();
+  const server = page.getByRole('button', { name: /Levar um pedido até o servidor/ });
+  for (let i = 0; i < 10; i++) await server.click();
+  await expect(page.locator('.total')).toHaveText(/^10/);
+
+  const market = page.getByRole('button', { name: /Abrir o mercado/ });
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Cabo coaxial por 10 pacotes/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/^pacotes · .+ por segundo$/)).toBeVisible();
+  // two computers on a server for four requests a second: busy half the time
+  await expect(page.getByText('ocupado 50% · resposta em 0,7 s')).toBeVisible();
+  await expect(page.getByText('BARRAMENTO · 10 Mb/s')).toBeVisible();
+
+  // the computers card says what one more does to the server and to the users
+  await market.click();
+  await expect(page.getByText('servidor 50% → 75%, satisf. 74% → 62%')).toBeVisible();
+});
