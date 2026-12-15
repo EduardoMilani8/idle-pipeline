@@ -8,7 +8,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 - **v0.7.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota inteira: Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador → "Conexão" → Era 5, Rede local → "Online" → Era 6, Datacenter, que termina em "Em breve: IA".
 - **A v0.7** trouxe o Online e a Era 6 (a sala escura com os LEDs, com a Lei de Amdahl e os limites de energia, PUE e rede), com o design aprovado em 15/12 (ARQUITETURA, seção 24). A v0.6 trouxe a Conexão e a Era 5 (seção 23).
-- **Em andamento: a v0.8** (o Deploy e a Era 7, IA). A etapa 1 está feita: as regras e o simulador. A Era 7 ainda não aparece no jogo (as etapas estão na seção "Em andamento", abaixo).
+- **Em andamento: a v0.8** (o Deploy e a Era 7, IA). As etapas 1 e 2 estão feitas: as regras, o simulador e a tela. A Era 7 já está no jogo depois do Datacenter, mas por enquanto só se chega nela pelo modo de teste (o Deploy entra na etapa 4).
 - **Testes:** falta o Eduardo testar a Conexão, a Era 5, o Online e a Era 6 (lista abaixo; o modo de teste ajuda).
 - **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.7.0` saem do teu computador (comandos abaixo).
 
@@ -164,7 +164,7 @@ Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe 
 As etapas:
 
 1. ✅ As regras do Deploy e da Era 7, o simulador (16,6 min) e o meio e o fim da Era 7 no modo de teste (`ia/debug.ts`).
-2. A tela do papel milimetrado e a Era 7 entrando no jogo.
+2. ✅ A tela do papel milimetrado e a Era 7 entrando no jogo (no modo de teste: botão **7 IA**).
 3. As animações: a pena desenhando a curva do treino e o clique como passo de treino.
 4. A transição Deploy e o fim da Era 7 ("Em breve: Cidade").
 5. Revisão geral, documentação e versão 0.8.0, fechando o Ato II.

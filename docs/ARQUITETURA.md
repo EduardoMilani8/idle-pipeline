@@ -954,6 +954,19 @@ O primeiro chute terminava a era em 7 min, e o limite de computação nunca segu
 | nenhuma espera > 90 s | **82 s** no máximo |
 | era em 15–20 min | **16,6 min**, 55 compras |
 
+### A tela (etapa 2): o papel milimetrado de laboratório
+
+Clara de novo, depois de três eras escuras, com duas canetas: a vermelha (o treino de agora e o piso) e a azul (a fronteira e o campus). As posições estão em `ia/layout.ts`, e a matemática do gráfico, sem DOM e com testes, em `ia/chart.ts`.
+
+- **O gráfico do erro pela computação do treino,** com os dois eixos em escala logarítmica. O eixo vertical é a parte do erro que ainda dá para aprender (erro − 1,69). Assim cada lei de potência vira uma reta, o piso fica no pé do gráfico e o fim da era, quando o erro anda pouco perto do piso, não fica espremido no rodapé. É a mesma ideia de pôr o eixo em escala log num gráfico do matplotlib.
+- **A fronteira** é o melhor erro para cada orçamento de operações, com 20 tokens por parâmetro. A da arquitetura de agora fica em azul, e as das anteriores ficam pontilhadas, com o nome no fim: cada arquitetura nova desce a reta inteira. A linha tracejada vertical é o que o campus treina em 30 dias, e o treino de agora (o ponto vermelho) nunca passa dela.
+- **Onde está o erro:** uma barra dividida em piso, "modelo pequeno" (a parte dos parâmetros) e "poucos dados" (a parte dos dados). A maior das duas partes diz o que comprar.
+- **À direita:** os pesos (oito controles deslizantes, a área do clique antes do Script de treino: "tu ajustas os pesos"); o modelo, com a proporção de tokens por parâmetro e uma nota à mão ("o ponto ótimo do Chinchilla", ou "poucos dados" e "modelo pequeno" quando ela foge de 14 a 28); e o campus, um quadrado por GPU (ou por grupo, depois de 64), a barra dos dias do treino e a energia.
+- **Os cards** dizem o efeito no erro antes da compra ("1 mi → 2 mi: erro 16,52 → 14,96") e, nas GPUs, quanto o treino encurta ("2 GPUs: treino 3 min → 1 min"). Um modelo maior que não cabe em 30 dias aparece travado com "não cabe em 30 dias: mais GPUs".
+- **Números da era:** tamanhos como se fala de modelos ("65,5 bi", "1,3 tri"), erro com duas casas, durações em min, h ou dias, e operações em potências de dez ("5,2 × 10²³"). Espaços que não quebram mantêm "8 h" e "128 mi" na mesma linha dos cards.
+
+A auditoria de acessibilidade deu zero problemas na tela, no mercado, no datasheet e no celular.
+
 **O ritmo:** Parâmetros e Dados se alternam a era toda, baratos e rápidos. As GPUs, a Precisão e a Interconexão são as compras caras, com esperas de 20 a 80 s. O MLP chega aos 7,5 min, a LSTM aos 12 e o Transformer aos 14,6. Até os 11 min, os treinos duram horas; daí em diante o limite de computação aparece, e no fim um treino leva 28 dias dos 30. O "?" aparece aos 12,9 min (1 bilhão de parâmetros), e a era termina aos 16,6 min com erro 1,94.
 
 ## 26. Decisões combinadas
