@@ -12,8 +12,16 @@
     knee of the M/M/1 queue, with a dot where the server is now. Under it,
     how busy the server and the cable are, and the satisfaction.
   - A blueprint title block in the corner.
+  - Motion (stage 3): packets travel desk → row cable → concentrator →
+    server, faster with faster cabling; on a shared cable (bus, hub) some
+    collide halfway (✕), more the busier the cable. The queue grows and
+    shrinks moment by moment (k or more waiting with chance ρᵏ: on average
+    the formula's ρ ÷ (1 − ρ)), and the rack lights up while it serves. A
+    click carries a request by hand from a desk to the server. Nothing moves
+    with reduced motion.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { GameState } from '../../core/state';
   import { formatDecimal } from '../../core/format';
   import { t } from '../../i18n';
@@ -22,6 +30,9 @@
   import { cableRunning } from './logic';
   import type { RedeStats } from './stats';
   import { REDE_COLORS as C, redeTheme as theme } from './theme';
+  import { loopAnimation, playOnce } from '../../ui/loop-animation';
+  import { slotKeyframes } from '../shared-motion';
+  import { carriedKeyframes, collisionKeyframes, lostKeyframes, packetPlan, pathTrip, queueTimeline, REDE_MOTION, type Point } from './motion';
 
   interface Props {
     state: GameState;
@@ -31,7 +42,7 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, clicks = 0, reduceMotion = false }: Props = $props();
 
   const running = $derived(cableRunning(gameState));
   const { building: B, desks: D, rack: R, queue: Q, concentrator: H, modem: M, chart: G, titleBlock: TB } = L;
@@ -58,6 +69,51 @@
     return `${i === 0 ? 'M' : 'L'}${(G.x + rho * G.width).toFixed(1)} ${curveY(rho).toFixed(1)}`;
   }).join(' ');
   const dotRho = $derived(Math.min(stats.serverUtilization, 0.9));
+
+  // ---- motion: the queue, moment by moment, and the rack serving
+  const animate = $derived(running && !reduceMotion);
+  const CYCLE = REDE_MOTION.slots * REDE_MOTION.slotSeconds;
+  const timeline = $derived(queueTimeline(stats.serverUtilization));
+  const slotFrames = $derived(Array.from({ length: Q.max }, (_, i) => slotKeyframes(timeline.map((n) => n > i))));
+  const serving = $derived(slotKeyframes(timeline.map((n) => n >= 1)));
+
+  // ---- motion: packets along the cables
+  const serverEnd = $derived<Point[]>([
+    [H.x + H.width, H.y + H.height / 2],
+    [L.serverCableX, H.y + H.height / 2],
+    [L.serverCableX, R.y + R.height - 24],
+    [R.x + R.width, R.y + R.height - 24],
+  ]);
+  const packets = $derived(
+    packetPlan(stats.computers, shared, stats.networkUtilization).map((plan, i, all) => {
+      const row = Math.floor(plan.desk / D.perRow);
+      const x = deskX(plan.desk) + D.width / 2;
+      const start: Point[] = [
+        [x, deskY(plan.desk) + D.height],
+        [x, trunkY(row)],
+      ];
+      const points: Point[] = plan.collides
+        ? [...start, [(x + L.riserX) / 2, trunkY(row)]]
+        : [...start, [L.riserX, trunkY(row)], [L.riserX, H.y], ...serverEnd];
+      const speed = REDE_MOTION.cableSpeed[stats.cabling] ?? REDE_MOTION.cableSpeed[0];
+      const trip = pathTrip(points, speed, plan.collides ? REDE_MOTION.collisionHoldSeconds : 0);
+      return { ...plan, i, end: points.at(-1)!, trip, delay: (-i / all.length) * trip.seconds };
+    }),
+  );
+
+  // ---- clicks: a request carried by hand, from a desk to the server
+  const CLICK_SECONDS = 0.6;
+  const CARRIED = carriedKeyframes([deskX(0) + D.width / 2, deskY(0) + D.height / 2], [R.x + R.width / 2, R.y + R.height / 2]);
+  let carried: number[] = $state([]);
+  let lastClicks = 0;
+  $effect(() => {
+    const count = clicks;
+    if (count > lastClicks && !untrack(() => reduceMotion)) {
+      carried = [...untrack(() => carried).slice(-4), count];
+      setTimeout(() => (carried = carried.filter((c) => c !== count)), CLICK_SECONDS * 1000);
+    }
+    lastClicks = count;
+  });
 </script>
 
 <svg
@@ -121,6 +177,38 @@
     <text class="aparece" x={D.x} y={trunkY(0) + 30} font-family="Caveat, cursive" font-weight="500" font-size="22" fill={theme.ink}>{t.rede.noNetwork}</text>
   {/if}
 
+  <!-- packets on the cables; on a shared cable some collide (✕) -->
+  {#if animate}
+    {#each packets as packet (packet.i)}
+      <rect
+        class="pisca"
+        x="-5"
+        y="-4"
+        width="10"
+        height="8"
+        fill={C.packet}
+        pointer-events="none"
+        {@attach loopAnimation(packet.trip.keyframes, { duration: packet.trip.seconds, delay: packet.delay })}
+        {@attach loopAnimation(packet.collides ? lostKeyframes(packet.trip.arrive) : [{ opacity: 1 }, { opacity: 1 }], { duration: packet.trip.seconds, delay: packet.delay })}
+      />
+      {#if packet.collides}
+        <g
+          class="pisca"
+          stroke={C.overload}
+          stroke-width="2.5"
+          stroke-linecap="round"
+          {@attach loopAnimation(collisionKeyframes(packet.trip.arrive), { duration: packet.trip.seconds, delay: packet.delay })}
+        >
+          <path d="M{packet.end[0] - 7} {packet.end[1] - 7} L{packet.end[0] + 7} {packet.end[1] + 7} M{packet.end[0] + 7} {packet.end[1] - 7} L{packet.end[0] - 7} {packet.end[1] + 7}" />
+        </g>
+      {/if}
+    {/each}
+  {/if}
+
+  {#each carried as c (c)}
+    <rect x="-6" y="-5" width="12" height="10" fill={C.packet} pointer-events="none" {@attach playOnce(CARRIED, { duration: CLICK_SECONDS })} />
+  {/each}
+
   <!-- the modem by the door, once there is a router -->
   {#if stats.topology >= 3 || stats.internet > 0}
     <g class="aparece">
@@ -157,7 +245,30 @@
       <path d="M{R.x + 10} {R.y + 20 + i * 20} H{R.x + R.width - 10}" stroke={theme.ink} stroke-width="1" />
       <circle cx={R.x + R.width - 18} cy={R.y + 12 + i * 20} r="2" fill={theme.ink} />
     {/each}
-    {#if running}
+    {#if animate}
+      <!-- the rack lit while it serves, and the queue moment by moment -->
+      <rect
+        class="pisca"
+        x={R.x + 4}
+        y={R.y + 4}
+        width={R.width - 8}
+        height={R.height - 8}
+        fill={C.packet}
+        fill-opacity="0.14"
+        {@attach loopAnimation(serving, { duration: CYCLE })}
+      />
+      {#each slotFrames as frames, i (i)}
+        <rect
+          class="pisca"
+          x={Q.x}
+          y={Q.y + i * (Q.size + Q.gap)}
+          width={Q.size}
+          height={Q.size - 3}
+          fill={overloaded ? C.overload : C.packet}
+          {@attach loopAnimation(frames, { duration: CYCLE })}
+        />
+      {/each}
+    {:else if running}
       {#each Array.from({ length: queued }, (_, i) => i) as i (i)}
         <rect
           x={Q.x}
@@ -168,6 +279,8 @@
           opacity={i === queued - 1 && stats.queueLength < queued - 0.5 ? 0.5 : 1}
         />
       {/each}
+    {/if}
+    {#if running}
       <text x={Q.x + Q.size + 14} y={Q.y + 10} font-size="10" fill={theme.ink}>{t.rede.queue(formatDecimal(stats.queueLength, 1))}</text>
       <text x={Q.x + Q.size + 14} y={Q.y + 26} font-size="10" fill={overloaded ? C.overload : theme.ink}>{t.rede.busy(percent(stats.serverUtilization))}</text>
     {/if}
@@ -223,6 +336,10 @@
   }
   .aparece {
     animation: aparece 0.8s 0.3s both;
+  }
+  /* Shown only by their animation (in its slots, or along a trip). */
+  .pisca {
+    opacity: 0;
   }
   @keyframes aparece {
     from {
