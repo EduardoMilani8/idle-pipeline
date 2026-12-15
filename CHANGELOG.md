@@ -16,7 +16,7 @@ A v0.5 em construção: o Primeiro boot e a Era 4, Computador (etapas 1 a 4 de 5
 - As telas do jogo (mercado, Ajustes, datasheet, relatório offline e celular) funcionam num tema escuro.
 - O simulador pesa compras em par, para peças que só ajudam juntas.
 - **Fim da Era 4:** com o compilador e a CPU ocupada pelo menos 90% do tempo, "Em breve: Rede local".
-- No painel do `?debug`, o botão ERA 4.
+- **Modo de teste (`?debug`) novo:** um painel numa coluna ao lado do jogo, para testar tudo sem esperar: ir para qualquer era (com as peças das anteriores), pôr a era no começo, no meio ou pronta para sair, mudar o nível de cada peça, +1 min ou +1 h de produção, velocidade ×10 e ×100, simular tempo fora (com o relatório) e ver de novo as telas de fim. Um teste obriga cada era nova a trazer o meio e o fim para o painel.
 
 ## [0.4.0] - 2026-12-14
 

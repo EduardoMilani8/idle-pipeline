@@ -88,7 +88,7 @@ npm install
 npm run dev
 ```
 
-Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona `?debug` ao endereço: aparece um painel para pular para qualquer era, comprar peças e aumentar o saldo da era.
+Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona `?debug` ao endereço: aparece o **modo de teste**, um painel ao lado do jogo para pular para qualquer era, pôr a era no começo, no meio ou pronta para sair, mudar o nível de cada peça, aumentar o saldo, acelerar o tempo (×10, ×100), simular tempo fora e ver de novo as telas de fim. Funciona também no site publicado: https://eduardomilani8.github.io/idle-pipeline/?debug
 
 ## Testes e ferramentas
 

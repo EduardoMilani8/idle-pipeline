@@ -54,7 +54,13 @@ git config user.email "175561191+EduardoMilani8@users.noreply.github.com"
 
 ## Testar as eras novas (v0.2 a v0.5)
 
-Usa uma **janela anônima** para jogar do zero sem perder o save da janela normal. Para ir mais rápido, `?debug` no fim do endereço mostra o painel com os botões ERA 0 a ERA 4 e o "saldo ×10 +1 k".
+Usa uma **janela anônima** para jogar do zero sem perder o save da janela normal. Para ir mais rápido, `?debug` no fim do endereço abre o **modo de teste**, um painel ao lado do jogo:
+- **Ir para a era:** qualquer era, com as peças das anteriores;
+- **Momento desta era:** Começo (à mão), Meio ou Pronto para sair, que é o jeito rápido de ver cada transição e cada tela de fim;
+- **Peças desta era:** −, + e máx em cada peça, sem pagar;
+- **Saldo, Tempo e Telas:** +1 min ou +1 h de produção, velocidade ×10 e ×100, "fora 3 h" para o relatório, e ver de novo as telas de fim.
+
+O que cada botão faz está na ARQUITETURA, seção 10.
 
 **Era 0, Matéria-prima**
 - [ ] **Abertura:** aparece "tu és a pá". 10 cliques na areia dão 10 g, e a Esteira fica comprável.
@@ -148,7 +154,8 @@ O passo a passo está na seção 3 da ARQUITETURA. A Era 0 (`src/eras/materia/`)
 | `theme.ts`, `layout.ts` | paleta e posições do desenho |
 | `motion.ts` (+ `motion.test.ts`) | o tempo das animações, a partir dos números reais |
 | `*Drawing.svelte`, `Mini*.svelte`, `*Datasheet.svelte` | desenho principal, janelinha e datasheet |
-| `index.ts` | o `EraModule`: junta tudo, com a moeda, o alvo do clique e a `transitionView` |
+| `index.ts` | o `EraModule`: junta tudo, com o nome, a moeda, o alvo do clique e a `transitionView` |
+| `debug.ts` | o meio e o fim da era para o modo de teste (registrado em `eras/debug-presets.ts`) |
 
 Também é preciso registrar a era em `src/eras/logic-registry.ts` e `src/eras/registry.ts` (na posição da rota), pôr os textos em `src/i18n/pt-BR.ts`, ensinar o simulador a jogá-la em `src/sim/eras.ts` e escrever os testes de ponta a ponta.
 
@@ -160,6 +167,7 @@ Também é preciso registrar a era em `src/eras/logic-registry.ts` e `src/eras/r
 - **Cada decisão importante vai para a ARQUITETURA.md**, com comparações com Go, Python ou SQL quando ajudam.
 - **A cada push na `main`**, o GitHub Actions roda os tipos, os testes de unidade, o simulador e os testes no navegador, e só então publica o site.
 - **Ritmo:** 15 a 20 min por era, conferido pelo simulador e ajustado jogando.
+- **Modo de teste a cada versão:** cada era nova ganha o `debug.ts` com o meio e o fim (tirados do simulador), registrado em `src/eras/debug-presets.ts`; o `src/ui/debug.test.ts` falha sem isso. Se a versão trouxer algo novo para testar (uma tela, uma mecânica), o painel ganha o botão correspondente.
 
 ## Pontos em aberto
 

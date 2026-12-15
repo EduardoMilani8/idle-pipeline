@@ -72,7 +72,8 @@ Isso é o padrão **portas e adaptadores** (arquitetura hexagonal): o núcleo de
 
 1. criar `eras/<id>/` com `balance.ts`, `logic.ts`, `theme.ts`, os desenhos e o `index.ts`;
 2. pôr a lógica em `eras/logic-registry.ts` e o módulo em `eras/registry.ts`, **na posição dela na rota**;
-3. pôr os textos em `i18n/pt-BR.ts`.
+3. pôr os textos em `i18n/pt-BR.ts`;
+4. criar `eras/<id>/debug.ts` com o meio e o fim da era para o modo de teste (tirados do simulador) e registrar em `eras/debug-presets.ts`. O `ui/debug.test.ts` falha enquanto uma era não tiver isso (seção 10, "Modo de teste").
 
 O núcleo não muda. O funcionamento das eras (estado, transição, migração) está na seção 16.
 
@@ -188,9 +189,28 @@ O teste `src/sim/pacing.test.ts` roda o mesmo simulador. Se alguém mudar um nú
 - **Peça não comprada:** tracejada (`stroke-dasharray: 4 4`) na cor `#8C877A`. Ao comprar, ela troca para a classe `desenha` e se desenha. Essas peças **não** usam `pathLength="1"`, senão o tracejado "4 4" seria relativo ao comprimento 1 e viraria uma linha cheia.
 - As classes são aplicadas com `class:desenha={condição}`. Assim o Svelte sabe quais classes existem e o CSS do componente continua isolado.
 
-### Painel de desenvolvimento
+### Modo de teste (`?debug`)
 
-Abrindo o jogo com `?debug` no endereço (por exemplo `http://localhost:5173/idle-pipeline/?debug`), aparece um painel para comprar peças e ganhar instruções, e o jogo fica acessível como `window.__game`. Os testes de navegador (Playwright) usam isso para montar estados e tirar prints. Não faz parte do jogo.
+Abrindo o jogo com `?debug` no endereço (por exemplo `http://localhost:5173/idle-pipeline/?debug`), aparece o painel "Modo de teste" (`ui/DebugPanel.svelte`), e o jogo fica acessível como `window.__game` para os testes de navegador. Não faz parte do jogo: tem visual próprio, neutro, igual em todas as eras.
+
+| Seção | O que faz |
+|---|---|
+| Agora | a era, a produção, o saldo, se a saída está pronta e o tempo jogado |
+| Ir para a era | pula para qualquer era, nos dois sentidos. As peças das eras anteriores que faltarem são calculadas a partir do fim de cada uma, então os bônus parecem os de uma partida de verdade |
+| Momento desta era | **Começo** (tudo no 0, à mão, saldo zerado), **Meio** e **Pronto para sair**. Antes, zera as peças e os marcadores da era (todo marcador começa com o id dela, como `cpu.complete`), então as telas de fim aparecem de novo |
+| Saldo | +1 min ou +1 h de produção (à mão: 1 min de cliques a 4 por segundo), ×10 +1 k, zerar |
+| Tempo | velocidade ×1, ×10 ou ×100, e "fora 10 min" ou "fora 3 h", que credita o tempo fora e mostra o relatório (3 h passa do limite de 2 h) |
+| Telas | ver de novo as telas de fim; reduzir animações |
+| Peças desta era | cada peça, com o nível, −, + e máx, sem pagar. As ocultas aparecem marcadas |
+| Jogo | salvar agora; novo jogo do zero (pede confirmação) |
+
+**De onde vêm o meio e o fim.** Cada era tem um `debug.ts` com os níveis no meio e no fim de uma partida do simulador (`npm run sim`), registrado em `eras/debug-presets.ts`. É como um *fixture* de teste em Go ou Python: dados fixos, guardados junto do código. O `ui/debug.test.ts` confere, para **toda** era registrada, que esses níveis existem, que o começo é à mão, que o meio já produz e não terminou, e que o fim completa a era (e deixa a saída pronta, quando ela existe). Assim, uma era nova sem os presets, ou um rebalanceamento que quebre o fim, falha nos testes.
+
+**As ações** ficam em `ui/debug.ts`, como funções puras sobre o estado (`applyEraMoment`, `setUpgradeLevel`, `fillEarlierPieces`…), testáveis sem navegador. Diferente de uma compra, mudar um nível no painel chama `updateProgress` na hora, então marcadores como o do memory wall aparecem sem recarregar a página.
+
+**A velocidade** é um multiplicador no laço do jogo (`Game.timeScale`): cada segundo real vale 10 ou 100 segundos de jogo. Enquanto ela passa de ×1, o tempo que sobra no laço não vira "tempo fora", senão a própria aceleração geraria relatórios.
+
+**Onde ele fica.** Numa tela grande, o painel aberto ganha uma coluna própria à esquerda, e o `Stage` encaixa o desenho no espaço que sobra (`reserveLeft`). Assim ele nunca cobre uma área de clique. A primeira versão ficava por cima do desenho e escondia a pá da Era 0; o teste da rota inteira acusou. Recolhido, vira uma aba pequena embaixo à esquerda. No celular, flutua no topo. Aberto ou recolhido, ele lembra como estava.
 
 ## 11. As animações (etapa 3)
 
