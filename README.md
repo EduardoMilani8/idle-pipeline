@@ -10,9 +10,9 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, já tem o **Computador**, montado numa placa de circuito, e a **Rede local**, a planta baixa de um escritório. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, já tem o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, e o **Datacenter**, uma sala escura cheia de servidores. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
-## Como se joga (v0.6)
+## Como se joga (v0.7)
 
 ### Era 0: Matéria-prima
 
@@ -94,12 +94,28 @@ utilização = 1 − pⁿ   (p: espera do disco; n: programas na memória)
 - **O joelho:** **Computadores** trazem mais pedidos e mais produção, até o servidor passar de uns 80% ocupado. Daí em diante, um computador a mais **diminui** a produção. O **Servidor** move o joelho, e os **Serviços** (arquivos, impressora, e-mail, web…) valem mais, mas pesam mais no servidor. Os cards dizem como ficam o servidor e a satisfação antes de comprar.
 - **A rede também é uma fila:** no barramento e no **hub**, os computadores dividem o mesmo cabo, e os pacotes colidem. O **switch** dá uma porta para cada um, e a fila do cabo some. O **Cabeamento** vai de 10 Mb/s a 10 Gb/s. Com o roteador, a **Internet** (modem discado → ISDN → ADSL → fibra) traz pedidos de fora, que valem mais e enchem a fila.
 - **Na tela:** os pacotes andam pelos cabos e colidem no cabo compartilhado; a fila na frente do servidor cresce e diminui, com o tamanho médio da fórmula; e um ponto anda na curva do tempo de resposta.
-- **Fim, por enquanto:** com o primeiro modem aparece a peça **"?"**; com a fibra e pelo menos 90% dos usuários satisfeitos, **"Em breve: Datacenter"**. A transição "Online" vem na v0.7.
+- **Online:** com a fibra e pelo menos 90% dos usuários satisfeitos, o serviço sai para o mundo. A satisfação vai junto e vira o **SLA** do datacenter: cada tarefa vale ×0,1 ÷ (1 − satisfação), de ×1 (90%) a ×5 (98%).
 
 ```
 produção          = pedidos atendidos × valor × satisfação
 tempo de resposta = tempo de serviço ÷ (1 − utilização)   (a fila M/M/1)
 satisfação        = paciência ÷ (paciência + tempo de resposta)
+```
+
+### Era 6: Datacenter
+
+![A sala escura dos servidores: fileiras de racks com LEDs, quase todos magenta (esperando) e um dourado (a parte sequencial), alguns apagados por falta de energia, e à direita a curva da Lei de Amdahl, com a reta ideal, o teto de 1 ÷ s e o ponto do datacenter encostado nele](docs/media/era-6.png)
+
+- **Tu ligas os cabos:** cada clique no primeiro rack faz uma tarefa. Compra o **Primeiro rack** e os servidores trabalham sozinhos.
+- **A Lei de Amdahl:** se uma parte `s` do trabalho só pode ser feita por um servidor de cada vez, a aceleração nunca passa de 1 ÷ s. Com 5% sequencial, o máximo é 20×, com 100 ou com 100 mil servidores. Mais **Servidores** chegam perto do teto, mas a eficiência cai; a **Paralelização** sobe o teto (de 50% sequencial até 0,02%). A **Geração dos servidores** é a peça sem fim.
+- **Os três limites:** trabalham juntos os servidores comprados, os que a **Energia** liga e os que a **Rede interna** junta, o que for menor. A **Refrigeração** baixa o PUE (a energia total ÷ a dos computadores) e liga mais servidores com a mesma energia. Os cards dizem qual limite segura a compra.
+- **Na tela:** cada rodada do trabalho começa com a parte sequencial, um LED dourado e o resto magenta, esperando, e termina com a paralela, tudo verde-água. Com muitos servidores e uma parte sequencial grande, a sala fica magenta quase o tempo todo. À direita, a curva de Amdahl com a reta ideal, o teto e o ponto do datacenter.
+- **Fim, por enquanto:** com 1.024 servidores juntos aparece a peça **"?"**; com 4.096 juntos e aceleração de pelo menos 2.048×, **"Em breve: IA"**. A transição "Deploy" vem na v0.8.
+
+```
+servidores juntos (N) = o menor entre: comprados, ligados pela energia, juntados pela rede
+aceleração            = 1 ÷ (s + (1 − s) ÷ N)   (Lei de Amdahl)
+produção              = tarefas de um servidor × aceleração × SLA
 ```
 
 ### Em todas as eras
@@ -127,7 +143,7 @@ Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona 
 | Comando | O que faz |
 |---|---|
 | `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as seis aberturas, a rota inteira, mercado, save, relatório, as cinco transições, o fim da Era 5, Ajustes, janelinha, celular e o modo de teste |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as sete aberturas, a rota inteira, mercado, save, relatório, as seis transições, o fim da Era 6, Ajustes, janelinha, celular e o modo de teste |
 | `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
@@ -148,6 +164,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 3. Memória | 2,5 s | 52 s | 17,5 min (meta: 15 a 20) |
 | 4. Computador | 2,5 s | 60 s | 17,3 min (meta: 15 a 20) |
 | 5. Rede local | 2,5 s | 42 s | 17,4 min (meta: 15 a 20) |
+| 6. Datacenter | 2,5 s | 37 s | 17,4 min (meta: 15 a 20) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -176,8 +193,9 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.4: Era 3, Memória**, com o **Tape-out** saindo do Processador. Rubylith na mesa de luz: a hierarquia de memória, os "3 Cs" e o tempo médio de acesso. **Fecha o Ato I.**
 - [x] **v0.5: Era 4, Computador**, com o **Primeiro boot** saindo da Memória. A placa de circuito, a primeira era escura: multiprogramação, a Lei de Wirth e o escalonador. **Abre o Ato II.** E o modo de teste novo.
 - [x] **v0.6: Era 5, Rede local**, com a **Conexão** saindo do Computador. A planta baixa em cianotipia: a fila M/M/1, o joelho perto de 100%, hub × switch e a internet.
-- [ ] **v0.7: Era 6, Datacenter**, com o **Online** saindo da Rede local.
-- [ ] **v0.8 a v0.12:** o resto do Ato II (IA), o Ato III (Cidade, Continente, Planeta) e o Ato IV (Órbita).
+- [x] **v0.7: Era 6, Datacenter**, com o **Online** saindo da Rede local. A sala escura com os LEDs: a Lei de Amdahl, os limites de energia, PUE e rede, e o SLA.
+- [ ] **v0.8: Era 7, IA**, com o **Deploy** saindo do Datacenter. Fecha o Ato II.
+- [ ] **v0.9 a v0.12:** o Ato III (Cidade, Continente, Planeta) e o Ato IV (Órbita).
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 

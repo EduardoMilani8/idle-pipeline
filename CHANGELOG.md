@@ -2,21 +2,20 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
-## [Não lançado]
+## [0.7.0] - 2026-12-15
 
-A v0.7 em construção: o Online e a Era 6, Datacenter (etapas 1 a 4 de 5).
+O Online e a Era 6, Datacenter: a Lei de Amdahl.
 
 ### Novo
 
-- As regras da **Era 6, Datacenter**: a Lei de Amdahl. A aceleração é 1 ÷ (s + (1 − s) ÷ N), e nunca passa de 1 ÷ s; a Paralelização sobe esse teto. Os servidores que trabalham juntos são o menor entre os comprados, os que a energia liga (com o PUE da refrigeração) e os que a rede interna junta.
-- O **Online**, a saída da Rede local: a satisfação vira o SLA, e cada tarefa vale até ×5 no datacenter.
-- O simulador joga a Era 6 (17,4 min), e o modo de teste já tem o meio e o fim dela.
-- A **sala escura dos servidores**, a terceira era escura: os racks com os LEDs (trabalhando, fora da rede ou sem energia), os corredores frios e quentes e a curva da Lei de Amdahl com o ideal, o teto e o ponto do datacenter. Os cards dizem o que a compra faz com a aceleração e qual limite vai segurar.
-
+- **Online:** a saída da Rede local. Com a fibra e pelo menos 90% dos usuários satisfeitos, o serviço sai para o mundo. A satisfação vai junto e vira o **SLA** do datacenter: cada tarefa vale de ×1 (90%) a ×5 (98%). Ao seguir, fecha-se a capa da planta baixa.
+- **Era 6, Datacenter:** a sala escura dos servidores, a terceira era escura, com os LEDs nas cores do "silício sob a lente" do design original. Começa à mão ("tu ligas os cabos": cada clique faz uma tarefa), e o Primeiro rack faz os servidores trabalharem sozinhos.
+- **A Lei de Amdahl:** a aceleração é 1 ÷ (s + (1 − s) ÷ N) e nunca passa de 1 ÷ s. Mais servidores chegam perto do teto, mas a eficiência cai; a Paralelização sobe o teto. Servidores, Paralelização, Geração dos servidores, Energia, Refrigeração e Rede interna.
+- **Os três limites:** trabalham juntos os servidores comprados, os que a energia liga (com o PUE da refrigeração) e os que a rede interna junta, o que for menor. Os cards dizem qual limite segura a compra.
+- O desenho mostra os racks com os LEDs (trabalhando, fora da rede ou sem energia), os corredores frios e quentes e a curva de Amdahl com a reta ideal, o teto e o ponto do datacenter.
 - Animações: cada rodada do trabalho começa com a parte sequencial (um servidor dourado, os outros magenta, esperando) e termina com a paralela (todos verde-água), na proporção da conta.
-
-- A tela do **Online**: a satisfação dos usuários e o SLA no datacenter. Ao seguir, fecha-se a capa da planta baixa.
 - **Fim da Era 6:** com 1.024 servidores juntos aparece o "?"; com 4.096 juntos e aceleração de pelo menos 2.048×, "Em breve: IA".
+- O simulador joga a Era 6 (17,4 min), e o modo de teste tem o botão dela, com o meio e o fim.
 
 ### Mudou
 
