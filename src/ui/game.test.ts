@@ -8,6 +8,7 @@ import { ERA_LOGICS } from '../eras/logic-registry';
 import { CPU } from '../eras/cpu/logic';
 import { MATERIA } from '../eras/materia/logic';
 import { MEMORIA } from '../eras/memoria/logic';
+import { COMPUTADOR_DEBUG } from '../eras/computador/debug';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
@@ -173,7 +174,23 @@ describe('Game: from one era to the next', () => {
     expect(average).toBeCloseTo(1.27, 2);
     expect(game.state.results.cpu).toMatchObject({ widthBits: 64 }); // the processor stays too
     expect(game.stats).toMatchObject({ bootBonus: (1.5 / average) ** 2 });
-    expect(game.advance()).toBe(false); // Era 5 is not built yet
+    expect(game.advance()).toBe(false); // the compiler is not installed yet
+  });
+
+  it('goes on to the local network era with the connection, and keeps the computer', () => {
+    const state = createInitialState(0, 'computador');
+    // the end of Era 4: the compiler, the CPU busy, an SSD
+    state.levels = { ...COMPUTADOR_DEBUG.end };
+    state.results = { cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 }, memoria: { averageCycles: 1.27 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advanceReady).toBe(true);
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('rede');
+    expect(game.manual).toBe(true); // "tu és o pacote"
+    expect(game.state.results.computador).toEqual({ waitShare: 0.15 });
+    expect(game.state.results.memoria).toEqual({ averageCycles: 1.27 }); // the memory stays too
+    expect(game.stats).toMatchObject({ connectionBonus: 0.85 / 0.6 });
+    expect(game.advance()).toBe(false); // Era 6 is not built yet
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {

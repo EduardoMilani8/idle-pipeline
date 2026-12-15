@@ -241,6 +241,14 @@ export const ptBR = {
     note: 'perto de 100%, a fila explode',
     noNetwork: 'sem cabo: cada pedido vai a pé',
     titleBlock: ['PLANTA BAIXA · ESCRITÓRIO', 'rede local · Era 5', 'esc. 1:100', 'folha 5/11'],
+    // The end of Era 5 in v0.6: Era 6 (Datacenter) is not built yet.
+    teaser: {
+      effect: 'o mundo inteiro quer entrar…',
+      title: 'Em breve: Datacenter',
+      body: 'A fibra liga o escritório ao mundo, e o servidor ainda dá conta: mais de 90% dos usuários esperam a resposta. Mas um servidor só tem um limite, e o mundo não tem: cada vez mais gente quer entrar ao mesmo tempo. Falta trocar o servidor por um prédio cheio deles, com energia e refrigeração para todos: um datacenter.',
+      previewCaption: 'um servidor só não dá conta',
+      previewAria: 'Fileiras de racks de servidores num prédio, com o ar frio passando entre elas',
+    },
     hint: ['tu és o pacote:', 'clica no servidor ↑'],
     clickAria: (gain: string) => `Levar um pedido até o servidor: +${gain} ${gain === '1' ? 'pacote' : 'pacotes'}`,
     needsRouter: 'precisa do roteador',
@@ -610,6 +618,18 @@ export const ptBR = {
       confirm: 'Seguir para o Computador',
       cover: 'mesa de luz',
       previewCaption: (cycles: string) => `memória · ${cycles}`,
+    },
+    computador: {
+      name: 'Conexão',
+      effect: 'o computador vira o servidor do escritório',
+      body: 'O compilador roda e a CPU quase não para. Mas cada computador ainda é uma ilha. É hora de ligar as máquinas umas nas outras: o teu computador vai para a sala do servidor, e as outras mesas mandam pedidos para ele por um cabo.',
+      disk: (name: string, pct: string) => `disco: ${name}, esperando ${pct} do tempo`,
+      cpu: (pct: string) => `CPU ocupada ${pct} do tempo`,
+      bonus: (multiplier: string) => `na Rede local: servidor ×${multiplier}`,
+      later: 'Ficar mais um pouco vale a pena: quanto menos o disco faz esperar, mais rápido o servidor do escritório. Com um SSD, ×1,42.',
+      confirm: 'Seguir para a Rede local',
+      cover: 'placa de circuito',
+      previewCaption: (disk: string) => `servidor · ${disk}`,
     },
   },
 

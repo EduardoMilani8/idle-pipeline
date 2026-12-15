@@ -1,10 +1,12 @@
 // The local network era as the UI sees it: rules + theme + drawing + texts.
 import { formatNumber } from '../../core/format';
+import { getLevel } from '../../core/state';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
 import { describeUpgrade } from './describe';
 import { REDE_LAYOUT } from './layout';
-import { redeLogic } from './logic';
+import { REDE, redeLogic } from './logic';
+import DatacenterTeaser from './DatacenterTeaser.svelte';
 import MiniRede from './MiniRede.svelte';
 import RedeDatasheet from './RedeDatasheet.svelte';
 import RedeDrawing from './RedeDrawing.svelte';
@@ -37,4 +39,15 @@ export const redeEra: EraModule<RedeStats> = {
   MiniView: MiniRede,
   Datasheet: RedeDatasheet,
   describeUpgrade,
+  // Era 6 is not built yet: the "?" card with the first modem, then
+  // "Em breve: Datacenter" with fiber and the users satisfied (the era's end).
+  teaser: {
+    isTeased: (state) => getLevel(state, REDE.internet) > 0,
+    name: t.teaser.name,
+    effect: t.rede.teaser.effect,
+    aria: t.teaser.aria,
+    title: t.rede.teaser.title,
+    body: t.rede.teaser.body,
+    Preview: DatacenterTeaser,
+  },
 };

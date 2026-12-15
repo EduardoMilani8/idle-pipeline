@@ -22,19 +22,20 @@ test('the test panel: jump to an era, put it at its start or end, set pieces, ti
   expect(Object.keys(saved.results).sort()).toEqual(['cpu', 'materia', 'memoria', 'transistor']);
 
   // The last era's end: "Em breve", and again after "Ver de novo as telas de fim".
+  await panel.getByRole('button', { name: '5 Rede local' }).click();
   await panel.getByRole('button', { name: 'Pronto para sair' }).click();
-  const soon = page.getByRole('dialog', { name: 'Em breve: Rede local' });
+  const soon = page.getByRole('dialog', { name: 'Em breve: Datacenter' });
   await expect(soon).toBeVisible();
   await soon.getByRole('button', { name: 'Continuar' }).click();
   await panel.getByRole('button', { name: 'Ver de novo as telas de fim' }).click();
   await expect(soon).toBeVisible();
   await soon.getByRole('button', { name: 'Continuar' }).click();
 
-  // The start: by hand again; one level of the monitor and the commands run.
+  // The start: by hand again; one level of the cable and the network runs.
   await panel.getByRole('button', { name: 'Começo (à mão)' }).click();
-  await expect(page.getByText('tu és o usuário:')).toBeVisible();
-  await panel.getByRole('button', { name: 'Monitor de lote: um nível a mais' }).click();
-  await expect(page.getByText(/^comandos · .+ por segundo$/)).toBeVisible();
+  await expect(page.getByText('tu és o pacote:')).toBeVisible();
+  await panel.getByRole('button', { name: 'Cabo coaxial: um nível a mais' }).click();
+  await expect(page.getByText(/^pacotes · .+ por segundo$/)).toBeVisible();
 
   // Time away: the printed report, capped at 2 hours.
   await panel.getByRole('button', { name: 'Fora 3 h' }).click();
