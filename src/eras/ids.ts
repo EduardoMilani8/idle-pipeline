@@ -8,4 +8,5 @@ export const ERA_IDS = {
   memoria: 'memoria',
   computador: 'computador',
   rede: 'rede',
+  datacenter: 'datacenter',
 } as const;

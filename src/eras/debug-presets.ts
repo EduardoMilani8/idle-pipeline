@@ -5,6 +5,7 @@
 // until it does.
 import { COMPUTADOR_DEBUG } from './computador/debug';
 import { CPU_DEBUG } from './cpu/debug';
+import { DATACENTER_DEBUG } from './datacenter/debug';
 import { ERA_IDS } from './ids';
 import { MATERIA_DEBUG } from './materia/debug';
 import { MEMORIA_DEBUG } from './memoria/debug';
@@ -25,4 +26,5 @@ export const ERA_DEBUG_PRESETS: Record<string, EraDebugPresets> = {
   [ERA_IDS.memoria]: MEMORIA_DEBUG,
   [ERA_IDS.computador]: COMPUTADOR_DEBUG,
   [ERA_IDS.rede]: REDE_DEBUG,
+  [ERA_IDS.datacenter]: DATACENTER_DEBUG,
 };
