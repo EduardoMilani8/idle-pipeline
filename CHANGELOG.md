@@ -2,21 +2,20 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
-## [Não lançado]
+## [0.6.0] - 2026-12-15
 
-A v0.6 em construção: a Conexão e a Era 5, Rede local (etapas 1 a 4 de 5).
+A Conexão e a Era 5, Rede local: o escritório e a fila.
 
 ### Novo
 
-- As regras da **Era 5, Rede local**: a fila M/M/1. O tempo de resposta é o tempo de serviço ÷ (1 − utilização), então perto de 100% a fila explode, e um computador a mais pode diminuir a produção. Cabo coaxial, Computadores, Servidor, Concentrador (hub, switch, roteador), Cabeamento, Serviços e Internet.
-- A **Conexão**, a saída do Computador: o disco vai junto e vira a capacidade do servidor no escritório (SSD ×1,42).
-- O simulador joga a Era 5 (17,4 min), e o modo de teste já tem o meio e o fim dela.
-- A **planta baixa em cianotipia**, a segunda era escura: a sala de trabalho com os computadores, os cabos até o concentrador, a sala do servidor com a fila na frente dele, o modem na porta, a curva do tempo de resposta com o ponto do servidor e o carimbo da planta. Os cards do mercado dizem como ficam o servidor e a satisfação depois da compra.
-
-- Animações: os pacotes andam pelos cabos, colidem no cabo compartilhado, e a fila cresce e diminui de um em um, com a média da fórmula.
-
-- A tela da **Conexão**: o disco que vai junto e o bônus do servidor. Ao seguir, fecha-se a capa da placa de circuito.
-- **Fim da Era 5:** com o primeiro modem aparece o "?"; com a fibra e a satisfação de pelo menos 90%, "Em breve: Datacenter".
+- **Conexão:** a saída do Computador. Quando o compilador roda e a CPU fica ocupada pelo menos 90% do tempo, o computador vai para o escritório como servidor. O disco vai junto e vira a capacidade do servidor: ×1 com HD, ×1,42 com SSD. Ao seguir, fecha-se a capa da placa de circuito.
+- **Era 5, Rede local:** a planta baixa de um escritório em cianotipia, a segunda era escura. Começa à mão ("tu és o pacote": cada clique leva um pedido até o servidor), e o Cabo coaxial faz a rede andar sozinha.
+- **A fila M/M/1:** o tempo de resposta é o tempo de serviço ÷ (1 − utilização), então perto de 100% a fila explode, e passando do joelho um computador a mais diminui a produção. Computadores, Servidor, Concentrador (hub, switch, roteador), Cabeamento, Serviços e Internet.
+- **A rede também é uma fila:** no barramento e no hub, os computadores dividem o cabo e os pacotes colidem; o switch dá uma porta para cada um.
+- O desenho mostra as mesas, os cabos até o concentrador, o servidor com a fila na frente dele, o modem na porta, a curva do tempo de resposta com o ponto do servidor e o carimbo da planta. Os cards dizem como ficam o servidor e a satisfação antes de comprar.
+- Animações: os pacotes andam pelos cabos e colidem no cabo compartilhado, e a fila cresce e diminui de um em um, com a média da fórmula.
+- **Fim da Era 5:** com o primeiro modem aparece o "?"; com a fibra e pelo menos 90% dos usuários satisfeitos, "Em breve: Datacenter".
+- O simulador joga a Era 5 (17,4 min), e o modo de teste tem o botão dela, com o meio e o fim.
 
 ### Mudou
 

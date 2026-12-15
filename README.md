@@ -10,9 +10,9 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, começou com o **Computador**, montado numa placa de circuito. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, já tem o **Computador**, montado numa placa de circuito, e a **Rede local**, a planta baixa de um escritório. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
-## Como se joga (v0.5)
+## Como se joga (v0.6)
 
 ### Era 0: Matéria-prima
 
@@ -78,11 +78,28 @@ tempo médio = L1 + erros × (L2 + erros × (L3 + erros × RAM))
 - **Multiprogramação:** enquanto um programa espera o disco, outro usa a CPU. Com `n` programas na memória, cada um esperando o disco uma parte `p` do tempo, a CPU fica ocupada 1 − pⁿ. O **Sistema operacional** deixa rodar mais programas (1 → 2 → 4 → 8, com memória virtual), mas só cabem os que a **RAM** comporta. O **Armazenamento** (fita → disquete → HD → SSD) diminui a espera, e a **Placa de vídeo** tira trabalho da CPU.
 - **Lei de Wirth:** cada **Programa** novo vale mais, mas é maior. Às vezes, instalar um faz caber menos na RAM, e a utilização cai até comprares mais memória. Os cards dizem quantos vão caber depois da compra.
 - **O escalonador na tela:** o terminal mostra, instante por instante, cada programa rodando, pronto ou esperando o disco.
-- **Fim, por enquanto:** com o compilador instalado aparece a peça **"?"**; com a CPU ocupada pelo menos 90% do tempo, **"Em breve: Rede local"**. A transição "Conexão" vem na v0.6.
+- **Conexão:** com o compilador instalado e a CPU ocupada pelo menos 90% do tempo, o computador vai para o escritório como servidor. O disco vai junto: no servidor, a capacidade fica ×(1 − p) ÷ 0,6. Com HD, ×1; com SSD, ×1,42.
 
 ```
 produção   = velocidade × valor dos programas × utilização da CPU
 utilização = 1 − pⁿ   (p: espera do disco; n: programas na memória)
+```
+
+### Era 5: Rede local
+
+![A planta baixa de um escritório em cianotipia: a sala de trabalho com os computadores nas mesas e os cabos até o switch, a sala do servidor com a fila de pedidos na frente do rack, e à direita a curva do tempo de resposta pela utilização do servidor, com um ponto onde ele está](docs/media/era-5.png)
+
+- **Tu és o pacote:** ainda não há cabo, então cada clique leva um pedido até o servidor. Compra o **Cabo coaxial** e a rede anda sozinha.
+- **A fila:** os computadores mandam pedidos para um servidor só, que atende um de cada vez. O tempo de resposta é o tempo de serviço dividido por (1 − utilização): com o servidor 50% ocupado, o dobro; com 90%, dez vezes. Os usuários que esperam demais desistem (a satisfação cai).
+- **O joelho:** **Computadores** trazem mais pedidos e mais produção, até o servidor passar de uns 80% ocupado. Daí em diante, um computador a mais **diminui** a produção. O **Servidor** move o joelho, e os **Serviços** (arquivos, impressora, e-mail, web…) valem mais, mas pesam mais no servidor. Os cards dizem como ficam o servidor e a satisfação antes de comprar.
+- **A rede também é uma fila:** no barramento e no **hub**, os computadores dividem o mesmo cabo, e os pacotes colidem. O **switch** dá uma porta para cada um, e a fila do cabo some. O **Cabeamento** vai de 10 Mb/s a 10 Gb/s. Com o roteador, a **Internet** (modem discado → ISDN → ADSL → fibra) traz pedidos de fora, que valem mais e enchem a fila.
+- **Na tela:** os pacotes andam pelos cabos e colidem no cabo compartilhado; a fila na frente do servidor cresce e diminui, com o tamanho médio da fórmula; e um ponto anda na curva do tempo de resposta.
+- **Fim, por enquanto:** com o primeiro modem aparece a peça **"?"**; com a fibra e pelo menos 90% dos usuários satisfeitos, **"Em breve: Datacenter"**. A transição "Online" vem na v0.7.
+
+```
+produção          = pedidos atendidos × valor × satisfação
+tempo de resposta = tempo de serviço ÷ (1 − utilização)   (a fila M/M/1)
+satisfação        = paciência ÷ (paciência + tempo de resposta)
 ```
 
 ### Em todas as eras
@@ -110,7 +127,7 @@ Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona 
 | Comando | O que faz |
 |---|---|
 | `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as cinco aberturas, a rota inteira, mercado, save, relatório, as quatro transições, o fim da Era 4, Ajustes, janelinha, celular e o modo de teste |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as seis aberturas, a rota inteira, mercado, save, relatório, as cinco transições, o fim da Era 5, Ajustes, janelinha, celular e o modo de teste |
 | `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
@@ -130,6 +147,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 2. Processador | 2,5 s | 72 s | 19,2 min (meta: 17 a 23) |
 | 3. Memória | 2,5 s | 52 s | 17,5 min (meta: 15 a 20) |
 | 4. Computador | 2,5 s | 60 s | 17,3 min (meta: 15 a 20) |
+| 5. Rede local | 2,5 s | 42 s | 17,4 min (meta: 15 a 20) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -157,8 +175,9 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.3: Era 1, Transistor.** A sala amarela: a fotolitografia, as máscaras do transistor à ULA, o rendimento, a sala limpa, a Lei de Moore e a transição **Circuito integrado**.
 - [x] **v0.4: Era 3, Memória**, com o **Tape-out** saindo do Processador. Rubylith na mesa de luz: a hierarquia de memória, os "3 Cs" e o tempo médio de acesso. **Fecha o Ato I.**
 - [x] **v0.5: Era 4, Computador**, com o **Primeiro boot** saindo da Memória. A placa de circuito, a primeira era escura: multiprogramação, a Lei de Wirth e o escalonador. **Abre o Ato II.** E o modo de teste novo.
-- [ ] **v0.6: Era 5, Rede local**, com a **Conexão** saindo do Computador.
-- [ ] **v0.7 a v0.12:** o resto do Ato II (Datacenter, IA), o Ato III (Cidade, Continente, Planeta) e o Ato IV (Órbita).
+- [x] **v0.6: Era 5, Rede local**, com a **Conexão** saindo do Computador. A planta baixa em cianotipia: a fila M/M/1, o joelho perto de 100%, hub × switch e a internet.
+- [ ] **v0.7: Era 6, Datacenter**, com o **Online** saindo da Rede local.
+- [ ] **v0.8 a v0.12:** o resto do Ato II (IA), o Ato III (Cidade, Continente, Planeta) e o Ato IV (Órbita).
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 
