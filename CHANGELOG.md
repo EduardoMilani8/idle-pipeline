@@ -4,7 +4,7 @@ O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de d
 
 ## [Não lançado]
 
-A v0.6 em construção: a Conexão e a Era 5, Rede local (etapas 1 a 3 de 5).
+A v0.6 em construção: a Conexão e a Era 5, Rede local (etapas 1 a 4 de 5).
 
 ### Novo
 
@@ -15,10 +15,13 @@ A v0.6 em construção: a Conexão e a Era 5, Rede local (etapas 1 a 3 de 5).
 
 - Animações: os pacotes andam pelos cabos, colidem no cabo compartilhado, e a fila cresce e diminui de um em um, com a média da fórmula.
 
-### Ainda falta
+- A tela da **Conexão**: o disco que vai junto e o bônus do servidor. Ao seguir, fecha-se a capa da placa de circuito.
+- **Fim da Era 5:** com o primeiro modem aparece o "?"; com a fibra e a satisfação de pelo menos 90%, "Em breve: Datacenter".
 
-- O card da Conexão no fim do Computador: por enquanto, a Era 5 só é alcançada pelo modo de teste.
-- O fim da Era 5 ("Em breve: Datacenter").
+### Mudou
+
+- O Computador não mostra mais "Em breve: Rede local": a Conexão ocupa o lugar dele. O "?" do compilador continua como aviso.
+- Os textos do card de saída concordam com o gênero do nome ("Conexão · pronta!", "Ver a Conexão").
 
 ## [0.5.0] - 2026-12-15
 

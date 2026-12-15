@@ -783,6 +783,20 @@ A segunda era escura: linhas brancas sobre o azul da cianotipia, o processo das 
 
 **Paleta** (`rede/theme.ts`): fundo `#1B4C82`, linhas e texto `#F4F7FB` (8,1:1 no fundo, 6,6:1 nos diálogos), texto secundário `#C3D3E8` (5,7:1 e 4,7:1). O âmbar dos pacotes e o coral da fila cheia são só de desenho. O tema escuro da Era 4 já cobria o mercado, os Ajustes, o datasheet e o relatório, então a Era 5 não precisou de nenhuma mudança nessas telas. A auditoria de acessibilidade deu zero problemas em todas elas, no computador e no celular.
 
+### A saída do Computador e o fim da Era 5 (etapa 4)
+
+**A tela da Conexão.** O Computador ganhou uma `transitionView`, com as mesmas regras das saídas anteriores: o "?" do compilador continua como aviso até a saída ficar pronta, e daí o card **"Conexão · pronta!"** toma o lugar dele. "Em breve: Rede local" não aparece mais. A tela mostra o disco que vai junto e quanto ele faz esperar, a CPU ocupada e o bônus do servidor na Rede local (`×(1 − p) ÷ 0,6`). A prévia (`computador/ConnectionPreview.svelte`) reaproveita o desenho do "Em breve: Rede local" (dois computadores e o disquete levado à mão), com o disco embaixo. Ao seguir, fecha-se a capa da placa de circuito ("Computador · Era 4 completa"), a primeira capa de uma era escura, e a planta baixa começa à mão.
+
+**Gênero do nome.** "Conexão" é feminino, e os textos do card diziam "pronto!" e "Ver o Conexão". A `transitionView` ganhou o campo opcional `feminine`, e os textos viraram funções: `ready(feminine)` dá "pronta!", `open(name, feminine)` dá "Ver a Conexão". É o mesmo problema de i18n que aparece em qualquer sistema com textos montados a partir de pedaços: a concordância depende da palavra, não só da posição dela na frase.
+
+**O fim da Era 5.** A Era 6 ainda não existe, então a Era 5 termina como o Computador terminava na v0.5:
+- o "?" aparece com o primeiro modem ("o mundo inteiro quer entrar…");
+- "Em breve: Datacenter" aparece com a fibra e pelo menos 90% dos usuários satisfeitos (o marcador `rede.complete`).
+
+A prévia (`rede/DatacenterTeaser.svelte`) é mais uma folha da planta: um salão com três fileiras de racks e o ar frio passando entre elas.
+
+**Testes:** `game.test.ts` faz a passagem Computador → Rede local e confere o bônus do SSD. No navegador, o teste do fim do Computador virou o teste da Conexão. Também entrou um teste para o fim da Era 5, e a rota inteira agora vai do zero até o escritório, passando pelas cinco transições. O teste do modo de teste passou a usar o fim da Era 5 para a tela "Em breve".
+
 ### Balanceamento
 
 Os custos saíram de uma busca automática (sorteio e depois ajuste fino), com regras de formato: o modem perto do último terço da era, o switch antes da metade, o hub e os 100 Mb/s cedo, e a sala cheia de computadores no fim.

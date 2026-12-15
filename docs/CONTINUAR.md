@@ -14,7 +14,7 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
   1. ✅ regras da Conexão e da Era 5 (a fila M/M/1), o simulador (17,4 min) e o meio e o fim da Era 5 para o modo de teste;
   2. ✅ a tela da planta baixa em cianotipia e a Era 5 entrando no jogo;
   3. ✅ as animações (os pacotes, as colisões e a fila);
-  4. a transição Conexão e o fim da Era 5 ("Em breve: Datacenter");
+  4. ✅ a transição Conexão e o fim da Era 5 ("Em breve: Datacenter");
   5. revisão geral, documentação e versão 0.6.0.
 
 ## Preparar a máquina
@@ -94,16 +94,17 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Lei de Wirth:** cada programa novo é maior. O card diz quantos vão caber depois da compra, e às vezes cabe menos; mais RAM traz de volta.
 - [ ] **Animações:** no terminal, a marca "rodando" passa de um programa para outro; os outros ficam "prontos" ou esperando o disco. A CPU acende quando roda algo. O disco gira.
 - [ ] **Bônus do Primeiro boot:** o datasheet mostra "bônus da memória (Era 3)", e a CPU no soquete diz o tempo médio que veio da Memória.
-- [ ] **Fim:** com o compilador aparece o "?" ("cada computador é uma ilha…"). Com o compilador e a CPU ocupada pelo menos 90% do tempo, aparece **"Em breve: Rede local"**, uma vez só.
+- [ ] **Conexão:** com o compilador aparece o "?" ("cada computador é uma ilha…"). Com a CPU ocupada pelo menos 90% do tempo, o "?" dá lugar ao card **"Conexão · pronta!"**. A tela mostra o disco e o bônus do servidor na Rede local (×1,42 com SSD); "Seguir para a Rede local" fecha a capa da placa de circuito.
 
-**Era 5, Rede local (em construção: só pelo botão 5 do modo de teste)**
+**Era 5, Rede local**
 - [ ] **Abertura:** "tu és o pacote". Cada clique no servidor leva um pedido. 10 cliques compram o Cabo coaxial, e o servidor fica 50% ocupado.
 - [ ] **O joelho:** os cards dos Computadores e dos Serviços dizem como fica o servidor e a satisfação depois da compra. Perto de 90%, a satisfação despenca, e a fila na frente do servidor cresce (e fica coral).
 - [ ] **Hub e switch:** com o hub, o cabo compartilhado enche e trava a compra de computadores; o switch libera.
 - [ ] **A curva:** o ponto anda na curva do tempo de resposta conforme o servidor fica mais ou menos ocupado.
 - [ ] **Internet:** só com o roteador; o modem aparece na porta.
 - [ ] **Animações:** os pacotes andam pelos cabos até o servidor; no hub, alguns colidem (✕ coral). A fila cresce e diminui de um em um, e o rack acende quando atende. O clique leva um pacote em arco.
-- [ ] **Ainda não tem:** o card da Conexão no fim do Computador e o fim da Era 5. Vêm na etapa 4.
+- [ ] **Bônus da Conexão:** o datasheet mostra "bônus do computador (Era 4)".
+- [ ] **Fim:** com o primeiro modem aparece o "?" ("o mundo inteiro quer entrar…"). Com a fibra e a satisfação de pelo menos 90%, aparece **"Em breve: Datacenter"**, uma vez só.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.
