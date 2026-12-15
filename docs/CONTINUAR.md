@@ -6,15 +6,10 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (15 de dezembro de 2026)
 
-- **v0.4.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **O Ato I está completo:** Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória, que termina em "Em breve: Computador".
-- **Testes de 14/12:** o Eduardo testou as eras novas e gostou. As releases `v0.2.0`, `v0.3.0` e `v0.4.0` ainda não foram criadas no GitHub (comandos abaixo).
-- **v0.5 (Primeiro boot e Era 4, Computador) em construção**, com o design aprovado em 14/12 (ARQUITETURA, seção 22). Etapas:
-  1. ✅ regras do Primeiro boot e da Era 4, e o simulador (17,3 min);
-  2. ✅ a tela da placa de circuito, o tema escuro nas telas do jogo e a Era 4 entrando no jogo;
-  3. ✅ as animações (os programas se revezando entre a CPU e o disco);
-  4. ✅ a transição Primeiro boot e o fim da Era 4 ("Em breve: Rede local");
-  5. testes, documentação e versão 0.5.0.
-- A rota inteira já está no jogo: a Memória termina no **Primeiro boot**, e a Era 4 em **"Em breve: Rede local"**. Falta a etapa 5.
+- **v0.5.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **O Ato I está completo e o Ato II começou:** Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador, que termina em "Em breve: Rede local".
+- **A v0.5** trouxe o Primeiro boot, a Era 4 (a placa de circuito, a primeira era escura, com a multiprogramação e a Lei de Wirth) e o **modo de teste** novo (`?debug`), com o design aprovado em 14/12 (ARQUITETURA, seções 10 e 22).
+- **Testes:** o Eduardo testou as eras até a v0.4 e a Era 4 em 14/12 e gostou. Falta testar o Primeiro boot, o fim da Era 4 e o modo de teste (lista abaixo).
+- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.5.0` saem do teu computador (comandos abaixo).
 
 ## Preparar a máquina
 
@@ -101,7 +96,7 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Janelinha e celular** em cada era.
 - [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0, ~17,5 para a Era 1, ~17,5 para a Era 3 e ~17,3 para a Era 4. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
 
-## Criar as releases v0.2.0, v0.3.0 e v0.4.0
+## Criar as releases v0.2.0 a v0.5.0
 
 O envio de tags não funciona a partir das sessões do Claude na nuvem, e as releases precisam apontar para commits antigos, então as tags saem do teu computador. Dentro da pasta do projeto, com a `main` atualizada (`git pull`):
 
@@ -118,18 +113,20 @@ git tag -a v0.4.0 "$(git log --format=%h -1 --grep='chore: release 0.4.0')" -m "
 ```
 
 ```bash
-git push origin v0.2.0 v0.3.0 v0.4.0
+git tag -a v0.5.0 "$(git log --format=%h -1 --grep='chore: release 0.5.0')" -m "v0.5.0: Era 4, Computador"
 ```
 
-O `3ad183d` é o último commit da v0.2, o `74e0442` o último da v0.3, e o último da v0.4 é o commit "chore: release 0.4.0" (o terceiro comando acha ele pela mensagem).
+```bash
+git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0
+```
 
-Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor` ou `v0.4.0: Era 3, Memória`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
+O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O último da v0.4 e o da v0.5 são os commits "chore: release 0.4.0" e "chore: release 0.5.0" (`0384e7d`); os comandos acham eles pela mensagem.
 
-## Próximo: etapa 5 da v0.5, depois a v0.6 (Era 5, Rede local)
+Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória` ou `v0.5.0: Era 4, Computador`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
 
-**Etapa 5, o fechamento da v0.5:** uma revisão geral do jogo do zero até o Computador; README (a seção da Era 4 com um print da placa, o Primeiro boot e o roteiro); CHANGELOG com a 0.5.0 no lugar de "Não lançado"; a ROTA marcando a Era 4 como feita; a versão 0.5.0 e os comandos da tag.
+## Próximo: v0.6, Era 5, Rede local
 
-**Depois, a v0.6:** a Era 5, Rede local, e a transição **"Conexão"**, que tira a Era 4 do "Em breve: Rede local". Antes de programar, uma conversa de design. O que já está decidido na [rota](design/ROTA.md):
+**A v0.6:** a Era 5, Rede local, e a transição **"Conexão"**, que tira a Era 4 do "Em breve: Rede local". Antes de programar, uma conversa de design. O que já está decidido na [rota](design/ROTA.md):
 
 - **Escala:** 10 m, um escritório. **Começo à mão:** "tu és o pacote" (cada clique leva um pacote).
 - **O que se constrói:** cabos, hub → switch → roteador, servidor, modem discado → banda larga.
