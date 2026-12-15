@@ -6,16 +6,10 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (15 de dezembro de 2026)
 
-- **No ar** em https://eduardomilani8.github.io/idle-pipeline/: a v0.5.0 mais as etapas 1 a 4 da v0.6. A rota inteira: Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador → "Conexão" → Era 5, Rede local, que termina em "Em breve: Datacenter".
-- **A v0.5** trouxe o Primeiro boot, a Era 4 (a placa de circuito, a primeira era escura, com a multiprogramação e a Lei de Wirth) e o **modo de teste** novo (`?debug`), com o design aprovado em 14/12 (ARQUITETURA, seções 10 e 22).
-- **Pausa em 15/12, para testes:** o Eduardo vai testar a Conexão e a Era 5 (lista abaixo, com o modo de teste). Na volta, a v0.6 segue pela **etapa 5** (revisão geral, README, CHANGELOG 0.6.0, ROTA e versão).
-- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.5.0` saem do teu computador (comandos abaixo).
-- **v0.6 (a Conexão e a Era 5, Rede local) em construção**, com o design aprovado em 15/12 (ARQUITETURA, seção 23). Etapas:
-  1. ✅ regras da Conexão e da Era 5 (a fila M/M/1), o simulador (17,4 min) e o meio e o fim da Era 5 para o modo de teste;
-  2. ✅ a tela da planta baixa em cianotipia e a Era 5 entrando no jogo;
-  3. ✅ as animações (os pacotes, as colisões e a fila);
-  4. ✅ a transição Conexão e o fim da Era 5 ("Em breve: Datacenter");
-  5. revisão geral, documentação e versão 0.6.0.
+- **v0.6.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota inteira: Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador → "Conexão" → Era 5, Rede local, que termina em "Em breve: Datacenter".
+- **A v0.6** trouxe a Conexão e a Era 5 (a planta baixa em cianotipia, com a fila M/M/1, o joelho perto de 100% e hub × switch), com o design aprovado em 15/12 (ARQUITETURA, seção 23). A v0.5 trouxe o Primeiro boot, a Era 4 e o **modo de teste** (`?debug`, seções 10 e 22).
+- **Testes:** falta o Eduardo testar a Conexão e a Era 5 (lista abaixo; o modo de teste ajuda).
+- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.6.0` saem do teu computador (comandos abaixo).
 
 ## Preparar a máquina
 
@@ -112,7 +106,7 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Janelinha e celular** em cada era.
 - [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0, ~17,5 para a Era 1, ~17,5 para a Era 3 e ~17,3 para a Era 4. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
 
-## Criar as releases v0.2.0 a v0.5.0
+## Criar as releases v0.2.0 a v0.6.0
 
 O envio de tags não funciona a partir das sessões do Claude na nuvem, e as releases precisam apontar para commits antigos, então as tags saem do teu computador. Dentro da pasta do projeto, com a `main` atualizada (`git pull`):
 
@@ -133,27 +127,32 @@ git tag -a v0.5.0 "$(git log --format=%h -1 --grep='chore: release 0.5.0')" -m "
 ```
 
 ```bash
-git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0
+git tag -a v0.6.0 "$(git log --format=%h -1 --grep='chore: release 0.6.0')" -m "v0.6.0: Era 5, Rede local"
 ```
 
-O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O último da v0.4 e o da v0.5 são os commits "chore: release 0.4.0" e "chore: release 0.5.0" (`0384e7d`); os comandos acham eles pela mensagem.
+```bash
+git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0
+```
 
-Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória` ou `v0.5.0: Era 4, Computador`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
+O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O último de cada versão seguinte é o commit "chore: release 0.X.0" dela (o da 0.6.0 é o `98e40e7`); os comandos acham eles pela mensagem.
 
-## Próximo: v0.6, Era 5, Rede local
+Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador` ou `v0.6.0: Era 5, Rede local`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
 
-**A v0.6:** a Era 5, Rede local, e a transição **"Conexão"**, que tira a Era 4 do "Em breve: Rede local". Antes de programar, uma conversa de design. O que já está decidido na [rota](design/ROTA.md):
+## Próximo: v0.7, Era 6, Datacenter
 
-- **Escala:** 10 m, um escritório. **Começo à mão:** "tu és o pacote" (cada clique leva um pacote).
-- **O que se constrói:** cabos, hub → switch → roteador, servidor, modem discado → banda larga.
-- **Conceitos:** pacotes, largura de banda × latência, TCP/IP.
-- **Gargalo:** gente demais acessando um servidor de escritório. **Transição:** "Online", para a Era 6, Datacenter.
+**A v0.7:** a Era 6, Datacenter, e a transição **"Online"**, que tira a Era 5 do "Em breve: Datacenter". Antes de programar, uma conversa de design. O que já está decidido na [rota](design/ROTA.md):
+
+- **Escala:** 100 m, um prédio. **Começo à mão:** "tu ligas os cabos".
+- **O que se constrói:** racks, virtualização, rede interna, refrigeração, energia.
+- **Conceitos:** Lei de Amdahl, calor, eficiência de energia (PUE).
+- **Visual:** a sala escura com LEDs, nas cores de silício "sob a lente" do design original (a terceira era escura).
+- **Gargalo:** um treino de IA precisa de milhares de máquinas trabalhando juntas. **Transição:** "Deploy", para a Era 7, IA.
 
 Perguntas para essa conversa:
 
-1. **A mecânica:** Era 0 é um mínimo, Era 1 um tamanho ótimo, Era 2 o memory wall, Era 3 uma soma (o tempo médio) e Era 4 uma curva que satura (1 − pⁿ). O que faz a Era 5 jogar diferente? Por exemplo, largura de banda × latência, ou colisões num hub.
-2. **A Conexão:** o que a Era 4 entrega à Era 5 (a utilização? a velocidade?) e quando ela fica pronta.
-3. **O visual:** a planta do escritório, no traço técnico do Ato II.
+1. **A mecânica:** Era 0 é um mínimo, Era 1 um tamanho ótimo, Era 2 o memory wall, Era 3 uma soma, Era 4 uma curva que satura (1 − pⁿ) e Era 5 uma fila que explode perto de 100%. O que faz a Era 6 jogar diferente? Por exemplo, a Lei de Amdahl (a parte que não se divide limita o ganho de mais máquinas), ou o calor e o PUE limitando quantos racks cabem.
+2. **O Online:** o que a Era 5 entrega à Era 6 (a satisfação? os serviços? a internet?) e quando ela fica pronta.
+3. **O modo de teste:** o meio e o fim da Era 6 (o `debug.ts`), e botões para o que for novo de testar.
 
 ### Como se adiciona uma era
 
