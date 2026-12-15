@@ -285,7 +285,7 @@ export const ptBR = {
     serial: (pct: string) => `parte sequencial: ${pct}`,
     limitedBy: (limit: string) => `o que segura: ${limit}`,
     note: 'o que não se divide limita tudo',
-    noRack: 'nenhum rack ligado: tu ligas os cabos',
+    noRack: 'nenhum rack ligado',
     // The end of Era 6 in v0.7: Era 7 (IA) is not built yet.
     teaser: {
       effect: 'milhares de máquinas, um trabalho só…',
