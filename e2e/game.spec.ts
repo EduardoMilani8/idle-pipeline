@@ -294,8 +294,8 @@ test('the integrated circuit: from the yellow room to the processor, taking the 
   expect(saved.results.transistor).toEqual({ featureUm: 1.5 });
 });
 
-test('the whole route so far: sand → yellow room → processor → memory, by hand and through every screen', async ({ page }) => {
-  test.setTimeout(60_000); // three eras by hand and three transitions
+test('the whole route so far: sand → yellow room → processor → memory → computer, by hand and through every screen', async ({ page }) => {
+  test.setTimeout(90_000); // four eras by hand and four transitions
   // ?debug exposes the game, to skip the waiting between the hand-made starts
   await page.goto('./?debug');
   type DebugGame = { state: { levels: Record<string, number> } };
@@ -342,13 +342,35 @@ test('the whole route so far: sand → yellow room → processor → memory, by 
   await page.getByRole('button', { name: /Ver o Tape-out/ }).click();
   await page.getByRole('button', { name: 'Seguir para a Memória' }).click();
 
-  // Era 3, by hand
+  // Era 3, by hand, then the first boot once the hierarchy hides the RAM
   await expect(page.getByText('tu és o barramento:')).toBeVisible();
+  const ram = page.getByRole('button', { name: /Levar uma palavra/ });
+  for (let i = 0; i < 10; i++) await ram.click();
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Controlador de memória/ }).click();
+  await page.keyboard.press('Escape');
+  await setLevels({ 'memoria.clock': 20, 'memoria.l1': 7, 'memoria.l2': 7, 'memoria.l3': 6, 'memoria.vias': 3, 'memoria.prefetcher': 3 });
+  await page.evaluate(() => (window as unknown as { __game: { save(): void } }).__game.save());
+  await page.reload();
+  await market.click();
+  await page.getByRole('button', { name: /Ver o Primeiro boot/ }).click();
+  await page.getByRole('button', { name: 'Seguir para o Computador' }).click();
+
+  // Era 4, by hand
+  await expect(page.getByText('tu és o usuário:')).toBeVisible();
+  const keyboard = page.getByRole('button', { name: /Digitar um comando/ });
+  for (let i = 0; i < 10; i++) await keyboard.click();
+  await market.click();
+  await page.getByRole('button', { name: /Comprar Monitor de lote/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/^comandos · .+ por segundo$/)).toBeVisible();
+
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
-  expect(saved.era).toBe('memoria');
+  expect(saved.era).toBe('computador');
   expect(saved.results.materia).toEqual({ nines: 9, waferMm: 300 });
   expect(saved.results.transistor).toEqual({ featureUm: 3 });
   expect(saved.results.cpu).toMatchObject({ widthBits: 64, extraClockLevels: 0 });
+  expect(saved.results.memoria.averageCycles).toBeLessThanOrEqual(1.5);
 });
 
 test('the light table: carry words by hand, buy the controller, see where the time goes', async ({ page }) => {
