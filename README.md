@@ -10,9 +10,9 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, já tem o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, e o **Datacenter**, uma sala escura cheia de servidores. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
-## Como se joga (v0.7)
+## Como se joga
 
 ### Era 0: Matéria-prima
 
@@ -110,12 +110,28 @@ satisfação        = paciência ÷ (paciência + tempo de resposta)
 - **A Lei de Amdahl:** se uma parte `s` do trabalho só pode ser feita por um servidor de cada vez, a aceleração nunca passa de 1 ÷ s. Com 5% sequencial, o máximo é 20×, com 100 ou com 100 mil servidores. Mais **Servidores** chegam perto do teto, mas a eficiência cai; a **Paralelização** sobe o teto (de 50% sequencial até 0,02%). A **Geração dos servidores** é a peça sem fim.
 - **Os três limites:** trabalham juntos os servidores comprados, os que a **Energia** liga e os que a **Rede interna** junta, o que for menor. A **Refrigeração** baixa o PUE (a energia total ÷ a dos computadores) e liga mais servidores com a mesma energia. Os cards dizem qual limite segura a compra.
 - **Na tela:** cada rodada do trabalho começa com a parte sequencial, um LED dourado e o resto magenta, esperando, e termina com a paralela, tudo verde-água. Com muitos servidores e uma parte sequencial grande, a sala fica magenta quase o tempo todo. À direita, a curva de Amdahl com a reta ideal, o teto e o ponto do datacenter.
-- **Fim, por enquanto:** com 1.024 servidores juntos aparece a peça **"?"**; com 4.096 juntos e aceleração de pelo menos 2.048×, **"Em breve: IA"**. A transição "Deploy" vem na v0.8.
+- **Deploy:** com 1.024 servidores juntos aparece a peça **"?"**; com 4.096 juntos e aceleração de pelo menos 2.048×, a saída fica pronta. A aceleração vai junto e deixa o campus de GPUs até 1,52 vez mais rápido.
 
 ```
 servidores juntos (N) = o menor entre: comprados, ligados pela energia, juntados pela rede
 aceleração            = 1 ÷ (s + (1 − s) ÷ N)   (Lei de Amdahl)
 produção              = tarefas de um servidor × aceleração × SLA
+```
+
+### Era 7: IA
+
+![Papel milimetrado de laboratório: o gráfico do erro do modelo pela computação do treino, com a fronteira em azul, uma pena vermelha desenhando a curva do treino de agora até o ponto, o piso tracejado, e à direita os pesos, o modelo e o campus de GPUs](docs/media/era-7.png)
+
+- **Tu ajustas os pesos:** cada clique é um passo de treino. Compra o **Script de treino** e o modelo treina sozinho.
+- **A lei de escala (Chinchilla):** o erro cai como uma potência dos **Parâmetros** e dos **Dados**, até um piso que nenhum modelo passa. Os dois precisam crescer juntos, com cerca de 20 tokens por parâmetro; a barra "onde está o erro" diz qual comprar. Cada **Arquitetura** nova, do perceptron ao Transformer, desce a fronteira inteira.
+- **O limite de 30 dias:** um treino de 6 × P × D operações precisa caber em 30 dias do campus. **GPUs**, **Precisão** e **Interconexão** aumentam a computação.
+- **Na tela:** uma pena de registrador desenha a curva do treino, mais devagar quanto mais dias ele leva. No campus, os quadrados claros são as GPUs esperando a interconexão.
+- **Fim, por enquanto:** com 1 bilhão de parâmetros aparece a peça **"?"**; com o erro do Chinchilla, **"Em breve: Cidade"**.
+
+```
+erro     = 1,69 + arquitetura × (406,4 ÷ P^0,34 + 410,7 ÷ D^0,28)
+treino   = 6 × P × D operações, no máximo 30 dias do campus
+produção = respostas × computação do campus × qualidade (quanto menor o erro, maior)
 ```
 
 ### Em todas as eras
@@ -143,7 +159,7 @@ Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona 
 | Comando | O que faz |
 |---|---|
 | `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as sete aberturas, a rota inteira, mercado, save, relatório, as seis transições, o fim da Era 6, Ajustes, janelinha, celular e o modo de teste |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as oito aberturas, a rota inteira, mercado, save, relatório, as sete transições, o fim da Era 7, Ajustes, janelinha, celular e o modo de teste |
 | `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
@@ -165,6 +181,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 4. Computador | 2,5 s | 60 s | 17,3 min (meta: 15 a 20) |
 | 5. Rede local | 2,5 s | 42 s | 17,4 min (meta: 15 a 20) |
 | 6. Datacenter | 2,5 s | 37 s | 17,4 min (meta: 15 a 20) |
+| 7. IA | 2,5 s | 82 s | 16,6 min (meta: 15 a 20) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -194,8 +211,9 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.5: Era 4, Computador**, com o **Primeiro boot** saindo da Memória. A placa de circuito, a primeira era escura: multiprogramação, a Lei de Wirth e o escalonador. **Abre o Ato II.** E o modo de teste novo.
 - [x] **v0.6: Era 5, Rede local**, com a **Conexão** saindo do Computador. A planta baixa em cianotipia: a fila M/M/1, o joelho perto de 100%, hub × switch e a internet.
 - [x] **v0.7: Era 6, Datacenter**, com o **Online** saindo da Rede local. A sala escura com os LEDs: a Lei de Amdahl, os limites de energia, PUE e rede, e o SLA.
-- [ ] **v0.8: Era 7, IA**, com o **Deploy** saindo do Datacenter. Fecha o Ato II.
-- [ ] **v0.9 a v0.12:** o Ato III (Cidade, Continente, Planeta) e o Ato IV (Órbita).
+- [x] **v0.8: Era 7, IA**, com o **Deploy** saindo do Datacenter. O papel milimetrado de laboratório: a lei de escala do Chinchilla, o limite de computação e a pena que desenha o treino. **Fecha o Ato II.**
+- [ ] **v0.9: Era 8, Cidade**, com o **Treino concluído** saindo da IA. Abre o Ato III.
+- [ ] **v0.10 a v0.12:** Continente, Planeta e Órbita.
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 

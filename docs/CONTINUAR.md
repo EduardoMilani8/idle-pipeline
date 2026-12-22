@@ -6,11 +6,10 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (22 de dezembro de 2026)
 
-- **v0.7.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota inteira: Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador → "Conexão" → Era 5, Rede local → "Online" → Era 6, Datacenter, que termina em "Em breve: IA".
-- **A v0.7** trouxe o Online e a Era 6 (a sala escura com os LEDs, com a Lei de Amdahl e os limites de energia, PUE e rede), com o design aprovado em 15/12 (ARQUITETURA, seção 24). A v0.6 trouxe a Conexão e a Era 5 (seção 23).
-- **Em andamento: a v0.8** (o Deploy e a Era 7, IA). As etapas 1 a 4 estão feitas: as regras, o simulador, a tela, as animações, o Deploy e o fim da Era 7. Já dá para ir da areia até a IA jogando, e a rota termina em "Em breve: Cidade". Falta a etapa 5, o fechamento da 0.8.0.
+- **v0.8.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota vai da areia (Era 0) até a IA (Era 7), que termina em "Em breve: Cidade". Os Atos I e II estão completos.
+- **Em andamento:** o Eduardo pediu, em 22/12, para seguir até o fim do jogo sem parar para perguntar: a v0.9 (Cidade), a v0.10 (Continente), a v0.11 (Planeta), a v0.12 (Órbita) e a v1.0 (planetas, colônias e Laboratório). No fim, uma revisão geral, com testes focados nas funcionalidades e nas animações.
 - **Testes:** falta o Eduardo testar a Conexão, a Era 5, o Online, a Era 6, o Deploy e a Era 7 (lista abaixo; o modo de teste ajuda).
-- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.7.0` saem do teu computador (comandos abaixo).
+- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.8.0` saem do teu computador (comandos abaixo).
 
 ## Preparar a máquina
 
@@ -124,7 +123,7 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Janelinha e celular** em cada era.
 - [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0, ~17,5 para a Era 1, ~17,5 para a Era 3 e ~17,3 para a Era 4. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
 
-## Criar as releases v0.2.0 a v0.7.0
+## Criar as releases v0.2.0 a v0.8.0
 
 O envio de tags não funciona a partir das sessões do Claude na nuvem, e as releases precisam apontar para commits antigos, então as tags saem do teu computador. Dentro da pasta do projeto, com a `main` atualizada (`git pull`):
 
@@ -153,30 +152,20 @@ git tag -a v0.7.0 "$(git log --format=%h -1 --grep='chore: release 0.7.0')" -m "
 ```
 
 ```bash
-git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0 v0.7.0
+git tag -a v0.8.0 "$(git log --format=%h -1 --grep='chore: release 0.8.0')" -m "v0.8.0: Era 7, IA"
+```
+
+```bash
+git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0 v0.7.0 v0.8.0
 ```
 
 O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O último de cada versão seguinte é o commit "chore: release 0.X.0" dela (o da 0.7.0 é o `4d25079`); os comandos acham eles pela mensagem.
 
-Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local` ou `v0.7.0: Era 6, Datacenter`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
+Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local`, `v0.7.0: Era 6, Datacenter` ou `v0.8.0: Era 7, IA`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
 
-## Em andamento: v0.8, Era 7, IA
+## Em andamento: do Ato III até o fim
 
-**A v0.8:** a Era 7, Inteligência artificial, e a transição **"Deploy"**, que tira a Era 6 do "Em breve: IA". Ela **fecha o Ato II**. O design foi aprovado em 15/12 (ARQUITETURA, seção 25):
-
-- **O Deploy:** fica pronto no "Em breve: IA" de hoje e leva a aceleração do datacenter. No campus, a computação vale ×(aceleração ÷ 2.048), no mínimo ×1.
-- **A mecânica:** a lei de escala do Chinchilla (erro = 1,69 + A ÷ P^0,34 + B ÷ D^0,28), com o equilíbrio entre parâmetros e dados e o limite de computação (um treino de 6 × P × D operações precisa caber em 30 dias do campus).
-- **Peças:** Script de treino ("tu ajustas os pesos" antes dele), Parâmetros, Dados, GPUs, Precisão, Interconexão e Arquitetura (do perceptron ao Transformer). A moeda é **respostas**.
-- **Visual:** o papel milimetrado claro de laboratório (tinta `#1E2A22`, canetas vermelha `#B83227` e azul `#2A55A0`), com o gráfico do erro pela computação em escala logarítmica e uma pena de registrador na etapa 3.
-- **Fim na v0.8:** o "?" com 1 bilhão de parâmetros; com o erro até 1,95 (o do Chinchilla), "Em breve: Cidade". A transição "Treino concluído" fica para a v0.9.
-
-As etapas:
-
-1. ✅ As regras do Deploy e da Era 7, o simulador (16,6 min) e o meio e o fim da Era 7 no modo de teste (`ia/debug.ts`).
-2. ✅ A tela do papel milimetrado e a Era 7 entrando no jogo (no modo de teste: botão **7 IA**).
-3. ✅ As animações: a pena desenhando a curva do treino, as GPUs esperando a interconexão, os pesos e o clique como passo de treino (`ia/motion.ts`; ARQUITETURA, seção 25).
-4. ✅ A transição Deploy (a tela, com a aceleração que vai junto) e o fim da Era 7 ("Em breve: Cidade").
-5. **(próxima)** Revisão geral, documentação e versão 0.8.0, fechando o Ato II.
+O plano está na [rota](design/ROTA.md). O estado de cada versão está no CHANGELOG, e o design de cada era, na ARQUITETURA.
 
 ### Como se adiciona uma era
 

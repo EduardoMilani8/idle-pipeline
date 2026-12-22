@@ -2,18 +2,19 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
-## [Não lançado]
+## [0.8.0] - 2026-12-22
 
-A v0.8 em construção: o Deploy e a Era 7, IA.
+O Deploy e a Era 7, IA: a lei de escala. **Fecha o Ato II.**
 
 ### Novo
 
-- **Deploy:** a saída do Datacenter, no lugar do "Em breve: IA". A aceleração do datacenter vai junto e deixa o campus de GPUs mais rápido, de ×1 a cerca de ×1,5.
-- **Era 7, IA (regras e simulador):** a lei de escala do Chinchilla. O erro do modelo cai como uma potência dos parâmetros e dos dados, até um piso; os dois precisam crescer juntos, e um treino só cabe se as 6 × P × D operações couberem em 30 dias do campus. Peças: Script de treino, Parâmetros, Dados, GPUs, Precisão, Interconexão e Arquitetura (perceptron, MLP, LSTM, Transformer).
-- O desenho em papel milimetrado de laboratório: o gráfico do erro pela computação do treino em escala logarítmica (a fronteira de cada arquitetura, o piso, o limite de 30 dias do campus e o ponto do treino de agora), a barra de onde está o erro (piso, modelo pequeno, poucos dados), os pesos, o modelo e o campus de GPUs. Os cards dizem o erro antes e depois da compra.
-- As animações da Era 7: uma pena de registrador desenha a curva do treino de agora, mais devagar quanto mais dias o treino leva; as GPUs piscam conforme a interconexão; os pesos assentam ao longo do treino; e cada clique à mão é um passo de treino.
-- O fim da Era 7: o "?" com 1 bilhão de parâmetros e, com o erro do Chinchilla, a tela "Em breve: Cidade".
-- O simulador joga a Era 7 (16,6 min, sempre com 20 tokens por parâmetro), e o modo de teste tem o botão dela, com o meio e o fim.
+- **Deploy:** a saída do Datacenter, com 4.096 servidores juntos e aceleração de pelo menos 2.048×. A aceleração vai junto e deixa o campus de GPUs mais rápido, de ×1 a ×1,52.
+- **Era 7, IA:** o papel milimetrado de laboratório, claro de novo depois de três eras escuras, com uma caneta vermelha e uma azul. Começa à mão ("tu ajustas os pesos": cada clique é um passo de treino), e o Script de treino automatiza.
+- **A lei de escala do Chinchilla:** o erro cai como uma potência dos parâmetros e dos dados, até um piso. Os dois crescem juntos, e um treino só cabe se as 6 × P × D operações couberem em 30 dias do campus. Peças: Parâmetros, Dados, GPUs, Precisão, Interconexão e Arquitetura (perceptron, MLP, LSTM, Transformer).
+- O gráfico do erro pela computação em escala logarítmica (a fronteira de cada arquitetura, o piso, o limite de 30 dias e o treino de agora), a barra de onde está o erro, os pesos, o modelo e o campus. Os cards dizem o erro antes e depois da compra.
+- Animações: uma pena de registrador desenha a curva do treino, mais devagar quanto mais dias ele leva; as GPUs piscam conforme a interconexão; os pesos assentam ao longo do treino.
+- **Fim da Era 7:** com 1 bilhão de parâmetros aparece o "?"; com o erro do Chinchilla, "Em breve: Cidade".
+- O simulador joga a Era 7 (16,6 min, sempre com 20 tokens por parâmetro), e o modo de teste tem o botão dela.
 
 ## [0.7.0] - 2026-12-15
 

@@ -45,7 +45,7 @@ Indo de 10 em 10 na escala, sem saltos grandes, cabem 12 eras. Elas se agrupam e
 | **4. Computador** ✅ (v0.5) | 1 m | tu és o usuário (cada clique roda um comando) | placa-mãe, armazenamento (fita → disquete → HD → SSD), sistema operacional, GPU, programas (Calculadora → Compilador) | entrada e saída, disco lento, escalonamento | o computador sozinho não fala com ninguém | **Conexão** |
 | **5. Rede local** ✅ (v0.6) | 10 m (um escritório) | tu és o pacote (cada clique leva um pacote) | cabos, hub → switch → roteador, servidor, modem discado → banda larga | pacotes, largura de banda × latência, TCP/IP | gente demais acessando um servidor de escritório | **Online** |
 | **6. Datacenter** ✅ (v0.7) | 100 m | tu ligas os cabos | racks, virtualização, rede interna, refrigeração, energia | Lei de Amdahl, calor, eficiência de energia (PUE) | um treino de IA precisa de milhares de máquinas trabalhando juntas | **Deploy** |
-| **7. Inteligência artificial** | 1 km (um campus de GPUs) | tu ajustas os pesos (cada clique é um passo de treino) | GPUs, interconexão, precisão numérica (FP32 → FP8), dados, parâmetros | treino, paralelismo massivo, a curva de erro descendo | o treino consome a energia de uma cidade inteira | **Treino concluído** |
+| **7. Inteligência artificial** ✅ (v0.8) | 1 km (um campus de GPUs) | tu ajustas os pesos (cada clique é um passo de treino) | GPUs, interconexão, precisão numérica (FP32 → FP8), dados, parâmetros | treino, paralelismo massivo, a curva de erro descendo | o treino consome a energia de uma cidade inteira | **Treino concluído** |
 
 ### Ato III: A rede
 
@@ -111,7 +111,7 @@ Cada ato tem uma linguagem. As eras do mesmo ato variam dentro dela:
 | Ato | Linguagem | Eras |
 |---|---|---|
 | **I. O chip** | os meios em que um chip é feito (o "do papel ao silício" original) | 0: caderno de campo de geologia (kraft, carvão) ✅ · 1: **sala amarela**, a luz UV gravando os transistores (original) ✅ · 2: **lápis no papel** ✅ · 3: **rubylith** na mesa de luz (original) ✅ |
-| **II. A máquina** | plantas técnicas | 4: placa de circuito (verde da máscara de solda e cobre) ✅ · 5: planta baixa em cianotipia (azul) ✅ · 6: sala escura com LEDs, nas cores de silício "sob a lente" (original) ✅ · 7: papel milimetrado com a curva de erro do treino |
+| **II. A máquina** | plantas técnicas | 4: placa de circuito (verde da máscara de solda e cobre) ✅ · 5: planta baixa em cianotipia (azul) ✅ · 6: sala escura com LEDs, nas cores de silício "sob a lente" (original) ✅ · 7: papel milimetrado com a curva de erro do treino ✅ |
 | **III. A rede** | cartografia | 8: mapa da cidade · 9: mapa do continente com as rotas de fibra · 10: a Terra à noite vista do espaço |
 | **IV. O espaço** | carta celeste | 11: órbitas e trajetórias |
 
@@ -135,7 +135,7 @@ As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato 
 | **v0.5** ✅ | **Era 4, Computador**, com o **Primeiro boot** saindo da Memória. **Abre o Ato II** |
 | **v0.6** ✅ | **Era 5, Rede local**, com a **Conexão** saindo do Computador |
 | **v0.7** ✅ | **Era 6, Datacenter**, com o **Online** saindo da Rede local |
-| v0.8 | **Era 7, IA**, com o **Deploy** saindo do Datacenter. **Fecha o Ato II** |
+| **v0.8** ✅ | **Era 7, IA**, com o **Deploy** saindo do Datacenter. **Fecha o Ato II** |
 | v0.9 a v0.11 | **Ato III**: Cidade, Continente, Planeta |
 | v0.12 | **Ato IV**: Órbita e a partida |
 | **v1.0** | **Planetas** (prestígio), colônias e Laboratório |
@@ -175,4 +175,6 @@ A arquitetura de fases como módulos continua. Muda o que fica em volta delas:
 5. **Era 4, Computador, e o Primeiro boot:** a multiprogramação (a utilização da CPU é 1 − pⁿ, uma curva que satura), com o sistema operacional, a RAM, o disco e os programas (a Lei de Wirth), na placa de circuito verde, a primeira era escura. O Primeiro boot sai quando a hierarquia esconde a RAM; a memória leva o tempo médio de acesso, que vira velocidade ×(1,5 ÷ tempo médio)². Aprovada e construída na v0.5.
 6. **Era 5, Rede local, e a Conexão:** a fila M/M/1 (o tempo de resposta é o tempo de serviço ÷ (1 − utilização), com o joelho perto de 100%), com computadores, servidor, hub × switch × roteador, cabeamento, serviços e internet, na planta baixa em cianotipia. A Conexão sai quando o Computador termina; o computador leva o disco, que vira a capacidade do servidor ×(1 − p) ÷ 0,6. Aprovada e construída na v0.6.
 7. **Era 6, Datacenter, e o Online:** a Lei de Amdahl (a aceleração nunca passa de 1 ÷ s), com os servidores limitados pelo que foi comprado, pela energia (com o PUE da refrigeração) e pela rede interna, na sala escura com os LEDs. O Online sai quando a Rede local termina; a satisfação vira o SLA do datacenter (×1 a ×5). A virtualização ficou de fora, porque esconderia a lição da era. Aprovada e construída na v0.7.
+8. **Era 7, IA, e o Deploy:** a lei de escala do Chinchilla (o erro cai como uma potência dos parâmetros e dos dados, até um piso), com o limite de computação de 30 dias, no papel milimetrado de laboratório. O Deploy sai quando o Datacenter termina; a aceleração vira a computação do campus ×(aceleração ÷ 2.048). Aprovada e construída na v0.8: **o Ato II está completo**.
+9. **Do Ato III até o fim (22/12/2026):** o Eduardo pediu para seguir até o fim do jogo, decidindo o design e os números sem parar. Cada decisão está na ARQUITETURA, para ele revisar.
 
