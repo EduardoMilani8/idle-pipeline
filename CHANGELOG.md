@@ -2,6 +2,27 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [1.0.0] - 2026-12-22
+
+A Partida, os outros mundos, as colônias e o Laboratório. **A rota está completa: o jogo tem começo, meio e fim.**
+
+### Novo
+
+- **Partida:** com a Órbita completa, a nave fica pronta e a tela se abre sozinha. Escolhes o mundo, a nave viaja e tudo recomeça da areia.
+- **Quatro mundos novos,** cada um com a física dele nos preços: a **Lua** (vácuo limpo, dias e noites de 14 dias), **Marte** (areia com ferro, poeira, frio e tempestades), **Europa** (gelo por cima da rocha e quase nenhum Sol) e **Mercúrio** (sete vezes o Sol e nenhum lugar para jogar o calor). Os cards com preço diferente dizem por quê.
+- **Dia e noite** na Lua e **tempestades de poeira** em Marte, que mudam a produção.
+- Fora da Terra, a rota termina na IA: ela já sabe construir as cidades e a rede sozinha.
+- **Colônias:** o mundo que fica para trás continua trabalhando e faz **patentes**, mesmo com o jogo fechado e sem o limite de 2 h. Dá para visitar cada colônia e rever as eras como ficaram.
+- **Laboratório:** as patentes compram bônus que valem em todos os mundos: **No-break** (o tempo fora vai de 2 h até 24 h), Projetos prontos (as eras começam com a primeira peça), Ferramentas melhores, Comprador automático e Rede interplanetária.
+- **Mapa dos mundos:** o Sistema Solar visto de cima, com os anos na proporção certa e as ondas de rádio das colônias.
+- Com os cinco mundos feitos, a rota chega ao fim, e qualquer mundo pode ser refeito.
+- Modo de teste: a seção "Mundos", com os cinco mundos, as colônias, as patentes, o dia e a noite e o Laboratório.
+
+### Mudou
+
+- O save passou para a versão 3. Os saves antigos são convertidos sozinhos, e tudo continua na Terra.
+- A tela "Em breve" saiu do jogo: não falta mais nada para anunciar.
+
 ## [0.12.0] - 2026-12-22
 
 A Era 11, Órbita: a equação do foguete, os estágios e a radiação que vira bits. **A última era da rota.**
