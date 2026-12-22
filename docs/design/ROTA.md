@@ -53,7 +53,7 @@ Indo de 10 em 10 na escala, sem saltos grandes, cabem 12 eras. Elas se agrupam e
 |---|---|---|---|---|---|---|
 | **8. Cidade** ✅ (v0.9) | 10 km | tu acendes os postes | fibra óptica, torres 4G → 5G, sensores, rede elétrica inteligente, usinas | latência da última milha, computação de borda (*edge*) | os dados precisam atravessar o país | **Cidade conectada** |
 | **9. Continente** ✅ (v0.10) | 1 000 km | tu és o sinal na fibra | backbone, regiões da nuvem, CDN, replicação | velocidade da luz na fibra (5 µs por km), consistência (teorema CAP) | os oceanos separam os continentes | **Cabo submarino** (o primeiro, de 1858) |
-| **10. Planeta** | 10 000 km | tu acendes as cidades vistas do espaço | cabos submarinos, constelações de satélites, energia global (solar, fusão) | latência global, escala de Kardashev | a Terra chega no limite de energia e calor | **Órbita** |
+| **10. Planeta** ✅ (v0.11) | 10 000 km | tu acendes as cidades vistas do espaço | cabos submarinos, constelações de satélites, energia global (solar, fusão) | latência global, escala de Kardashev | a Terra chega no limite de energia e calor | **Órbita** |
 
 ### Ato IV: O espaço
 
@@ -112,7 +112,7 @@ Cada ato tem uma linguagem. As eras do mesmo ato variam dentro dela:
 |---|---|---|
 | **I. O chip** | os meios em que um chip é feito (o "do papel ao silício" original) | 0: caderno de campo de geologia (kraft, carvão) ✅ · 1: **sala amarela**, a luz UV gravando os transistores (original) ✅ · 2: **lápis no papel** ✅ · 3: **rubylith** na mesa de luz (original) ✅ |
 | **II. A máquina** | plantas técnicas | 4: placa de circuito (verde da máscara de solda e cobre) ✅ · 5: planta baixa em cianotipia (azul) ✅ · 6: sala escura com LEDs, nas cores de silício "sob a lente" (original) ✅ · 7: papel milimetrado com a curva de erro do treino ✅ |
-| **III. A rede** | cartografia | 8: mapa da cidade ✅ · 9: mapa do continente com as rotas de fibra · 10: a Terra à noite vista do espaço |
+| **III. A rede** | cartografia | 8: mapa da cidade ✅ · 9: mapa do continente com as rotas de fibra ✅ · 10: a Terra à noite vista do espaço ✅ |
 | **IV. O espaço** | carta celeste | 11: órbitas e trajetórias |
 
 Os elementos fixos em todas as eras são:
@@ -138,7 +138,7 @@ As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato 
 | **v0.8** ✅ | **Era 7, IA**, com o **Deploy** saindo do Datacenter. **Fecha o Ato II** |
 | **v0.9** ✅ | **Era 8, Cidade**, com o **Treino concluído** saindo da IA. Abre o Ato III |
 | **v0.10** ✅ | **Era 9, Continente**, com a **Cidade conectada** saindo da Cidade |
-| v0.11 | **Planeta** |
+| **v0.11** ✅ | **Era 10, Planeta**, com o **Cabo submarino** saindo do Continente. **Fecha o Ato III** |
 | v0.12 | **Ato IV**: Órbita e a partida |
 | **v1.0** | **Planetas** (prestígio), colônias e Laboratório |
 | Depois | app de janelinha (Tauri), inglês, som, eventos, mais planetas |

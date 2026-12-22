@@ -10,7 +10,7 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, tem a **Cidade**, um mapa em que a noite passa, e o **Continente**, um atlas escolar com as distâncias de verdade. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, também: a **Cidade**, um mapa em que a noite passa, o **Continente**, um atlas escolar com as distâncias de verdade, e o **Planeta**, a Terra à noite vista do espaço. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
 ## Como se joga
 
@@ -163,6 +163,22 @@ latência = servidor + arquivos × (1 − CDN) + ida à região + escritas × es
 produção = pares de cidades × tráfego que passa × resposta × aplicações × cidade
 ```
 
+### Era 10: Planeta
+
+![O mapa do mundo com a noite atravessando, as luzes das cidades em dourado, os cabos submarinos e os satélites; embaixo, a escala de Kardashev, o aquecimento contra o limite de 1,5 °C e a matriz energética; à direita, a escotilha e o gráfico da produção pela potência](docs/media/era-10.png)
+
+- **Tu acendes as cidades vistas do espaço:** cada clique acende uma na escotilha. Compra a **Rede elétrica global** e elas acendem sozinhas.
+- **A escala de Kardashev:** mais **Energia** faz mais contas, e a meta é o **tipo I** (10¹⁶ W, 500 vezes o que a humanidade usa hoje).
+- **O calor:** o CO₂ esquenta primeiro, e a **Matriz energética** resolve. Depois sobra o calor das próprias máquinas, que nem a fusão evita. O Sol e o vento não somam calor, porque essa energia já ia esquentar a Terra. Passando de 1,5 °C, mais energia rende **menos**.
+- **Eficiência:** mais contas por joule, até o **limite de Landauer**, o mínimo de energia para apagar um bit.
+- **Cabos submarinos** ligam um continente por vez, e os **Satélites** atendem quem está longe e são mais rápidos: a luz anda 47% mais rápido no vácuo que na fibra.
+- **Na tela:** a noite dá a volta na Terra a cada 24 s, com a curva de verdade do solstício de dezembro.
+
+```
+aquecimento = CO₂ dos fósseis + calor × (1 − Sol e vento) × (1 − radiadores)
+produção    = pessoas × potência × contas por joule × resposta × 1 ÷ (1 + (aquecimento ÷ 1,5 °C)²)
+```
+
 ### Em todas as eras
 
 - **Ajustes:** o *datasheet* com a fórmula da era e os valores atuais, reduzir animações, exportar e importar o save, apagar o progresso.
@@ -213,6 +229,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 7. IA | 2,5 s | 82 s | 16,6 min (meta: 15 a 20) |
 | 8. Cidade | 2,5 s | 50 s | 16,9 min (meta: 15 a 20) |
 | 9. Continente | 2,5 s | 36 s | 17,9 min (meta: 15 a 20) |
+| 10. Planeta | 2,5 s | 42 s | 17,7 min (meta: 15 a 20) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -245,7 +262,8 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.8: Era 7, IA**, com o **Deploy** saindo do Datacenter. O papel milimetrado de laboratório: a lei de escala do Chinchilla, o limite de computação e a pena que desenha o treino. **Fecha o Ato II.**
 - [x] **v0.9: Era 8, Cidade**, com o **Treino concluído** saindo da IA. O mapa da cidade: o pico das 19 h, as baterias e a latência da última milha. Abre o Ato III.
 - [x] **v0.10: Era 9, Continente**, com a **Cidade conectada** saindo da Cidade. O atlas: a luz a 5 µs por km, as regiões da nuvem e o preço da consistência.
-- [ ] **v0.11 e v0.12:** Planeta e Órbita.
+- [x] **v0.11: Era 10, Planeta**, com o **Cabo submarino** saindo do Continente. A Terra à noite: a escala de Kardashev e o calor que não tem para onde ir. **Fecha o Ato III.**
+- [ ] **v0.12: Era 11, Órbita.**
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 

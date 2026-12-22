@@ -2,6 +2,19 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [0.11.0] - 2026-12-22
+
+O Cabo submarino e a Era 10, Planeta: a energia de um mundo inteiro e o calor dela. **Fecha o Ato III, a cartografia.**
+
+### Novo
+
+- **Cabo submarino:** a saída do Continente, com 38 cidades a até 7,5 ms. A latência do continente vai junto.
+- **Era 10, Planeta:** a Terra à noite, escura, com a escotilha da estação espacial. Começa à mão ("tu acendes as cidades vistas do espaço"), e a Rede elétrica global automatiza.
+- **A escala de Kardashev,** de 0,73 (hoje) até o tipo I, e o **aquecimento** dividido em CO₂ e calor das máquinas, com o limite de 1,5 °C. O gráfico mostra a produção pela potência para cada matriz energética: passando do topo, mais energia só esquenta.
+- Peças: Energia, Matriz energética (do carvão ao solar no deserto), Radiadores, Eficiência (até o limite de Landauer), Cabos submarinos (um continente por nível) e Satélites (a luz no vácuo).
+- Animações: a noite atravessa o mapa com a curva do solstício e as cidades acendem quando é noite nelas; os satélites seguem a senoide da órbita; os pulsos cruzam os oceanos; os radiadores mandam o calor embora.
+- **Fim da Era 10:** civilização do tipo I com até 1,5 °C de aquecimento.
+
 ## [0.10.0] - 2026-12-22
 
 A Cidade conectada e a Era 9, Continente: a velocidade da luz.

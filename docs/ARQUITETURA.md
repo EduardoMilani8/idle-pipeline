@@ -1093,7 +1093,54 @@ Primeira compra em **2,5 s**, espera máxima de **36 s**, era em **17,9 min** co
 - **As animações** (`motion.ts`): um pedido leva 0,1 s por ms de ida e volta (cem vezes mais devagar que a luz), seguindo a fibra cidade por cidade. A CDN responde com um anel na própria cidade, na proporção dos acertos. As escritas vão até as cópias; na consistência eventual, elas chegam depois, mais claras. A fibra leva um pulso por cor de luz, até oito.
 - **O clique** manda um pulso pela fibra.
 
-## 28. Decisões combinadas
+## 28. O Cabo submarino e a Era 10, Planeta (v0.11)
+
+### O Cabo submarino (`continente/logic.ts`)
+
+A saída do Continente fica pronta com `continente.complete`. A peça é a **latência do continente**, `{ latencyMs }`: cada cálculo do planeta vale ×(7,5 ms ÷ latência), no mínimo ×1 (`continentBonus`).
+
+### A fórmula da Era 10 (`planeta/`)
+
+```
+K           = (log₁₀ potência − 6) ÷ 10
+CO₂         = 1,3 °C para cada 16 TW de fósseis
+calor       = 288 K × ((1 + potência que vira calor ÷ 1,22 × 10¹⁷ W)^¼ − 1)
+clima       = 1 ÷ (1 + (aquecimento ÷ 1,5 °C)²)
+produção    = pessoas on-line × potência × contas por joule × resposta × clima × continente
+```
+
+- **Dois limites, um depois do outro.** Hoje o problema é o CO₂. Resolvido ele, sobra a física: toda energia usada vira calor, e a Terra só perde calor como luz infravermelha (Stefan–Boltzmann, por isso a quarta raiz). Com 10¹⁶ W, 30% deles virando calor novo já passam de 1,5 °C.
+- **O Sol e o vento não somam calor:** essa energia já ia esquentar a Terra. A fusão, limpa de CO₂, soma. É por isso que a última matriz é solar no deserto, e não só fusão.
+- **A tenda:** `potência × clima` cresce, chega ao topo quando o aquecimento bate em 1,5 °C e cai. O gráfico mostra uma tenda por matriz. É a mesma forma do joelho da fila da Era 5: depois de um ponto, mais entrada dá menos saída.
+- **Landauer:** apagar um bit custa pelo menos kT ln 2 (2,87 × 10⁻²¹ J a 300 K). A Eficiência multiplica por 1,5 e nunca passa desse teto. O jogo termina ainda em menos de 1% dele.
+- **A rede:** cada cabo liga um continente inteiro (as pessoas são as de verdade, em milhões). Os satélites levam a internet a quem não tem (de 65% para 100% das pessoas) e baixam a latência de 135 para 73 ms, porque a luz anda 47% mais rápido no vácuo e em linha reta.
+- **Decisão:** o CO₂ é proporcional aos fósseis **de agora**, e não ao acumulado, para a compra da matriz ter efeito na hora. O texto do jogo não diz que na vida real o CO₂ some rápido.
+
+**Fim:** K ≥ 1 com até 1,5 °C. O "?" aparece em K = 0,9.
+
+### Balanceamento
+
+| | Valor final |
+|---|---|
+| Rede elétrica global | custo 10 |
+| Energia (×1,6) | custo 57, ×6,2 |
+| Matriz energética | custo 15, ×112 |
+| Radiadores | custo 7.000, ×58 |
+| Eficiência (×1,5) | custo 17, ×2,03 |
+| Cabos submarinos | custo 120, ×19 |
+| Satélites | custo 430, ×45 |
+
+Primeira compra em **2,5 s**, espera máxima de **42 s**, era em **17,7 min** com 68 compras.
+
+### A tela e a animação
+
+- **O mapa** (`world.ts`, `layout.ts`) é uma projeção plana (longitude em x, latitude em y), com as costas em poucos pontos e 73 cidades.
+- **A noite** é uma forma só (`NIGHT`), com a curva `atan(−cos(H) ÷ tan(δ))` do solstício de dezembro repetida três vezes; ela desliza uma volta a cada 24 s. As luzes de cada cidade usam a altura do Sol na mesma hora (`lightAt`), então nunca acendem de dia. Um teste confere que a linha passa onde o Sol toca o horizonte, e que Estocolmo fica acesa bem mais tempo que Sydney.
+- **Os satélites** seguem a senoide que uma órbita inclinada em 53° desenha no chão.
+- **A escotilha** é o alvo do clique: cada clique à mão acende mais cinco luzes.
+- Com "reduzir animações", é de noite nas Américas e nada se mexe.
+
+## 29. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
