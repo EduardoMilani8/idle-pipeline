@@ -1140,7 +1140,56 @@ Primeira compra em **2,5 s**, espera máxima de **42 s**, era em **17,7 min** co
 - **A escotilha** é o alvo do clique: cada clique à mão acende mais cinco luzes.
 - Com "reduzir animações", é de noite nas Américas e nada se mexe.
 
-## 29. Decisões combinadas
+## 29. A Era 11, Órbita (v0.12)
+
+### A saída do Planeta (`planeta/logic.ts`)
+
+Fica pronta com `planeta.complete`. A peça é a **potência do planeta**, `{ watts }`: os lançamentos da Órbita valem ×√(potência ÷ 10¹⁶ W), no mínimo ×1 (`planetBonus`).
+
+### A fórmula da Era 11 (`orbita/`)
+
+```
+estágio      = (e^(−Δv ÷ (n × ve)) − 0,08) ÷ 0,92       n = estágios, ve = velocidade da exaustão
+chega        = estágio ^ n
+lançamentos  = 1,5^montagem × reúso × planeta ÷ 250 s
+reúso        = 1,1 ÷ (1 ÷ voos + 0,1)
+bits         = (1 − radiação do destino × erros que sobram) × 64/72
+produção     = lançamentos × foguete × chega × valor do destino × bits
+```
+
+- **A equação é exponencial:** ir 40% mais rápido não custa 40% mais foguete, custa 5 vezes mais. Por isso o gráfico tem escala logarítmica, e cada propelente vira quase uma reta.
+- **Estágios:** dividir o delta-v em pedaços e jogar fora o tanque vazio. O ganho cai a cada estágio (de 2 para 3 é grande, de 3 para 4 é pequeno).
+- **Reúso** é a Lei de Amdahl da Era 6 de volta: 10% do custo é trabalho no chão e não diminui, então 100 voos valem ×10, e não ×100.
+- **ECC:** 8 bits de código para cada 64 de dados, como numa memória de servidor. É o mesmo tipo de troca de uma soma de verificação (*checksum*) no banco: um pouco de espaço para saber que o dado está certo, e aqui também para consertar.
+- **Decisão:** o **Destino** só fica à venda se chegar pelo menos 0,5% do foguete. Sem isso, dava para comprar a Lua com um foguete que não chega lá, a produção virava zero e o jogo travava. Um teste percorre todas as combinações.
+- **Decisão:** a moeda é "carga no espaço", em quilos, com o quilo na geoestacionária valendo 5 e na Lua, 16.
+
+**Fim:** mil toneladas na Lua em um lançamento, a nave da Partida. O "?" aparece com o primeiro pouso na Lua.
+
+### Balanceamento
+
+| | Valor final |
+|---|---|
+| Plataforma de lançamento | custo 10 |
+| Foguete maior (×1,6) | custo 80, ×4 |
+| Linha de montagem (×1,5) | custo 31, ×3,4 |
+| Propelente | custo 340, ×280 |
+| Estágios | custo 1.600, ×2.200 |
+| Reúso | custo 66, ×45 |
+| Destino | custo 70.000, ×220 |
+| Memória com correção | custo 420, ×55 |
+
+Primeira compra em **2,5 s**, espera máxima de **81 s**, era em **16,9 min** com 46 compras.
+
+### A tela e a animação
+
+- **Kepler, três vezes** (`motion.ts`): os períodos seguem T² ∝ r³, com a geoestacionária girando junto com a Terra; cada foguete viaja em meia elipse (a transferência de Hohmann), com a Terra num dos focos; e ele anda rápido perto da Terra e devagar lá em cima.
+- **O encontro:** o caminho do foguete é calculado no referencial que gira com o alvo, como um navegador mira onde o outro navio vai estar. Por isso ele sempre chega onde a Lua está, mesmo com os laços começando em horas diferentes.
+- **A palavra de memória** inverte bits na proporção da radiação do destino. Verde é o que o código conserta, coral o que se perde.
+- As órbitas estão fora de escala, e a tela avisa.
+- Com "reduzir animações", tudo fica parado, espalhado pelas órbitas.
+
+## 30. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|

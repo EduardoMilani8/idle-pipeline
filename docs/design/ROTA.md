@@ -59,7 +59,7 @@ Indo de 10 em 10 na escala, sem saltos grandes, cabem 12 eras. Elas se agrupam e
 
 | Era | Escala | Começo à mão | O que se constrói | Conceito real | Gargalo que leva à próxima | Transição |
 |---|---|---|---|---|---|---|
-| **11. Órbita** | 100 000 km | tu és o foguete (cada clique é um lançamento) | satélites, estações, datacenters em órbita, base na Lua | órbita baixa × geoestacionária (latência de 240 ms), radiação que vira bits (e o ECC que corrige) | os recursos da Terra não bastam: hora de partir | **Partida**, e o próximo planeta |
+| **11. Órbita** ✅ (v0.12) | 100 000 km | tu és o foguete (cada clique é um lançamento) | satélites, estações, datacenters em órbita, base na Lua | órbita baixa × geoestacionária (latência de 240 ms), radiação que vira bits (e o ECC que corrige) | os recursos da Terra não bastam: hora de partir | **Partida**, e o próximo planeta |
 
 **Duração:** com 12 eras, cada uma deveria durar de **15 a 20 min** de jogo ativo, não 20 a 30. A Terra inteira fica em umas 3,5 a 4 h, mais o tempo idle.
 
@@ -113,7 +113,7 @@ Cada ato tem uma linguagem. As eras do mesmo ato variam dentro dela:
 | **I. O chip** | os meios em que um chip é feito (o "do papel ao silício" original) | 0: caderno de campo de geologia (kraft, carvão) ✅ · 1: **sala amarela**, a luz UV gravando os transistores (original) ✅ · 2: **lápis no papel** ✅ · 3: **rubylith** na mesa de luz (original) ✅ |
 | **II. A máquina** | plantas técnicas | 4: placa de circuito (verde da máscara de solda e cobre) ✅ · 5: planta baixa em cianotipia (azul) ✅ · 6: sala escura com LEDs, nas cores de silício "sob a lente" (original) ✅ · 7: papel milimetrado com a curva de erro do treino ✅ |
 | **III. A rede** | cartografia | 8: mapa da cidade ✅ · 9: mapa do continente com as rotas de fibra ✅ · 10: a Terra à noite vista do espaço ✅ |
-| **IV. O espaço** | carta celeste | 11: órbitas e trajetórias |
+| **IV. O espaço** | carta celeste | 11: órbitas e trajetórias ✅ |
 
 Os elementos fixos em todas as eras são:
 - **o círculo**, que cresce junto com a escala: lupa → ocular → janela → globo → órbita;
@@ -139,7 +139,7 @@ As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato 
 | **v0.9** ✅ | **Era 8, Cidade**, com o **Treino concluído** saindo da IA. Abre o Ato III |
 | **v0.10** ✅ | **Era 9, Continente**, com a **Cidade conectada** saindo da Cidade |
 | **v0.11** ✅ | **Era 10, Planeta**, com o **Cabo submarino** saindo do Continente. **Fecha o Ato III** |
-| v0.12 | **Ato IV**: Órbita e a partida |
+| **v0.12** ✅ | **Era 11, Órbita**, com a **Órbita** saindo do Planeta. Abre o Ato IV |
 | **v1.0** | **Planetas** (prestígio), colônias e Laboratório |
 | Depois | app de janelinha (Tauri), inglês, som, eventos, mais planetas |
 

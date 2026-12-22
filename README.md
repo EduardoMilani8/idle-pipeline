@@ -10,7 +10,7 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, também: a **Cidade**, um mapa em que a noite passa, o **Continente**, um atlas escolar com as distâncias de verdade, e o **Planeta**, a Terra à noite vista do espaço. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, também: a **Cidade**, um mapa em que a noite passa, o **Continente**, um atlas escolar com as distâncias de verdade, e o **Planeta**, a Terra à noite vista do espaço. O **Ato IV, o espaço**, é a **Órbita**, uma carta celeste. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
 ## Como se joga
 
@@ -179,6 +179,24 @@ aquecimento = CO₂ dos fósseis + calor × (1 − Sol e vento) × (1 − radiad
 produção    = pessoas × potência × contas por joule × resposta × 1 ÷ (1 + (aquecimento ÷ 1,5 °C)²)
 ```
 
+### Era 11: Órbita
+
+![Uma carta celeste com a Terra no meio, os satélites nas órbitas baixa e geoestacionária, a Lua e os foguetes a caminho dela; à direita, a plataforma com o foguete pousando, do que o foguete é feito, o gráfico da carga por delta-v e uma palavra de memória com bits invertidos](docs/media/era-11.png)
+
+- **Tu és o foguete:** cada clique é um lançamento. Compra a **Plataforma de lançamento** e eles saem sozinhos.
+- **A equação do foguete:** quase tudo o que sai do chão é propelente, que serve para levar o próprio propelente. De um foguete para a órbita baixa chegam uns 3%.
+- **Propelente e Estágios** fazem chegar mais. Jogar fora o tanque vazio (um estágio) vale tanto quanto um motor melhor.
+- **Destino:** a órbita geoestacionária e a Lua valem mais por quilo, mas chega bem menos foguete lá.
+- **Reúso:** o primeiro estágio volta e pousa. O trabalho no chão não fica mais barato, então o ganho para em 10 vezes.
+- **Memória com correção:** lá em cima a radiação inverte bits. O código de Hamming gasta 8 bits a mais em cada 64 e conserta.
+- **Na tela:** os satélites seguem Kepler. Quanto mais baixo, mais rápido, e os geoestacionários giram junto com a Terra.
+
+```
+estágio  = (e^(−delta-v ÷ (estágios × exaustão)) − 8%) ÷ 92%
+chega    = estágio elevado ao número de estágios
+produção = lançamentos × carga × valor do destino × bits que sobrevivem
+```
+
 ### Em todas as eras
 
 - **Ajustes:** o *datasheet* com a fórmula da era e os valores atuais, reduzir animações, exportar e importar o save, apagar o progresso.
@@ -230,6 +248,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 8. Cidade | 2,5 s | 50 s | 16,9 min (meta: 15 a 20) |
 | 9. Continente | 2,5 s | 36 s | 17,9 min (meta: 15 a 20) |
 | 10. Planeta | 2,5 s | 42 s | 17,7 min (meta: 15 a 20) |
+| 11. Órbita | 2,5 s | 81 s | 16,9 min (meta: 15 a 20) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -263,7 +282,7 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.9: Era 8, Cidade**, com o **Treino concluído** saindo da IA. O mapa da cidade: o pico das 19 h, as baterias e a latência da última milha. Abre o Ato III.
 - [x] **v0.10: Era 9, Continente**, com a **Cidade conectada** saindo da Cidade. O atlas: a luz a 5 µs por km, as regiões da nuvem e o preço da consistência.
 - [x] **v0.11: Era 10, Planeta**, com o **Cabo submarino** saindo do Continente. A Terra à noite: a escala de Kardashev e o calor que não tem para onde ir. **Fecha o Ato III.**
-- [ ] **v0.12: Era 11, Órbita.**
+- [x] **v0.12: Era 11, Órbita**, com a saída do Planeta. A equação do foguete, os estágios e a radiação que inverte bits. **A última era da rota.**
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 

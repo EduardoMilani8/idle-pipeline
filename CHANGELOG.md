@@ -2,6 +2,20 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [0.12.0] - 2026-12-22
+
+A Era 11, Órbita: a equação do foguete, os estágios e a radiação que vira bits. **A última era da rota.**
+
+### Novo
+
+- **Órbita:** a saída do Planeta, com uma civilização do tipo I e até 1,5 °C de aquecimento. A potência do planeta vai junto: mais energia, mais lançamentos.
+- **Era 11, Órbita:** uma carta celeste, com a Terra vista de cima do polo norte. Começa à mão ("tu és o foguete"), e a Plataforma de lançamento automatiza.
+- **A equação do foguete** (Tsiolkovsky, 1903): a barra mostra do que o foguete é feito, e o gráfico, quanto chega para cada delta-v e propelente.
+- Peças: Foguete maior, Linha de montagem, Propelente (do sólido ao nuclear térmico), Estágios, Reúso, Destino (baixa, geoestacionária e Lua) e Memória com correção.
+- O Destino só fica à venda quando o foguete chega lá, para a produção nunca parar.
+- Animações: os satélites e a Lua seguem Kepler, cada foguete encontra o alvo dele em meia elipse, o primeiro estágio volta e pousa, e a radiação inverte bits que o código conserta.
+- **Fim da Era 11:** mil toneladas na Lua em um lançamento.
+
 ## [0.11.0] - 2026-12-22
 
 O Cabo submarino e a Era 10, Planeta: a energia de um mundo inteiro e o calor dela. **Fecha o Ato III, a cartografia.**
