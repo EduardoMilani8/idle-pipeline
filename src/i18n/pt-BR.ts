@@ -308,7 +308,7 @@ export const ptBR = {
   ia: {
     eraName: 'IA',
     ariaLabel:
-      'Um papel milimetrado de laboratório. À esquerda, o gráfico do erro do modelo pela computação do treino, em escala logarítmica: a fronteira da arquitetura de agora em azul, as das arquiteturas anteriores pontilhadas, o piso em vermelho, o limite do que o campus treina em 30 dias e um ponto vermelho onde está o treino de agora. Embaixo, onde está o erro: o piso, a parte do modelo e a parte dos dados. À direita, os pesos, o modelo e o campus de GPUs',
+      'Um papel milimetrado de laboratório. À esquerda, o gráfico do erro do modelo pela computação do treino, em escala logarítmica: a fronteira da arquitetura de agora em azul, as das arquiteturas anteriores pontilhadas, o piso em vermelho, o limite do que o campus treina em 30 dias e, em vermelho, a curva do treino de agora, desenhada por uma pena até o ponto onde ele termina. Embaixo, onde está o erro: o piso, a parte do modelo e a parte dos dados. À direita, os pesos, o modelo e o campus de GPUs',
     chartTitle: 'ERRO DO MODELO × COMPUTAÇÃO DO TREINO',
     floor: 'piso: 1,69 (o que nenhum modelo aprende)',
     frontier: '— fronteira: 20 tokens por parâmetro',

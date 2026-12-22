@@ -12,18 +12,26 @@
   - On the right, the weights (the click target before the training script:
     "tu ajustas os pesos"), the model, and the campus: one square per GPU
     (or per group of them), the run's days of the 30 and the power.
+  - Motion (stage 3, motion.ts): a recorder's pen draws the run of now down
+    to the red dot, slower the longer the run takes; the GPUs compute only
+    the interconnect's share of the time (pale while they wait); the weights
+    move a lot at the start of a run and settle. A click is one training
+    step by hand: a weight moves and the dot hops down. With reduced motion
+    the curve is drawn whole and nothing moves.
 -->
 <script lang="ts">
   import type { GameState } from '../../core/state';
   import { formatDecimal } from '../../core/format';
   import { t } from '../../i18n';
-  import { noise } from '../shared-motion';
+  import { loopAnimation, playOnce } from '../../ui/loop-animation';
+  import { slotKeyframes } from '../shared-motion';
   import { formatCount } from '../datacenter/describe';
   import { IA_BALANCE as BAL } from './balance';
   import { frontier, LOSS_TICKS, OPS_TICKS, xOf, yOf } from './chart';
   import { formatDays, formatLoss, formatPower, formatRatio, formatSize, pow10 } from './describe';
   import { GPU_CELLS, IA_LAYOUT as L } from './layout';
   import { scriptRunning } from './logic';
+  import { gpuWaits, HOP, HOP_SECONDS, IA_MOTION, penCycle, penTrace, runCurve, weightAt, weightKeyframes, weightMoves } from './motion';
   import type { IaStats } from './stats';
   import { IA_COLORS as C, iaTheme as theme } from './theme';
 
@@ -35,7 +43,7 @@
   }
 
   // `state` renamed: inside a component it would clash with the $state rune.
-  let { state: gameState, stats }: Props = $props();
+  let { state: gameState, stats, clicks = 0, reduceMotion = false }: Props = $props();
 
   const running = $derived(scriptRunning(gameState));
   const { chart: G, where: W, weights: P, model: M, campus: K } = L;
@@ -53,20 +61,24 @@
     }),
   );
   const dot = $derived({ x: px(stats.trainingOps), y: py(stats.loss) });
-  /** The label of the run of now goes left of the dot near the right edge, and under it near the top. */
-  const labelLeft = $derived(dot.x > G.x + G.width - 230);
-  const labelBelow = $derived(dot.y < G.y + 70);
-  // Under the dot (the start of the era), the label goes well below the frontier, which falls to the right.
+  /**
+   * The label of the run of now stays under the frontier and the run's curve:
+   * left of the dot once it fits there; before that, to the right and well
+   * below, since the frontier falls to the right.
+   */
+  const labelLeft = $derived(dot.x > G.x + 236);
+  const labelY = $derived(Math.min(dot.y + 42, G.y + G.height - 28));
   const label = $derived(
-    labelBelow
-      ? { line: `M${dot.x + 5} ${dot.y + 9} L${dot.x + 22} ${dot.y + 138}`, x: dot.x + 28, y: dot.y + 160 }
-      : {
-          line: `M${dot.x + (labelLeft ? -9 : 9)} ${dot.y - 9} l${labelLeft ? -22 : 22} -22`,
-          x: dot.x + (labelLeft ? -34 : 34),
-          y: dot.y - 34,
-        },
+    labelLeft
+      ? { line: `M${dot.x - 7} ${dot.y + 7} L${dot.x - 24} ${labelY - 12}`, x: dot.x - 30, y: labelY }
+      : { line: `M${dot.x + 5} ${dot.y + 9} L${dot.x + 22} ${dot.y + 138}`, x: dot.x + 28, y: dot.y + 160 },
   );
   const windowX = $derived(px(stats.flops * BAL.trainingWindowSeconds));
+
+  // ---- the pen: the run of now, drawn again and again
+  const animate = $derived(running && !reduceMotion);
+  const cycle = $derived(penCycle(stats.trainingDays));
+  const trace = $derived(penTrace(runCurve(stats.params, stats.tokens, stats.architectureFactor), px, py, cycle));
 
   // ---- where the loss is
   const parts = $derived([
@@ -94,15 +106,20 @@
   const cellX = (i: number) => K.x + (i % K.columns) * K.gap;
   const cellY = (i: number) => K.y + Math.floor(i / K.columns) * K.gap;
   const campusBottom = K.y + (K.rows - 1) * K.gap + K.cell;
+  /** The slots in which each square waits for the others (the interconnect's waste). */
+  const waits = $derived(gpuWaits(filled, stats.efficiency).map(slotKeyframes));
   const runShare = $derived(Math.min(1, (stats.trainingDays * 86_400) / BAL.trainingWindowSeconds));
 
-  // ---- the weights: sliders at fixed, uneven heights
-  const sliders = Array.from({ length: P.sliders }, (_, i) => ({
-    x: P.x + 18 + (i * (P.width - 36)) / (P.sliders - 1),
-    at: 0.15 + 0.7 * noise(i, 7),
-  }));
+  // ---- the weights: sliders at uneven heights; a click by hand moves one of them
   const sliderTop = P.y + 14;
   const sliderHeight = P.height - 28;
+  const sliders = $derived(
+    Array.from({ length: P.sliders }, (_, i) => ({
+      x: P.x + 18 + (i * (P.width - 36)) / (P.sliders - 1),
+      y: sliderTop + weightAt(i, running ? 0 : weightMoves(i, P.sliders, clicks)) * sliderHeight - 4,
+      moves: weightKeyframes(i, sliderHeight, cycle),
+    })),
+  );
 </script>
 
 <svg
@@ -131,7 +148,7 @@
     {/each}
     <text x={G.x + G.width / 2} y={G.y + G.height + 40} text-anchor="middle" font-size="10" fill={theme.textMuted}>{t.ia.axisX}</text>
     <line x1={G.x} y1={G.y + G.height - 1} x2={G.x + G.width} y2={G.y + G.height - 1} stroke={C.red} stroke-width="1.5" stroke-dasharray="7 5" />
-    <text x={G.x + G.width - 6} y={G.y + G.height - 8} text-anchor="end" font-size="10" fill={C.red}>{t.ia.floor}</text>
+    <text x={G.x + 8} y={G.y + G.height - 8} font-size="10" fill={C.red}>{t.ia.floor}</text>
   </g>
 
   <!-- the frontiers: the architecture of now in blue, the older ones dotted -->
@@ -150,6 +167,20 @@
     <text x={G.x + G.width} y={G.y - 6} text-anchor="end" font-size="10" fill={C.blue}>{t.ia.frontier}</text>
   </g>
 
+  {#if running}
+    <!-- the run of now, drawn by the pen down to the dot -->
+    <path
+      class={animate ? undefined : 'aparece'}
+      d={trace.d}
+      fill="none"
+      stroke={C.red}
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-dasharray={animate ? `${trace.length} ${trace.length}` : undefined}
+      {@attach loopAnimation(trace.line, { duration: cycle.seconds, enabled: animate })}
+    />
+  {/if}
+
   <!-- the most the campus trains in 30 days, and the run of now -->
   <g class="aparece">
     <line x1={windowX} y1={G.y + 24} x2={windowX} y2={G.y + G.height} stroke={C.blue} stroke-opacity="0.7" stroke-dasharray="4 4" />
@@ -160,7 +191,9 @@
       font-size="10"
       fill={C.blue}>{t.ia.window}</text
     >
-    <circle cx={dot.x} cy={dot.y} r="7" fill={C.red} />
+    {#key clicks}
+      <circle cx={dot.x} cy={dot.y} r="7" fill={C.red} {@attach playOnce(HOP, { duration: HOP_SECONDS, enabled: clicks > 0 && !reduceMotion })} />
+    {/key}
     <path d={label.line} fill="none" stroke={theme.ink} stroke-width="1.5" />
     <text
       x={label.x}
@@ -172,6 +205,13 @@
       fill={theme.ink}>{t.ia.now(formatLoss(stats.loss))}</text
     >
   </g>
+
+  {#if animate}
+    <g class="pena" {@attach loopAnimation(trace.nib, { duration: cycle.seconds })}>
+      <path d="M0 0 L4 -13 L11 -9 Z" fill={theme.ink} />
+      <path d="M4 -13 L17 -36 L24 -32 L11 -9 Z" fill={C.red} stroke={theme.ink} />
+    </g>
+  {/if}
 
   <!-- where the loss is: the floor, the part from a small model, the part from little data -->
   <g class="aparece">
@@ -191,7 +231,17 @@
     <rect x={P.x} y={P.y} width={P.width} height={P.height} rx="3" fill={theme.paperLight} stroke={theme.ink} stroke-width="1.5" />
     {#each sliders as slider, i (i)}
       <line x1={slider.x} y1={sliderTop} x2={slider.x} y2={sliderTop + sliderHeight} stroke={theme.textMuted} />
-      <rect x={slider.x - 7} y={sliderTop + slider.at * sliderHeight - 4} width="14" height="8" rx="1" fill={running ? C.blue : theme.ink} />
+      <g class="peso" class:parado={reduceMotion} style:transform="translateY({slider.y}px)">
+        <rect
+          x={slider.x - 7}
+          y="0"
+          width="14"
+          height="8"
+          rx="1"
+          fill={running ? C.blue : theme.ink}
+          {@attach loopAnimation(slider.moves, { duration: cycle.seconds, enabled: animate })}
+        />
+      </g>
     {/each}
   </g>
 
@@ -211,6 +261,18 @@
     {#each cells as i (i)}
       {#if i < filled}
         <rect x={cellX(i)} y={cellY(i)} width={K.cell} height={K.cell * 0.75} fill={theme.ink} />
+        {#if animate}
+          <!-- pale while it waits for the other GPUs -->
+          <rect
+            class="pisca"
+            x={cellX(i)}
+            y={cellY(i)}
+            width={K.cell}
+            height={K.cell * 0.75}
+            fill={theme.dashed}
+            {@attach loopAnimation(waits[i], { duration: IA_MOTION.gpuSlots * IA_MOTION.gpuSlotSeconds })}
+          />
+        {/if}
       {:else}
         <rect x={cellX(i)} y={cellY(i)} width={K.cell} height={K.cell * 0.75} fill="none" stroke={theme.dashed} stroke-dasharray="3 3" />
       {/if}
@@ -251,6 +313,17 @@
   }
   .aparece {
     animation: aparece 0.8s 0.3s both;
+  }
+  /* Shown and placed only by their animations. */
+  .pisca,
+  .pena {
+    opacity: 0;
+  }
+  .peso {
+    transition: transform 0.25s;
+  }
+  .peso.parado {
+    transition: none;
   }
   @keyframes aparece {
     from {
