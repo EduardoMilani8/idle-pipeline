@@ -6,10 +6,11 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (22 de dezembro de 2026)
 
-- **v1.0.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **A rota está completa:** da areia (Era 0) até a Órbita (Era 11), a Partida, mais quatro mundos (Lua, Marte, Europa e Mercúrio), as colônias e o Laboratório.
+- **v1.0.1 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **A rota está completa:** da areia (Era 0) até a Órbita (Era 11), a Partida, mais quatro mundos (Lua, Marte, Europa e Mercúrio), as colônias e o Laboratório.
 - **Como foi feita:** o Eduardo pediu, em 22/12, para seguir até o fim do jogo decidindo o design sem parar. As decisões de cada versão estão na ARQUITETURA (seções 26 a 30), marcadas com "Decisão", para ele revisar.
+- **Revisão final (1.0.1):** o jogo inteiro foi testado, com foco em funcionalidades e animações. O que mudou está na seção 31 da ARQUITETURA e no CHANGELOG. **Para o Eduardo revisar:** a trava da Era 5 e o SLA menor da Era 6.
 - **Testes do Eduardo:** falta jogar da Conexão em diante (lista abaixo; o modo de teste ajuda).
-- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v1.0.0` saem do teu computador (comandos abaixo).
+- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v1.0.1` saem do teu computador (comandos abaixo).
 
 ## Preparar a máquina
 
@@ -98,7 +99,7 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Internet:** só com o roteador; o modem aparece na porta.
 - [ ] **Animações:** os pacotes andam pelos cabos até o servidor; no hub, alguns colidem (✕ coral). A fila cresce e diminui de um em um, e o rack acende quando atende. O clique leva um pacote em arco.
 - [ ] **Bônus da Conexão:** o datasheet mostra "bônus do computador (Era 4)".
-- [ ] **Online:** com o primeiro modem aparece o "?" ("o mundo inteiro quer entrar…"). Com a fibra e a satisfação de pelo menos 90%, o "?" dá lugar ao card **"Online · pronto!"**. A tela mostra a satisfação e o SLA no datacenter (×1 a ×5); "Seguir para o Datacenter" fecha a capa da planta baixa.
+- [ ] **Online:** com o primeiro modem aparece o "?" ("o mundo inteiro quer entrar…"). Com a fibra e a satisfação de pelo menos 90%, o "?" dá lugar ao card **"Online · pronto!"**. A tela mostra a satisfação e o SLA no datacenter (×1 a ×2); "Seguir para o Datacenter" fecha a capa da planta baixa.
 
 **Era 6, Datacenter**
 - [ ] **Abertura:** "tu ligas os cabos". Cada clique no primeiro rack faz uma tarefa. 10 cliques compram o Primeiro rack: 1 servidor, aceleração 1×, teto 2×.
@@ -140,7 +141,7 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Janelinha e celular** em cada era.
 - [ ] **Ritmo:** o simulador diz de 16,6 a 19,2 min por era na Terra (a tabela está no README). Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
 
-## Criar as releases v0.2.0 a v1.0.0
+## Criar as releases v0.2.0 a v1.0.1
 
 O envio de tags não funciona a partir das sessões do Claude na nuvem, e as releases precisam apontar para commits antigos, então as tags saem do teu computador. Dentro da pasta do projeto, com a `main` atualizada (`git pull`):
 
@@ -193,12 +194,16 @@ git tag -a v1.0.0 "$(git log --format=%h -1 --grep='chore: release 1.0.0')" -m "
 ```
 
 ```bash
-git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0 v0.7.0 v0.8.0 v0.9.0 v0.10.0 v0.11.0 v0.12.0 v1.0.0
+git tag -a v1.0.1 "$(git log --format=%h -1 --grep='chore: release 1.0.1')" -m "v1.0.1: a revisão do jogo inteiro"
+```
+
+```bash
+git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0 v0.7.0 v0.8.0 v0.9.0 v0.10.0 v0.11.0 v0.12.0 v1.0.0 v1.0.1
 ```
 
 O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O último de cada versão seguinte é o commit "chore: release X.Y.Z" dela (o da 0.7.0 é o `4d25079`); os comandos acham eles pela mensagem.
 
-Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local`, `v0.7.0: Era 6, Datacenter`, `v0.8.0: Era 7, IA`, `v0.9.0: Era 8, Cidade`, `v0.10.0: Era 9, Continente`, `v0.11.0: Era 10, Planeta`, `v0.12.0: Era 11, Órbita` ou `v1.0.0: os outros mundos`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
+Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local`, `v0.7.0: Era 6, Datacenter`, `v0.8.0: Era 7, IA`, `v0.9.0: Era 8, Cidade`, `v0.10.0: Era 9, Continente`, `v0.11.0: Era 10, Planeta`, `v0.12.0: Era 11, Órbita`, `v1.0.0: os outros mundos` ou `v1.0.1: a revisão do jogo inteiro`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
 
 ## Depois da v1.0
 

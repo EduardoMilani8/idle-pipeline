@@ -94,7 +94,7 @@ utilização = 1 − pⁿ   (p: espera do disco; n: programas na memória)
 - **O joelho:** **Computadores** trazem mais pedidos e mais produção, até o servidor passar de uns 80% ocupado. Daí em diante, um computador a mais **diminui** a produção. O **Servidor** move o joelho, e os **Serviços** (arquivos, impressora, e-mail, web…) valem mais, mas pesam mais no servidor. Os cards dizem como ficam o servidor e a satisfação antes de comprar.
 - **A rede também é uma fila:** no barramento e no **hub**, os computadores dividem o mesmo cabo, e os pacotes colidem. O **switch** dá uma porta para cada um, e a fila do cabo some. O **Cabeamento** vai de 10 Mb/s a 10 Gb/s. Com o roteador, a **Internet** (modem discado → ISDN → ADSL → fibra) traz pedidos de fora, que valem mais e enchem a fila.
 - **Na tela:** os pacotes andam pelos cabos e colidem no cabo compartilhado; a fila na frente do servidor cresce e diminui, com o tamanho médio da fórmula; e um ponto anda na curva do tempo de resposta.
-- **Online:** com a fibra e pelo menos 90% dos usuários satisfeitos, o serviço sai para o mundo. A satisfação vai junto e vira o **SLA** do datacenter: cada tarefa vale ×0,1 ÷ (1 − satisfação), de ×1 (90%) a ×5 (98%).
+- **Online:** com a fibra e pelo menos 90% dos usuários satisfeitos, o serviço sai para o mundo. A satisfação vai junto e vira o **SLA** do datacenter: cada tarefa vale ×√(0,1 ÷ (1 − satisfação)), de ×1 (90%) a ×2 (97,5%).
 
 ```
 produção          = pedidos atendidos × valor × satisfação
@@ -241,8 +241,8 @@ Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona 
 
 | Comando | O que faz |
 |---|---|
-| `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações, as animações, os mundos e o Laboratório |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as aberturas, a rota inteira, mercado, save, relatório, as transições, a Partida, os mundos, as colônias, o Laboratório, Ajustes, janelinha, celular e o modo de teste |
+| `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações, as animações, os mundos, o Laboratório e um jogador que compra sem calcular, nos cinco mundos |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as aberturas, a rota inteira, as animações de cada era (laços, cliques, compras e "reduzir animações"), mercado, save, relatório, as transições, a Partida, os mundos, as colônias, o Laboratório, Ajustes, janelinha, celular e o modo de teste |
 | `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1, e `npm run sim -- marte`, a rota de Marte) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
@@ -263,7 +263,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 3. Memória | 2,5 s | 52 s | 17,5 min (meta: 15 a 20) |
 | 4. Computador | 2,5 s | 60 s | 17,3 min (meta: 15 a 20) |
 | 5. Rede local | 2,5 s | 42 s | 17,4 min (meta: 15 a 20) |
-| 6. Datacenter | 2,5 s | 37 s | 17,4 min (meta: 15 a 20) |
+| 6. Datacenter | 2,5 s | 38 s | 16,2 min (meta: 15 a 20) |
 | 7. IA | 2,5 s | 82 s | 16,6 min (meta: 15 a 20) |
 | 8. Cidade | 2,5 s | 50 s | 16,9 min (meta: 15 a 20) |
 | 9. Continente | 2,5 s | 36 s | 17,9 min (meta: 15 a 20) |

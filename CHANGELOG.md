@@ -2,6 +2,29 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [1.0.1] - 2026-12-22
+
+A revisão do jogo inteiro, com foco nas funcionalidades e nas animações.
+
+### Novo
+
+- **Toda compra aparece no desenho:** o que ela mudou reaparece por um instante, em todas as eras e na janelinha.
+- **Datacenter:** a sala mostra a rede interna e a geração dos servidores. Antes, comprar a Rede interna não mudava nada no desenho.
+
+### Mudou
+
+- **Rede local:** Computadores, Serviços e Internet travam quando o servidor ou o cabo não aguentariam, e o card diz o que melhorar antes. Quem comprava sem olhar a fila podia ficar mais de uma hora na era.
+- **Datacenter:** o SLA vai de ×1 a ×2 (antes, até ×5), e os custos da era foram refeitos. Ela acabava em 5 minutos; agora leva de 16 a 18.
+
+### Corrigido
+
+- Textos apertados ou por cima de linhas no Transistor, na Rede local e no Datacenter.
+
+### Por baixo
+
+- Testes de animação para as 12 eras: laços, cliques, compras e "reduzir animações".
+- Um jogador simulado que compra sem calcular passa pelos cinco mundos e confere que ninguém trava.
+
 ## [1.0.0] - 2026-12-22
 
 A Partida, os outros mundos, as colônias e o Laboratório. **A rota está completa: o jogo tem começo, meio e fim.**

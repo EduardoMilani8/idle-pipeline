@@ -751,6 +751,7 @@ Esse é o **joelho** da curva. Mais computadores trazem mais pedidos, e a produ�
 - **A fila desenhada** tem o tamanho médio ρ ÷ (1 − ρ): é a **Lei de Little** (L = λ × W), a mesma relação entre fila, chegada e espera que vale para qualquer sistema estável.
 - **Uma fila cheia demais** conta como 99% ocupada (`MAX_UTILIZATION`): o tempo de resposta fica 100 vezes o de serviço, e os pedidos atendidos ficam limitados ao que o servidor dá conta (`served = min(λ, capacidade do servidor, capacidade do cabo)`). Assim a produção cai muito, mas nunca vira negativa ou `NaN`.
 - **A rede também é uma fila.** O cabo carrega uma quantidade de pedidos por segundo (10 Mb/s, 100 Mb/s, 1 Gb/s, 10 Gb/s). No barramento coaxial e no hub, todos os computadores dividem o mesmo cabo e os pacotes colidem: só 35% e 45% dessa capacidade é aproveitada. O switch dá uma porta para cada computador, nos dois sentidos ao mesmo tempo (×2). O tempo no cabo entra na mesma conta, como uma segunda fila antes da do servidor. É a "largura de banda × latência" da rota.
+- **O que o servidor ou o cabo não aguentam não fica à venda** (`overload`, 1.0.1). Computadores, Serviços e Internet travam quando a compra deixaria a fila acima de 98%, e o card diz o que melhorar antes: "o servidor não aguenta: melhora ele antes" ou "o cabo não aguenta: melhora a rede antes". O joelho continua lá para o jogador achar: entre 80% e 98% a compra é permitida, mesmo quando piora a produção. **Decisão:** antes, quem comprava sempre a peça mais barata enchia a sala, a produção quase parava e a era levava 76 minutos. Agora leva 18, e nada muda para quem joga olhando a satisfação (17,4 min).
 - **A satisfação** é a parte dos usuários que espera a resposta. Com 2 s de paciência, uma resposta em 2 s deixa metade satisfeita.
 
 **Peças:**
@@ -831,7 +832,9 @@ Os custos saíram de uma busca automática (sorteio e depois ajuste fino), com r
 
 A Rede local ganhou uma saída. Ela fica pronta no momento em que hoje aparece "Em breve: Datacenter" (o marcador `rede.complete`: a fibra e pelo menos 90% dos usuários satisfeitos). A peça congelada é a **satisfação**, `{ satisfaction }`, que no datacenter vira o **SLA**, o nível de serviço prometido nos contratos. SLAs se medem em "noves", como a pureza da Era 0.
 
-Na Era 6, cada tarefa vale ×0,1 ÷ (1 − satisfação), de ×1 a ×5 (`onlineBonus` em `pieces.ts`): com 90% dá ×1, com 95% dá ×2 e com 98% ou mais dá ×5.
+Na Era 6, cada tarefa vale ×√(0,1 ÷ (1 − satisfação)), de ×1 a ×2 (`onlineBonus` em `pieces.ts`): com 90% dá ×1, com 95% dá ×1,41 e com 97,5% ou mais dá ×2.
+
+**Decisão (1.0.1):** até a 1.0.0 a conta não tinha a raiz, e o bônus ia até ×5. Todo mundo sai do escritório com mais de 97% de satisfação, então o ×5 era certo, e a Era 6 acabava em 5 minutos em vez de 15 a 20. O simulador não via isso, porque jogava cada era sem as peças das anteriores.
 
 ### A fórmula da Era 6 (`datacenter/`)
 
@@ -879,7 +882,7 @@ A parte sequencial ocupa s ÷ (s + (1 − s) ÷ N) da rodada, que é s × a acel
 
 ### A saída da Rede local e o fim da Era 6 (etapa 4)
 
-**A tela do Online.** A Rede local ganhou uma `transitionView`, com as mesmas regras das outras saídas: o "?" do modem continua como aviso até a saída ficar pronta, e daí o card **"Online · pronto!"** toma o lugar dele. "Em breve: Datacenter" não aparece mais. A tela mostra a satisfação dos usuários, o serviço mais novo e o que a satisfação vale no datacenter ("cada tarefa ×2,58 (o SLA)"). A prévia (`rede/OnlinePreview.svelte`) reaproveita o salão de racks do antigo "Em breve: Datacenter", com o SLA embaixo. Ao seguir, fecha-se a capa da planta baixa ("Rede local · Era 5 completa"), e a sala escura começa à mão.
+**A tela do Online.** A Rede local ganhou uma `transitionView`, com as mesmas regras das outras saídas: o "?" do modem continua como aviso até a saída ficar pronta, e daí o card **"Online · pronto!"** toma o lugar dele. "Em breve: Datacenter" não aparece mais. A tela mostra a satisfação dos usuários, o serviço mais novo e o que a satisfação vale no datacenter ("cada tarefa ×1,6 (o SLA)"). A prévia (`rede/OnlinePreview.svelte`) reaproveita o salão de racks do antigo "Em breve: Datacenter", com o SLA embaixo. Ao seguir, fecha-se a capa da planta baixa ("Rede local · Era 5 completa"), e a sala escura começa à mão.
 
 **O fim da Era 6.** A Era 7 ainda não existe, então a Era 6 termina como a Rede local terminava na v0.6:
 - o "?" aparece com 1.024 servidores trabalhando juntos ("milhares de máquinas, um trabalho só…");
@@ -891,24 +894,24 @@ A prévia (`datacenter/AiTeaser.svelte`) é a curva de erro de um treino descend
 
 ### Balanceamento
 
-O primeiro chute já cumpria as metas (15,1 min). Uma pequena grade de valores para o crescimento do custo da Geração e da Paralelização levou aos 17,4 min.
+Os custos foram refeitos na 1.0.1, junto com o SLA. A busca automática agora joga a era de dois jeitos ao mesmo tempo, sempre com a peça que o jogador traz do escritório (satisfação de 98%): o jogador do simulador, que calcula o melhor ganho por moeda, e um que compra a peça mais barata.
 
 | | Valor final |
 |---|---|
-| Servidores | custo 20, ×3 (2ⁿ servidores) |
-| Paralelização | custo 50, ×8 |
-| Geração dos servidores | custo 40, ×2,15; ×1,6 tarefas |
-| Energia | custo 100, ×3; ×2 kW |
-| Refrigeração | custo 1.000, ×50 |
-| Rede interna | custo 500, ×60 |
+| Servidores | custo 20, ×2,8 (2ⁿ servidores) |
+| Paralelização | custo 40, ×10 |
+| Geração dos servidores | custo 60, ×2,14; ×1,6 tarefas |
+| Energia | custo 200, ×4,8; ×2 kW |
+| Refrigeração | custo 2.000, ×60 |
+| Rede interna | custo 700, ×55 |
 
 | Meta | Resultado |
 |---|---|
 | primeira compra < 10 s | **2,5 s** (o Primeiro rack, com 10 cabos ligados à mão) |
-| nenhuma espera > 90 s | **37 s** no máximo |
-| era em 15–20 min | **17,4 min**, 64 compras |
+| nenhuma espera > 90 s | **38 s** no máximo |
+| era em 15–20 min | **16,2 min**, 66 compras; **18,1 min** para quem compra sempre a mais barata |
 
-**O ritmo:** os três limites se revezam a era toda. Primeiro faltam servidores; com 10 servidores falta energia; com 16, a rede; e assim por diante, até 8.192. A Paralelização é comprada a cada 1 ou 2 minutos, e cada nível dobra ou mais a aceleração. A eficiência cai a cada leva de servidores (até 5%) e sobe com a Paralelização. O "?" aparece aos 10 minutos (1.024 servidores juntos), e o último nível de Paralelização fecha a era.
+**O ritmo:** os três limites se revezam a era toda. Primeiro faltam servidores; com 10 servidores falta energia; com 16, a rede; e assim por diante, até 8.192. A Paralelização é comprada a cada 1 ou 2 minutos, e cada nível dobra ou mais a aceleração. A eficiência cai a cada leva de servidores (até 5%) e sobe com a Paralelização. O "?" aparece aos 9 minutos (1.024 servidores juntos), e o último nível de Paralelização fecha a era.
 
 ## 25. O Deploy e a Era 7, IA (v0.8)
 
@@ -1276,7 +1279,45 @@ Uma colônia faz `1 × qualidade × (1 + antenas × outras colônias)` patentes 
 
 **Testes:** `worlds/logic.test.ts`, `worlds/motion.test.ts` e `worlds/pacing.test.ts` (as regras, o mapa e o ritmo) e `e2e/worlds.spec.ts` (a Partida, a viagem, os preços, o dia e a noite, o Laboratório, o relatório, a visita, o fim da rota, o mapa parado com "reduzir animações" e o celular).
 
-## 31. Decisões combinadas
+## 31. A revisão final (1.0.1)
+
+Com a rota completa, o jogo inteiro passou por uma revisão de funcionalidades e de animações. O que ela deixou no código:
+
+### Toda compra aparece no desenho (`ui/EraDrawing.svelte`, `ui/purchase-highlight.ts`)
+
+Cada era já tinha as animações dela, mas da Era 4 em diante muitas compras só trocavam um número, sem nenhum sinal. Agora há uma reação única para o jogo todo: **o que a compra mudou no desenho reaparece em 0,7 s,** como se tivesse acabado de ser escrito.
+
+- O `EraDrawing` embrulha o desenho da era (o grande e o da janelinha) e observa o DOM com um `MutationObserver`. Logo depois de uma compra, a fila do observador tem exatamente o que ela mudou. É como ler o log de escrita do banco (o WAL) em vez de cada tabela avisar que mudou: nenhuma era precisou de código novo.
+- Peças com entrada própria (o cache cortado no filme, a linha que se desenha) ficam com a delas.
+- Segurar o botão de comprar não faz piscar: o mesmo elemento só reage de novo depois de 0,7 s.
+- Com "reduzir animações", nada acontece.
+
+### Um jogador que não calcula (`sim/casual.ts`)
+
+O simulador de ritmo joga cada era **bem** e **sozinha**, sem as peças das anteriores. Faltava a outra ponta: alguém que compra a peça mais barata assim que dá, e leva de era em era o que fez de verdade. Ele achou dois problemas que o simulador não via:
+
+- **a Era 5 levava 76 min** para quem enchia o escritório sem melhorar o servidor (seção 23: a trava);
+- **a Era 6 acabava em 5 min,** porque o SLA chegava sempre no máximo (seção 24: o SLA e os custos).
+
+Agora é um teste permanente (`casual.test.ts`): nos cinco mundos, nenhuma era pode travar, nem levar menos de 8 ou mais de 50 minutos para esse jogador.
+
+O **Comprador automático** do Laboratório é outra coisa: ele deixa para o jogador as peças que baixam a produção agora em troca de algo depois (um wafer mais puro, a Lua). Por isso ele ajuda, mas não termina a Era 0 sozinho. **Decisão:** ficou assim de propósito.
+
+### Os testes de animação (`e2e/animations.spec.ts`)
+
+Um teste por era, num navegador de verdade:
+
+| O que confere | Como |
+|---|---|
+| o clique mexe no desenho | uma animação nova começa |
+| os laços rodam e movem a imagem | mais de 3 laços, e duas fotos diferentes |
+| os laços não recomeçam a cada tick | os mesmos laços depois de 1 s |
+| cada peça à venda mostra que foi comprada | um nível a mais de cada uma, uma por uma |
+| "reduzir animações" para tudo | zero animações, compras incluídas, e duas fotos iguais |
+
+Mais um teste passa pelas 12 eras no celular.
+
+## 32. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
@@ -1307,4 +1348,6 @@ Uma colônia faz `1 × qualidade × (1 + antenas × outras colônias)` patentes 
 | Fim da Era 4 na v0.5 | compilador e utilização ≥ 90% → "Em breve: Rede local" |
 | Fim da rota | a Partida leva a outro mundo; os outros quatro mundos terminam na IA; com os cinco feitos, qualquer um pode ser refeito |
 | Os mundos | mudam preços, e não fórmulas; a média do claro com o escuro é ×1 |
+| Trava da Era 5 (1.0.1) | o que deixaria o servidor ou o cabo acima de 98% não fica à venda |
+| SLA da Era 6 (1.0.1) | ×√(0,1 ÷ (1 − satisfação)), de ×1 a ×2, com os custos da era refeitos |
 | Patentes | 1 por minuto × a média geométrica das peças; 60 ao fundar; sem o limite de 2 h |
