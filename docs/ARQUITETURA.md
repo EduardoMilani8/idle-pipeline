@@ -911,7 +911,7 @@ O primeiro chute já cumpria as metas (15,1 min). Uma pequena grade de valores p
 
 ### O Deploy (`datacenter/logic.ts`)
 
-O Datacenter ganhou uma saída. Ela fica pronta no momento em que hoje aparece "Em breve: IA" (o marcador `datacenter.complete`: 4.096 servidores juntos e aceleração de pelo menos 2.048×). A peça congelada é a **aceleração**, `{ speedup }`: o que o datacenter aprendeu a dividir um trabalho grande entre milhares de máquinas.
+O Datacenter ganhou uma saída. Ela fica pronta no momento em que aparecia "Em breve: IA" (o marcador `datacenter.complete`: 4.096 servidores juntos e aceleração de pelo menos 2.048×). A peça congelada é a **aceleração**, `{ speedup }`: o que o datacenter aprendeu a dividir um trabalho grande entre milhares de máquinas.
 
 No campus de GPUs, ela multiplica a computação por aceleração ÷ 2.048, no mínimo ×1 (`deployBonus` em `pieces.ts`). Quem sai no mínimo leva ×1; quem leva o datacenter perto de 3.000× leva ×1,5.
 
@@ -979,6 +979,18 @@ A auditoria de acessibilidade deu zero problemas na tela, no mercado, no datashe
 - **O clique** é um passo de treino à mão: um peso muda de lugar (um por clique, em rodízio) e o ponto vermelho dá um pulo para baixo.
 - **O gráfico ficou mais largo** (de 10¹² a 10²⁷ operações, e erro até cerca de 40), para a curva dos primeiros treinos caber.
 - Com "reduzir animações", a curva aparece inteira e parada. Os quadros-chave só dependem do que muda numa compra, então nada recomeça a cada tick.
+
+### A saída do Datacenter e o fim da Era 7 (etapa 4)
+
+**A tela do Deploy.** O Datacenter ganhou uma `transitionView`, com as mesmas regras das outras saídas: o "?" dos 1.024 servidores continua como aviso até a saída ficar pronta, e daí o card **"Deploy · pronto!"** toma o lugar dele. "Em breve: IA" não aparece mais. A tela mostra a aceleração, quantos servidores trabalham juntos e o que isso vale no campus ("na IA: computação do campus ×1,52"). A prévia (`datacenter/DeployPreview.svelte`) reaproveita a curva de erro do antigo "Em breve: IA", com a aceleração embaixo. Ao seguir, fecha-se a capa da sala escura ("Datacenter · Era 6 completa"), e o papel milimetrado começa à mão.
+
+**O fim da Era 7.** A Era 8 ainda não existe, então a Era 7 termina como o Datacenter terminava na v0.7:
+- o "?" aparece com 1 bilhão de parâmetros ("a energia de uma cidade inteira…"), que é o gargalo da rota;
+- "Em breve: Cidade" aparece com o erro até 1,95 (o marcador `ia.complete`).
+
+A prévia (`ia/CityTeaser.svelte`) é um mapa desenhado com as duas canetas do laboratório: os quarteirões, o rio em azul e a fibra em vermelho saindo do campus até as antenas. É uma amostra da cartografia do Ato III.
+
+**Testes:** `game.test.ts` faz a passagem Datacenter → IA e confere o bônus do Deploy. No navegador, o teste do fim do Datacenter virou o teste do Deploy, e entrou um para o fim da Era 7. A rota inteira agora vai do zero até o Script de treino, por sete transições. O teste do modo de teste usa a Era 7 (a última) para a tela "Em breve" e para o começo à mão.
 
 ## 26. Decisões combinadas
 

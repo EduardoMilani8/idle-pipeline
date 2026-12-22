@@ -8,8 +8,8 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 - **v0.7.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota inteira: Era 0, Matéria-prima → "Primeiro wafer" → Era 1, Transistor → "Circuito integrado" → Era 2, Processador → "Tape-out" → Era 3, Memória → "Primeiro boot" → Era 4, Computador → "Conexão" → Era 5, Rede local → "Online" → Era 6, Datacenter, que termina em "Em breve: IA".
 - **A v0.7** trouxe o Online e a Era 6 (a sala escura com os LEDs, com a Lei de Amdahl e os limites de energia, PUE e rede), com o design aprovado em 15/12 (ARQUITETURA, seção 24). A v0.6 trouxe a Conexão e a Era 5 (seção 23).
-- **Em andamento: a v0.8** (o Deploy e a Era 7, IA). As etapas 1 a 3 estão feitas: as regras, o simulador, a tela e as animações. A Era 7 já está no jogo depois do Datacenter, mas por enquanto só se chega nela pelo modo de teste (o Deploy entra na etapa 4). A próxima é a etapa 4.
-- **Testes:** falta o Eduardo testar a Conexão, a Era 5, o Online e a Era 6 (lista abaixo; o modo de teste ajuda).
+- **Em andamento: a v0.8** (o Deploy e a Era 7, IA). As etapas 1 a 4 estão feitas: as regras, o simulador, a tela, as animações, o Deploy e o fim da Era 7. Já dá para ir da areia até a IA jogando, e a rota termina em "Em breve: Cidade". Falta a etapa 5, o fechamento da 0.8.0.
+- **Testes:** falta o Eduardo testar a Conexão, a Era 5, o Online, a Era 6, o Deploy e a Era 7 (lista abaixo; o modo de teste ajuda).
 - **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.7.0` saem do teu computador (comandos abaixo).
 
 ## Preparar a máquina
@@ -107,7 +107,16 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Os três limites:** os LEDs apagados (sem energia) e violeta (fora da rede). Os cards dizem o que segura ("falta energia"). A Refrigeração baixa o PUE e liga mais servidores com a mesma energia.
 - [ ] **Animações:** cada rodada começa com a parte sequencial (um LED dourado e os outros magenta, esperando) e termina com a paralela (todos verde-água). Com muitos servidores e uma parte sequencial grande, a sala fica magenta quase o tempo todo; a Paralelização deixa ela verde. O clique liga um cabo no primeiro rack.
 - [ ] **Bônus do Online:** o datasheet mostra "bônus do SLA (Era 5)".
-- [ ] **Fim:** com 1.024 servidores juntos aparece o "?" ("milhares de máquinas, um trabalho só…"). Com 4.096 juntos e aceleração de pelo menos 2.048×, aparece **"Em breve: IA"**, uma vez só.
+- [ ] **Fim:** com 1.024 servidores juntos aparece o "?" ("milhares de máquinas, um trabalho só…"). Com 4.096 juntos e aceleração de pelo menos 2.048×, o "?" dá lugar ao card **"Deploy · pronto!"**. A tela mostra a aceleração e a computação do campus (×1 a ×1,52); "Seguir para a IA" fecha a capa da sala dos servidores.
+
+**Era 7, IA**
+- [ ] **Abertura:** "tu ajustas os pesos". Cada clique muda um peso de lugar, e o ponto vermelho dá um pulo. 10 cliques compram o Script de treino: erro 16,52, com 1 milhão de parâmetros.
+- [ ] **A lei de escala:** Parâmetros e Dados baixam o erro, cada vez menos. A barra "onde está o erro" diz qual dos dois comprar, e a nota à mão avisa quando a proporção foge dos 20 tokens por parâmetro.
+- [ ] **O limite de 30 dias:** um modelo que não cabe aparece travado com "não cabe em 30 dias: mais GPUs". GPUs, Precisão e Interconexão encurtam o treino.
+- [ ] **Arquitetura:** cada uma desce a fronteira inteira; as anteriores ficam pontilhadas.
+- [ ] **Animações:** a pena desenha a curva do treino, mais devagar quanto mais dias ele leva; as GPUs claras esperam a interconexão; os pesos assentam ao longo do treino.
+- [ ] **Bônus do Deploy:** o datasheet mostra "bônus do deploy (Era 6)".
+- [ ] **Fim:** com 1 bilhão de parâmetros aparece o "?" ("a energia de uma cidade inteira…"). Com o erro até 1,95, aparece **"Em breve: Cidade"**, uma vez só.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.
@@ -166,8 +175,8 @@ As etapas:
 1. ✅ As regras do Deploy e da Era 7, o simulador (16,6 min) e o meio e o fim da Era 7 no modo de teste (`ia/debug.ts`).
 2. ✅ A tela do papel milimetrado e a Era 7 entrando no jogo (no modo de teste: botão **7 IA**).
 3. ✅ As animações: a pena desenhando a curva do treino, as GPUs esperando a interconexão, os pesos e o clique como passo de treino (`ia/motion.ts`; ARQUITETURA, seção 25).
-4. **(próxima)** A transição Deploy e o fim da Era 7 ("Em breve: Cidade").
-5. Revisão geral, documentação e versão 0.8.0, fechando o Ato II.
+4. ✅ A transição Deploy (a tela, com a aceleração que vai junto) e o fim da Era 7 ("Em breve: Cidade").
+5. **(próxima)** Revisão geral, documentação e versão 0.8.0, fechando o Ato II.
 
 ### Como se adiciona uma era
 
