@@ -1,9 +1,11 @@
 // The planet era as the UI sees it: rules + theme + drawing + texts.
-import { formatNumber } from '../../core/format';
+import { formatDecimal, formatNumber } from '../../core/format';
 import { t } from '../../i18n';
+import { planetBonus } from '../pieces';
 import type { EraModule } from '../types';
 import { PLANETA_BALANCE } from './balance';
-import { describeUpgrade } from './describe';
+import { describeUpgrade, formatCelsius, formatKardashev, formatWatts } from './describe';
+import LaunchPreview from './LaunchPreview.svelte';
 import { PLANETA_LAYOUT } from './layout';
 import { planetaLogic } from './logic';
 import MiniPlaneta from './MiniPlaneta.svelte';
@@ -14,6 +16,7 @@ import type { PlanetaStats } from './stats';
 import { planetaTheme } from './theme';
 
 const calculations = t.currency.calculations;
+const launch = t.transition.planeta;
 
 export const planetaEra: EraModule<PlanetaStats> = {
   ...planetaLogic,
@@ -39,7 +42,21 @@ export const planetaEra: EraModule<PlanetaStats> = {
   MiniView: MiniPlaneta,
   Datasheet: PlanetaDatasheet,
   describeUpgrade,
-  // The "?" card close to type I, then "Em breve: Órbita".
+  // To orbit: a type I civilization on a planet still cool enough.
+  transitionView: {
+    name: launch.name,
+    feminine: true,
+    effect: launch.effect,
+    body: launch.body,
+    piece: (stats) => [launch.power(formatWatts(stats.watts), formatKardashev(stats.kardashev)), launch.warming(formatCelsius(stats.warmingC))],
+    bonus: (stats) => launch.bonus(formatDecimal(planetBonus({ watts: stats.watts }))),
+    later: launch.later,
+    confirm: launch.confirm,
+    eraName: t.planeta.eraName,
+    coverLabel: launch.cover,
+    Preview: LaunchPreview,
+  },
+  // The "?" card close to type I stays as a warning, until the way out is ready.
   teaser: {
     isTeased: (state) => planetaLogic.computeStats(state, state.results).kardashev >= PLANETA_BALANCE.teaserKardashev,
     name: t.teaser.name,

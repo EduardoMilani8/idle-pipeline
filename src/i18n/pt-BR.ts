@@ -79,6 +79,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} cálculos`,
       produced: 'cálculos feitos',
     },
+    cargo: {
+      perSecond: (rate: string) => `carga no espaço · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} de carga pra gastar`,
+      cost: (cost: string) => `${cost} de carga`,
+      produced: 'carga no espaço',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -496,6 +502,50 @@ export const ptBR = {
     clickAria: (gain: string) => `Acender uma cidade: +${gain} ${gain === '1' ? 'cálculo' : 'cálculos'}`,
   },
 
+  /** Era 11: rockets, from the ground to the Moon. */
+  orbita: {
+    eraName: 'Órbita',
+    ariaLabel:
+      'Uma carta celeste com a Terra no meio e três órbitas: a baixa, a geoestacionária e a da Lua, com satélites girando e foguetes a caminho. À direita, a plataforma de lançamento, do que o foguete é feito, um gráfico da carga que chega por delta-v e uma palavra de memória com os bits que a radiação inverte',
+    orbits: ['órbita baixa', 'órbita geoestacionária', 'órbita da Lua'],
+    places: ['órbita baixa', 'órbita geoestacionária', 'a Lua'],
+    belt: 'cinturão de radiação',
+    notToScale: 'fora de escala',
+    propellants: ['combustível sólido', 'querosene e oxigênio', 'metano e oxigênio', 'hidrogênio e oxigênio', 'nuclear térmico'],
+    shortPropellants: ['sólido', 'querosene', 'metano', 'hidrogênio', 'nuclear'],
+    codes: ['sem correção', 'código de Hamming', 'Hamming e varredura', 'chipkill e varredura'],
+    every: (time: string) => `um lançamento a cada ${time}`,
+    perSecond: (n: string) => `${n} ${n === '1' ? 'lançamento' : 'lançamentos'} por segundo`,
+    seconds: (n: string) => `${n} s`,
+    minutes: (n: string) => `${n} min`,
+    rocketMass: (mass: string) => `foguete de ${mass}`,
+    stages: (n: number) => `${n} estágios`,
+    flights: (n: number) => (n === 1 ? 'cada foguete voa 1 vez' : `cada foguete voa ${n} vezes`),
+    exhaust: (speed: string) => `exaustão a ${speed} km/s`,
+    madeTitle: 'DO QUE O FOGUETE É FEITO',
+    propellantShare: (share: string) => `propelente ${share}`,
+    structureShare: (share: string) => `tanques e motores ${share}`,
+    payloadShare: (share: string) => `carga ${share}`,
+    chartTitle: 'QUANTO CHEGA × DELTA-V',
+    chartAxis: 'km/s',
+    wordTitle: 'MEMÓRIA: 64 + 8 BITS',
+    lost: (share: string) => `${share} se perdem`,
+    destination: (place: string) => `destino: ${place}`,
+    payload: (mass: string) => `${mass} de carga por lançamento`,
+    note: (kilos: string) => ['para cada quilo que chega,', `${kilos} saem do chão`],
+    noPad: 'nenhum foguete saiu do chão',
+    mini: (place: string, mass: string) => `${place} · ${mass}`,
+    teaser: {
+      effect: 'uma nave na Lua, pronta para ir mais longe…',
+      title: 'Em breve: Partida',
+      body: 'Mil toneladas pousadas na Lua, de uma vez só. É o bastante para uma nave que não volta: a que leva a próxima fábrica de chips para outro mundo. Lá não tem areia de praia nem rede elétrica. Tudo começa de novo.',
+      previewCaption: 'falta escolher o mundo',
+      previewAria: 'Uma nave saindo da Lua, com quatro mundos ao longe',
+    },
+    hint: ['tu és o foguete:', 'clica na plataforma ←'],
+    clickAria: (gain: string) => `Lançar um foguete: +${gain} no espaço`,
+  },
+
   /** The test panel (?debug in the address). Not part of the game. */
   debug: {
     title: 'Modo de teste',
@@ -872,6 +922,39 @@ export const ptBR = {
       name: 'Satélites',
       effect: (share: string, latency: string, people: string) => `${share} do tráfego: ${latency}, ${people} on-line`,
     },
+    'orbita.plataforma': {
+      name: 'Plataforma de lançamento',
+      effect: 'os foguetes saem sozinhos',
+    },
+    'orbita.foguete': {
+      name: 'Foguete maior',
+      effect: (rocket: string, payload: string) => `${rocket} no chão: carga ${payload}`,
+    },
+    'orbita.montagem': {
+      name: 'Linha de montagem',
+      effect: (factor: string, launches: string) => `×${factor}: ${launches}`,
+    },
+    'orbita.propelente': {
+      name: 'Propelente',
+      effect: (name: string, share: string) => `${name}: chega ${share}`,
+    },
+    'orbita.estagios': {
+      name: 'Estágios',
+      effect: (n: number, share: string) => `${n} estágios: chega ${share}`,
+    },
+    'orbita.reuso': {
+      name: 'Reúso',
+      effect: (flights: number, factor: string) => `cada foguete voa ${flights} vezes: lançamentos ×${factor}`,
+    },
+    'orbita.destino': {
+      name: 'Destino',
+      effect: (place: string, value: string, share: string) => `${place}: cada quilo vale ×${value}, chega ${share}`,
+      requirement: 'o foguete não chega lá: mais estágios ou outro propelente',
+    },
+    'orbita.ecc': {
+      name: 'Memória com correção',
+      effect: (name: string, lost: string) => `${name}: bits perdidos ${lost}`,
+    },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
       effect: (hz: string) => `clock automático: ${hz}`,
@@ -1078,6 +1161,18 @@ export const ptBR = {
       cover: 'atlas escolar',
       previewCaption: (ms: string) => `latência · ${ms}`,
     },
+    planeta: {
+      name: 'Órbita',
+      effect: 'o planeta não tem mais para onde crescer',
+      body: 'A humanidade é uma civilização do tipo I, e cada watt a mais só esquenta a Terra. O lugar para crescer é lá em cima. Em 4 de outubro de 1957, uma bola de 84 kg com um rádio deu a volta na Terra dizendo "bip". Era o Sputnik, e precisou de um foguete de 267 toneladas. A energia do planeta vai junto: quanto mais potência, mais foguetes saem.',
+      power: (watts: string, k: string) => `energia do planeta: ${watts} (K ${k})`,
+      warming: (celsius: string) => `aquecimento: +${celsius} °C`,
+      bonus: (multiplier: string) => `na Órbita: lançamentos ×${multiplier}`,
+      later: 'Ficar mais um pouco vale a pena se ainda cabe energia: cada nível a mais multiplica os lançamentos por 1,26.',
+      confirm: 'Seguir para a Órbita',
+      cover: 'a Terra à noite',
+      previewCaption: (watts: string) => `energia · ${watts}`,
+    },
   },
 
   datasheet: {
@@ -1185,6 +1280,29 @@ export const ptBR = {
       sla: 'bônus do SLA (Era 5)',
       production: 'tarefas por segundo',
       noRack: 'nenhum rack ligado: tu ligas os cabos',
+    },
+    orbita: {
+      intro: 'A conta do foguete, com os valores de agora.',
+      formulas: [
+        'produção = lançamentos × carga × valor do destino × bits que sobrevivem',
+        'estágio = (e^(−Δv ÷ (estágios × exaustão)) − 8%) ÷ 92%',
+        'chega = estágio elevado ao número de estágios',
+        'reúso = 1,1 ÷ (1 ÷ voos + 0,1)',
+      ],
+      rocket: 'foguete',
+      deltaV: 'delta-v até o destino',
+      exhaust: 'velocidade da exaustão',
+      stages: 'estágios',
+      share: 'quanto do foguete chega',
+      payload: 'carga por lançamento',
+      launches: 'lançamentos por segundo',
+      reuse: 'reúso',
+      value: 'valor de cada quilo',
+      lost: 'bits perdidos na radiação',
+      useful: 'memória que sobra',
+      planet: 'bônus do planeta (Era 10)',
+      production: 'carga no espaço por segundo',
+      noPad: 'nenhum foguete ainda: tu és o foguete',
     },
     planeta: {
       intro: 'A conta que o planeta faz, com os valores de agora.',

@@ -10,9 +10,10 @@ import type { MemoriaStats } from '../eras/memoria/stats';
 import { computeStats } from '../core/engine';
 import { COMPUTADOR } from '../eras/computador/logic';
 import type { ComputadorStats } from '../eras/computador/stats';
-import { cidadeSetup, continenteSetup, computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, planetaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
+import { cidadeSetup, continenteSetup, computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, orbitaSetup, planetaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
 import { DATACENTER } from '../eras/datacenter/logic';
 import { IA } from '../eras/ia/logic';
+import { ORBITA } from '../eras/orbita/logic';
 import { PLANETA } from '../eras/planeta/logic';
 import { CONTINENTE } from '../eras/continente/logic';
 import { CIDADE } from '../eras/cidade/logic';
@@ -285,5 +286,31 @@ describe('Era 10 · Planeta, in detail', () => {
     expect(bought(PLANETA.satellites)).toHaveLength(4);
     expect(bought(PLANETA.radiators).length).toBeGreaterThanOrEqual(2);
     expect(bought(PLANETA.efficiency).length).toBeLessThan(45);
+  });
+});
+
+describe('Era 11 · Órbita, in detail', () => {
+  const result = simulateEra(orbitaSetup());
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+  const share = (row: { detail: string }) => Number(/carga +([0-9.]+)%/.exec(row.detail)![1]);
+
+  it('starts with the launch pad, bought by launching by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(ORBITA.pad);
+  });
+
+  it('goes to the Moon through the geostationary orbit, and less of the rocket arrives each time', () => {
+    const trips = bought(ORBITA.destination);
+    expect(trips).toHaveLength(2);
+    for (const row of trips) {
+      expect(share(row)).toBeLessThan(share(result.rows[result.rows.indexOf(row) - 1]));
+      expect(share(row)).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+
+  it('answers with better propellants and stages, and needs the memory code', () => {
+    expect(bought(ORBITA.propellant).length).toBeGreaterThanOrEqual(3);
+    expect(bought(ORBITA.stages)).toHaveLength(2);
+    expect(bought(ORBITA.reuse)).toHaveLength(4);
+    expect(bought(ORBITA.ecc)).toHaveLength(3);
   });
 });

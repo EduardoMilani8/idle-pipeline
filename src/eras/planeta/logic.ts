@@ -145,6 +145,12 @@ export function createPlanetaLogic(b: PlanetaBalance = PLANETA_BALANCE): EraLogi
     },
 
     isComplete: (state) => hasFlag(state, PLANETA_FLAGS.complete),
+
+    // To orbit: the planet's power goes along.
+    transition: {
+      isReady: (state) => hasFlag(state, PLANETA_FLAGS.complete),
+      result: (_state, stats) => ({ watts: stats.watts }),
+    },
   };
 }
 

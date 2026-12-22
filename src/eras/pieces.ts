@@ -290,3 +290,26 @@ export function continentBonus(piece: ContinentPiece | null): number {
   if (!piece) return 1;
   return Math.max(1, CONTINENT.referenceMs / piece.latencyMs);
 }
+
+/**
+ * The planet from Era 10 (the way to orbit): its power. The minimum to leave
+ * Era 10 is type I, 10¹⁶ W, worth ×1.
+ */
+export const PLANET = { referenceWatts: 1e16 } as const;
+
+export interface PlanetPiece {
+  watts: number;
+}
+
+/** The planet frozen at the end of Era 10, if there is one. */
+export function readPlanet(results: EraResults): PlanetPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.planeta];
+  if (!piece || !(piece.watts > 0)) return null;
+  return { watts: piece.watts };
+}
+
+/** What the planet's energy adds to the launches: ×√(power ÷ 10¹⁶ W), at least ×1. */
+export function planetBonus(piece: PlanetPiece | null): number {
+  if (!piece) return 1;
+  return Math.max(1, Math.sqrt(piece.watts / PLANET.referenceWatts));
+}

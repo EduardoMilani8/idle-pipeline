@@ -10,11 +10,12 @@ import { MATERIA } from '../eras/materia/logic';
 import { MEMORIA } from '../eras/memoria/logic';
 import { COMPUTADOR_DEBUG } from '../eras/computador/debug';
 import { DATACENTER_DEBUG } from '../eras/datacenter/debug';
+import { PLANETA_DEBUG } from '../eras/planeta/debug';
 import { CONTINENTE_DEBUG } from '../eras/continente/debug';
 import { CIDADE_DEBUG } from '../eras/cidade/debug';
 import { IA_DEBUG } from '../eras/ia/debug';
 import { REDE_DEBUG } from '../eras/rede/debug';
-import { deployBonus, cityBonus, continentBonus, modelBonus, onlineBonus } from '../eras/pieces';
+import { deployBonus, cityBonus, continentBonus, modelBonus, planetBonus, onlineBonus } from '../eras/pieces';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
@@ -273,6 +274,20 @@ describe('Game: from one era to the next', () => {
     const { latencyMs } = game.state.results.continente as { latencyMs: number };
     expect(latencyMs).toBeLessThanOrEqual(7.5);
     expect(game.stats).toMatchObject({ continentBonus: continentBonus({ latencyMs }) });
+    expect(game.advance()).toBe(false);
+  });
+
+  it('leaves the ground with the planet', () => {
+    const state = createInitialState(0, 'planeta');
+    state.levels = { ...PLANETA_DEBUG.end };
+    state.results = { continente: { latencyMs: 7.1 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('orbita');
+    expect(game.manual).toBe(true); // "tu és o foguete"
+    const { watts } = game.state.results.planeta as { watts: number };
+    expect(watts).toBeGreaterThanOrEqual(1e16);
+    expect(game.stats).toMatchObject({ planetBonus: planetBonus({ watts }) });
     expect(game.advance()).toBe(false);
   });
 

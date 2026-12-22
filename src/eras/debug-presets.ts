@@ -12,6 +12,7 @@ import { IA_DEBUG } from './ia/debug';
 import { ERA_IDS } from './ids';
 import { MATERIA_DEBUG } from './materia/debug';
 import { MEMORIA_DEBUG } from './memoria/debug';
+import { ORBITA_DEBUG } from './orbita/debug';
 import { PLANETA_DEBUG } from './planeta/debug';
 import { REDE_DEBUG } from './rede/debug';
 import { TRANSISTOR_DEBUG } from './transistor/debug';
@@ -35,4 +36,5 @@ export const ERA_DEBUG_PRESETS: Record<string, EraDebugPresets> = {
   [ERA_IDS.cidade]: CIDADE_DEBUG,
   [ERA_IDS.continente]: CONTINENTE_DEBUG,
   [ERA_IDS.planeta]: PLANETA_DEBUG,
+  [ERA_IDS.orbita]: ORBITA_DEBUG,
 };

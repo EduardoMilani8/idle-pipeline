@@ -21,7 +21,7 @@ export interface EraScript {
   /** Levels that finish the era. */
   end: Record<string, number>;
   /** The way out: the screen's name, its texts, the button and the piece saved. */
-  wayOut?: { name: string; ready: string; title: string; shows: string[]; confirm: string; piece: string };
+  wayOut?: { name: string; ready: string; title: string; shows: (string | RegExp)[]; confirm: string; piece: string };
 }
 
 export const OUTER_ERAS: EraScript[] = [
@@ -82,8 +82,34 @@ export const OUTER_ERAS: EraScript[] = [
       'planeta.rede': 1, 'planeta.energia': 14, 'planeta.matriz': 4, 'planeta.radiadores': 4,
       'planeta.eficiencia': 36, 'planeta.cabos': 5, 'planeta.satelites': 4,
     },
+    wayOut: {
+      name: 'Órbita',
+      ready: 'pronta',
+      title: 'Era 10 completa',
+      shows: [/energia do planeta: 14,4.PW \(K 1,02\)/, 'na Órbita: lançamentos ×1,2'],
+      confirm: 'Seguir para a Órbita',
+      piece: 'watts',
+    },
+  },
+  {
+    id: 'orbita',
+    results: { continente: { latencyMs: 7.1 }, planeta: { watts: 1.44e16 } },
+    hint: 'tu és o foguete:',
+    click: /Lançar um foguete/,
+    buy: /Comprar Plataforma de lançamento por 10 kg de carga/,
+    rate: /^carga no espaço · .+ por segundo$/,
+    shows: ['foguete de 30 t', 'um lançamento a cada 3,5 min', 'destino: órbita baixa', 'para cada quilo que chega,'],
+    cards: ['48 t no chão: carga 250 kg → 400 kg', 'querosene e oxigênio: chega 0,8% → 3,1%', 'o foguete não chega lá: mais estágios ou outro propelente'],
+    teased: {
+      'orbita.plataforma': 1, 'orbita.foguete': 9, 'orbita.montagem': 10, 'orbita.propelente': 2,
+      'orbita.estagios': 1, 'orbita.reuso': 3, 'orbita.destino': 2, 'orbita.ecc': 2,
+    },
+    end: {
+      'orbita.plataforma': 1, 'orbita.foguete': 14, 'orbita.montagem': 15, 'orbita.propelente': 4,
+      'orbita.estagios': 2, 'orbita.reuso': 4, 'orbita.destino': 2, 'orbita.ecc': 3,
+    },
   },
 ];
 
 /** The last era so far: it ends in "Em breve". */
-export const LAST_ERA = { id: 'planeta', button: '10 Planeta', automation: 'Rede elétrica global', soon: 'Em breve: Órbita', completed: 'Era 10 completa' };
+export const LAST_ERA = { id: 'orbita', button: '11 Órbita', automation: 'Plataforma de lançamento', soon: 'Em breve: Partida', completed: 'Era 11 completa' };

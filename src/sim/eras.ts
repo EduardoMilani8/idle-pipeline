@@ -42,6 +42,9 @@ import type { ContinenteStats } from '../eras/continente/stats';
 import { PLANETA_BALANCE, type PlanetaBalance } from '../eras/planeta/balance';
 import { createPlanetaLogic, PLANETA, PLANETA_FLAGS } from '../eras/planeta/logic';
 import type { PlanetaStats } from '../eras/planeta/stats';
+import { ORBITA_BALANCE, type OrbitaBalance } from '../eras/orbita/balance';
+import { createOrbitaLogic, ORBITA, ORBITA_FLAGS } from '../eras/orbita/logic';
+import type { OrbitaStats } from '../eras/orbita/stats';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -427,6 +430,30 @@ export function planetaSetup(balance: PlanetaBalance = PLANETA_BALANCE): EraSimS
   };
 }
 
+export function orbitaSetup(balance: OrbitaBalance = ORBITA_BALANCE): EraSimSetup {
+  const logic = createOrbitaLogic(balance);
+  const statsOf = (state: GameState) => logic.computeStats(state, state.results) as OrbitaStats;
+  return {
+    id: 'orbita',
+    label: 'Era 11 · Órbita',
+    logic,
+    goals: ERA_GOALS,
+    isDone: (state) => hasFlag(state, ORBITA_FLAGS.complete),
+    milestones: { '"?" (a Lua)': (state) => statsOf(state).destination >= 2 },
+    // The requirement: the Moon, then a rocket that leaves a thousand tonnes there.
+    goalUpgrades(state) {
+      if (getLevel(state, ORBITA.pad) === 0) return [];
+      return statsOf(state).destination < balance.complete.destination ? [] : [ORBITA.rocket];
+    },
+    detail(stats) {
+      const s = stats as OrbitaStats;
+      return `foguete ${s.rocketTonnes.toFixed(0).padStart(6)} t  ve ${s.exhaust}  est ${s.stages}  dest ${s.destination}  carga ${(s.payloadShare * 100).toFixed(1).padStart(4)}% = ${s.payloadTonnes.toFixed(1).padStart(7)} t  reuso ${s.reuse}  ecc ${s.ecc} (${s.usefulShare.toFixed(2)})  ${s.launchesPerSecond.toFixed(2)}/s`;
+    },
+    lookaheadPairs: true,
+    formatAmount: (value) => formatNumber(value),
+  };
+}
+
 /** Every simulated era, in route order. */
 export const SIM_ERAS = (): EraSimSetup[] => [
   materiaSetup(),
@@ -440,4 +467,5 @@ export const SIM_ERAS = (): EraSimSetup[] => [
   cidadeSetup(),
   continenteSetup(),
   planetaSetup(),
+  orbitaSetup(),
 ];
