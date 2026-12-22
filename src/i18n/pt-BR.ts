@@ -337,6 +337,13 @@ export const ptBR = {
     noScript: 'nenhum treino rodando',
     mini: (loss: string, params: string) => `erro ${loss} · ${params}`,
     doesNotFit: 'não cabe em 30 dias: mais GPUs',
+    teaser: {
+      effect: 'a energia de uma cidade inteira…',
+      title: 'Em breve: Cidade',
+      body: 'O erro do teu modelo caiu até o do Chinchilla, um modelo de verdade, de 2022, e daqui para a frente cada melhora custa muito mais: o piso está perto. Mas o campus já gasta a energia de uma cidade pequena, e as respostas ainda precisam chegar na casa de quem pergunta. Falta o que existe em volta dele: usinas, fibra nas ruas e antenas. Falta uma cidade.',
+      previewCaption: 'falta a cidade em volta',
+      previewAria: 'O mapa de uma cidade: quarteirões, um rio e a fibra saindo do campus até as antenas',
+    },
     hint: ['tu ajustas os pesos:', 'clica nos pesos ←'],
     clickAria: (gain: string) => `Ajustar os pesos: +${gain} ${gain === '1' ? 'resposta' : 'respostas'}`,
   },

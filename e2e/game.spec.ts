@@ -645,3 +645,33 @@ test('the end of the datacenter era: the "?" with 1.024 servers together, then "
   await expect(page.getByText(/^tarefas · .+ por segundo$/)).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Em breve: IA' })).toHaveCount(0);
 });
+
+test('the end of the AI era: the "?" with 1 billion parameters, then "Em breve: Cidade"', async ({ page }) => {
+  // 1 billion parameters on an LSTM: the "?" shows, the loss (2,75) is still far from the Chinchilla model's.
+  await seedEraSave(page, {
+    era: 'ia',
+    levels: { 'ia.script': 1, 'ia.gpus': 9, 'ia.precisao': 2, 'ia.interconexao': 1, 'ia.parametros': 10, 'ia.dados': 10, 'ia.arquitetura': 2 },
+    results: { datacenter: { speedup: 2048 } },
+  });
+  await page.goto('./?debug');
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Em breve: Cidade' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // A Transformer with 65 billion parameters: the era's end, one screen, once.
+  await page.evaluate(() => {
+    const game = (window as unknown as { __game: { state: { levels: Record<string, number> }; save(): void } }).__game;
+    Object.assign(game.state.levels, { 'ia.gpus': 14, 'ia.precisao': 3, 'ia.interconexao': 2, 'ia.parametros': 16, 'ia.dados': 16, 'ia.arquitetura': 3 });
+    game.save();
+  });
+  await page.reload();
+  const screen = page.getByRole('dialog', { name: 'Em breve: Cidade' });
+  await expect(screen).toBeVisible();
+  await expect(screen).toContainText('Era 7 completa');
+  await screen.getByRole('button', { name: 'Continuar' }).click();
+  await expect(screen).toBeHidden();
+  await page.reload();
+  await expect(page.getByText(/^respostas · .+ por segundo$/)).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Em breve: Cidade' })).toHaveCount(0);
+});

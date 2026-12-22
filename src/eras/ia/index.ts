@@ -2,6 +2,8 @@
 import { formatNumber } from '../../core/format';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
+import { IA_BALANCE } from './balance';
+import CityTeaser from './CityTeaser.svelte';
 import { describeUpgrade } from './describe';
 import IaDatasheet from './IaDatasheet.svelte';
 import IaDrawing from './IaDrawing.svelte';
@@ -37,4 +39,15 @@ export const iaEra: EraModule<IaStats> = {
   MiniView: MiniIa,
   Datasheet: IaDatasheet,
   describeUpgrade,
+  // Era 8 is not built yet: the "?" card with 1 billion parameters, then
+  // "Em breve: Cidade" with the loss of the Chinchilla model (the era's end).
+  teaser: {
+    isTeased: (state) => iaLogic.computeStats(state, state.results).params >= IA_BALANCE.teaserParams,
+    name: t.teaser.name,
+    effect: t.ia.teaser.effect,
+    aria: t.teaser.aria,
+    title: t.ia.teaser.title,
+    body: t.ia.teaser.body,
+    Preview: CityTeaser,
+  },
 };
