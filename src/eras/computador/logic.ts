@@ -52,7 +52,6 @@ export function createComputadorLogic(b: ComputadorBalance = COMPUTADOR_BALANCE)
       maxLevel: b.programs.maxLevel,
       baseCost: b.programs.baseCost,
       costGrowth: b.programs.costGrowth,
-      endless: true,
       isRevealed: afterMonitor,
       isAvailable: afterMonitor,
     },

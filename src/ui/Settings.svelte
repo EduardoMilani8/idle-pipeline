@@ -14,6 +14,8 @@
     stats: EraStats;
     /** The current era's datasheet (its formula with the current values). */
     Datasheet: Component<{ stats: EraStats }>;
+    /** Lines under the datasheet: what the Laboratory and this world do to the total. */
+    notes?: string[];
     onreducemotion: (on: boolean) => void;
     /** Returns the save as a copyable string. */
     onexport: () => string;
@@ -23,7 +25,7 @@
     onclose: () => void;
   }
 
-  let { reduceMotion, stats, Datasheet, onreducemotion, onexport, onimport, onreset, onclose }: Props = $props();
+  let { reduceMotion, stats, Datasheet, notes = [], onreducemotion, onexport, onimport, onreset, onclose }: Props = $props();
 
   let view: 'main' | 'datasheet' = $state('main');
 
@@ -92,6 +94,7 @@
 
     {#if view === 'datasheet'}
       <Datasheet {stats} />
+      {#each notes as note (note)}<p class="dica">{note}</p>{/each}
     {:else}
       <section>
         <div class="linha">

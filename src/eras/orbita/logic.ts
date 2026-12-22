@@ -49,12 +49,11 @@ export function payloadShareOf(deltaV: number, exhaust: number, stages: number, 
 export function createOrbitaLogic(b: OrbitaBalance = ORBITA_BALANCE): EraLogic<OrbitaStats> {
   const always = () => true;
   const afterPad = (state: GameState) => padOn(state);
-  const upgrade = (id: string, maxLevel: number, cost: { baseCost: number; costGrowth: number }, endless = false): UpgradeDef => ({
+  const upgrade = (id: string, maxLevel: number, cost: { baseCost: number; costGrowth: number }): UpgradeDef => ({
     id,
     maxLevel,
     baseCost: cost.baseCost,
     costGrowth: cost.costGrowth,
-    endless,
     isRevealed: afterPad,
     isAvailable: afterPad,
   });
@@ -68,8 +67,8 @@ export function createOrbitaLogic(b: OrbitaBalance = ORBITA_BALANCE): EraLogic<O
 
   const upgrades: UpgradeDef[] = [
     { id: ORBITA.pad, maxLevel: 1, baseCost: b.pad.baseCost, costGrowth: 1, isRevealed: always, isAvailable: always },
-    upgrade(ORBITA.rocket, b.rocket.maxLevel, b.rocket, true),
-    upgrade(ORBITA.line, b.line.maxLevel, b.line, true),
+    upgrade(ORBITA.rocket, b.rocket.maxLevel, b.rocket),
+    upgrade(ORBITA.line, b.line.maxLevel, b.line),
     upgrade(ORBITA.propellant, b.propellant.exhaust.length - 1, b.propellant),
     upgrade(ORBITA.stages, b.stages.counts.length - 1, b.stages),
     upgrade(ORBITA.reuse, b.reuse.flights.length - 1, b.reuse),

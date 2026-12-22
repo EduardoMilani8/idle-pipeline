@@ -76,17 +76,13 @@ export interface ClickTarget {
   hintAt: { x: number; y: number };
 }
 
-/** The bottleneck pointing at an era that is not built yet: the "?" card and the "coming soon" screen. */
+/** The bottleneck pointing at what comes next: the "?" card, before the way out is ready. */
 export interface NextEraTeaser {
   /** The "?" card is in the market. */
   isTeased(state: GameState): boolean;
   name: string;
   effect: string;
   aria: string;
-  title: string;
-  body: string;
-  /** A glimpse of the next era for the "coming soon" screen. */
-  Preview?: Component;
 }
 
 export interface EraModule<S extends EraStats = EraStats> extends EraLogic<S> {
@@ -105,7 +101,7 @@ export interface EraModule<S extends EraStats = EraStats> extends EraLogic<S> {
   Datasheet: Component<{ stats: S }>;
   /** Market card texts for one of this era's upgrades (the state gives current values). */
   describeUpgrade(status: UpgradeStatus, state: GameState): UpgradeTexts;
-  /** What comes after this era, while that era is not built yet. */
+  /** The hint of what comes after this era. */
   teaser?: NextEraTeaser;
   /** How this era's way out looks (the rules are in `transition`, from EraLogic). */
   transitionView?: EraTransitionView<S>;
@@ -142,8 +138,5 @@ export interface EraTransitionView<S extends EraStats = EraStats> {
 // The stats type is erased here on purpose: the UI only passes each era its own stats.
 export type AnyEraModule = EraModule<any>;
 
-/** Flag set once the player has closed the "coming soon" screen of an era. */
-export const comingSoonSeenFlag = (eraId: string) => `${eraId}.comingSoonSeen`;
-
-/** Same, for the second showing, after every piece has been bought. */
-export const allBoughtSeenFlag = (eraId: string) => `${eraId}.allBoughtSeen`;
+/** Flag set once the departure's screen has opened by itself, at the end of a world's last era. */
+export const departSeenFlag = (eraId: string) => `${eraId}.departSeen`;

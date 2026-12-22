@@ -30,10 +30,20 @@ export async function seedSave(
   );
 }
 
+/** The part of a save about the worlds. By default: the Earth, no colonies. */
+interface WorldFields {
+  planet: string;
+  planetSeconds: number;
+  colonies: Record<string, { levels: Record<string, number>; results: Record<string, Record<string, number>>; seconds: number }>;
+  patents: number;
+  lab: Record<string, number>;
+  reduceMotion: boolean;
+}
+
 /** A save in the current format, in any era (the one above is a v0.1 save: always the processor). */
 export async function seedEraSave(
   page: Page,
-  save: { era: string; levels: Record<string, number>; balance?: string; results?: Record<string, Record<string, number>> },
+  save: { era: string; levels: Record<string, number>; balance?: string; results?: Record<string, Record<string, number>>; ageMs?: number } & Partial<WorldFields>,
 ) {
   await page.addInitScript(
     ({ key, save }) => {
@@ -42,17 +52,22 @@ export async function seedEraSave(
       localStorage.setItem(
         key,
         JSON.stringify({
-          v: 2,
+          v: 3,
+          planet: save.planet ?? 'terra',
+          planetSeconds: save.planetSeconds ?? 0,
+          colonies: save.colonies ?? {},
+          patents: save.patents ?? 0,
+          lab: save.lab ?? {},
           era: save.era,
           balance: save.balance ?? '0',
           eraTotal: '0',
           levels: save.levels,
           flags: {},
           results: save.results ?? {},
-          settings: { reduceMotion: false },
+          settings: { reduceMotion: save.reduceMotion ?? false, autoBuy: true },
           playTimeSeconds: 0,
           createdAt: Date.now(),
-          savedAt: Date.now(),
+          savedAt: Date.now() - (save.ageMs ?? 0),
         }),
       );
     },

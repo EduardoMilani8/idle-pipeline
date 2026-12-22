@@ -1,5 +1,5 @@
 <!--
-  Preview of Era 7 on the "coming soon" screen: what the datacenter is for.
+  Preview of Era 7 on the way out's screen: what the datacenter is for.
   A training run's error falling step by step, noisy but going down, on a
   grid like the graph paper of the era to come.
 -->

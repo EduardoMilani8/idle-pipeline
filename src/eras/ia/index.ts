@@ -4,7 +4,6 @@ import { t } from '../../i18n';
 import { modelBonus } from '../pieces';
 import type { EraModule } from '../types';
 import { IA_BALANCE } from './balance';
-import CityTeaser from './CityTeaser.svelte';
 import { describeUpgrade, formatLoss, formatSize } from './describe';
 import IaDatasheet from './IaDatasheet.svelte';
 import IaDrawing from './IaDrawing.svelte';
@@ -61,8 +60,5 @@ export const iaEra: EraModule<IaStats> = {
     name: t.teaser.name,
     effect: t.ia.teaser.effect,
     aria: t.teaser.aria,
-    title: t.ia.teaser.title,
-    body: t.ia.teaser.body,
-    Preview: CityTeaser,
   },
 };

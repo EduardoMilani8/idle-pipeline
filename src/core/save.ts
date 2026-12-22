@@ -7,15 +7,16 @@
 // a version `old` save into a version `old + 1` save.
 import { D } from './decimal';
 import type { EraResults } from './era';
-import { createInitialState, type GameState } from './state';
+import { createInitialState, type Colony, type GameState } from './state';
 
 /**
  * History of the format:
  * - v1 (v0.1): one game, the processor. `instructions` and `runTotal`.
  * - v2 (v0.2): eras. `era`, `balance` and `eraTotal` (currency of the current
  *   era) and `results` (frozen pieces of finished eras).
+ * - v3 (v1.0): worlds. `planet`, `planetSeconds`, `colonies`, `patents` and `lab`.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_STORAGE_KEY = 'idle-pipeline:save';
 
 /** What is written to localStorage (as JSON). */
@@ -27,7 +28,12 @@ export interface SaveData {
   levels: Record<string, number>;
   flags: Record<string, boolean>;
   results: EraResults;
-  settings: { reduceMotion: boolean };
+  planet: string;
+  planetSeconds: number;
+  colonies: Record<string, Colony>;
+  patents: number;
+  lab: Record<string, number>;
+  settings: { reduceMotion: boolean; autoBuy: boolean };
   playTimeSeconds: number;
   createdAt: number;
   /** Epoch ms of this save, used to compute the time away. */
@@ -54,6 +60,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     eraTotal: runTotal,
     results: { materia: { ...LEGACY_MATERIALS_RESULT } },
   }),
+  // v0.2–v0.12 → v1.0: the game goes on to other worlds. So far everyone is on the Earth.
+  2: (save) => ({ ...save, planet: 'terra', planetSeconds: save.playTimeSeconds, colonies: {}, patents: 0, lab: {} }),
 };
 
 export type SaveErrorCode = 'invalid' | 'newer-version' | 'missing-migration';
@@ -93,6 +101,10 @@ export function migrateSave(
   return save;
 }
 
+function copyResults(results: EraResults): EraResults {
+  return Object.fromEntries(Object.entries(results).map(([era, piece]) => [era, { ...piece }]));
+}
+
 export function toSaveData(state: GameState, now: number = Date.now()): SaveData {
   return {
     v: SAVE_VERSION,
@@ -101,9 +113,19 @@ export function toSaveData(state: GameState, now: number = Date.now()): SaveData
     eraTotal: state.eraTotal.toString(),
     levels: { ...state.levels },
     flags: { ...state.flags },
-    // A plain copy: in the browser the state is a Svelte reactive proxy, which
+    // Plain copies: in the browser the state is a Svelte reactive proxy, which
     // structuredClone cannot copy.
-    results: Object.fromEntries(Object.entries(state.results).map(([era, piece]) => [era, { ...piece }])),
+    results: copyResults(state.results),
+    planet: state.planet,
+    planetSeconds: state.planetSeconds,
+    colonies: Object.fromEntries(
+      Object.entries(state.colonies).map(([id, colony]) => [
+        id,
+        { levels: { ...colony.levels }, results: copyResults(colony.results), seconds: colony.seconds },
+      ]),
+    ),
+    patents: state.patents,
+    lab: { ...state.lab },
     settings: { ...state.settings },
     playTimeSeconds: state.playTimeSeconds,
     createdAt: state.createdAt,
@@ -148,6 +170,20 @@ function readResults(value: unknown): EraResults {
   return results;
 }
 
+function readColonies(value: unknown): Record<string, Colony> {
+  const colonies: Record<string, Colony> = {};
+  if (!isRecord(value)) return colonies;
+  for (const [id, colony] of Object.entries(value)) {
+    if (!isRecord(colony)) continue;
+    colonies[id] = {
+      levels: readLevels(colony.levels),
+      results: readResults(colony.results),
+      seconds: Math.max(0, readNumber(colony.seconds, 0)),
+    };
+  }
+  return colonies;
+}
+
 function readFlags(value: unknown): Record<string, boolean> {
   const flags: Record<string, boolean> = {};
   if (!isRecord(value)) return flags;
@@ -170,7 +206,12 @@ export function fromSaveData(raw: unknown, now: number = Date.now()): LoadedSave
   state.flags = readFlags(save.flags);
   state.results = readResults(save.results);
   const settings = isRecord(save.settings) ? save.settings : {};
-  state.settings = { reduceMotion: settings.reduceMotion === true };
+  state.settings = { reduceMotion: settings.reduceMotion === true, autoBuy: settings.autoBuy !== false };
+  if (typeof save.planet === 'string') state.planet = save.planet;
+  state.planetSeconds = Math.max(0, readNumber(save.planetSeconds, 0));
+  state.colonies = readColonies(save.colonies);
+  state.patents = Math.max(0, readNumber(save.patents, 0));
+  state.lab = readLevels(save.lab);
   state.playTimeSeconds = Math.max(0, readNumber(save.playTimeSeconds, 0));
   return { state, savedAt: readNumber(save.savedAt, now) };
 }

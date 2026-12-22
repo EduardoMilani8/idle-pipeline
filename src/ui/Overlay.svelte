@@ -1,5 +1,5 @@
 <!--
-  Base for screens over the game (offline report, settings, coming soon):
+  Base for screens over the game (offline report, settings, the map):
   dims the background and centres the content in the window, at its own size
   (not scaled with the drawing, so it also works on phones).
   Escape and a click on the background call `onclose`. Focus moves to the
@@ -59,7 +59,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    /* Beside the open test panel, when there is one (see Stage). */
+    padding: 16px 16px 16px calc(16px + var(--reserve-left, 0px));
     overflow-y: auto;
   }
   .fundo {

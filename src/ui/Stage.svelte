@@ -52,6 +52,7 @@
   class:reduce-motion={reduceMotion}
   style={themeStyle(theme)}
   style:left="{reserveLeft}px"
+  style:--reserve-left="{reserveLeft}px"
   style:--scale={scale}
   style:background-image={gridImage}
   style:background-size="{GRID * scale}px {GRID * scale}px"

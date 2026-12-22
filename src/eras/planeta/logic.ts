@@ -58,22 +58,21 @@ export function warmingOf(watts: number, mix: number, radiators: number, b: Plan
 export function createPlanetaLogic(b: PlanetaBalance = PLANETA_BALANCE): EraLogic<PlanetaStats> {
   const always = () => true;
   const afterGrid = (state: GameState) => gridOn(state);
-  const upgrade = (id: string, maxLevel: number, cost: { baseCost: number; costGrowth: number }, endless = false): UpgradeDef => ({
+  const upgrade = (id: string, maxLevel: number, cost: { baseCost: number; costGrowth: number }): UpgradeDef => ({
     id,
     maxLevel,
     baseCost: cost.baseCost,
     costGrowth: cost.costGrowth,
-    endless,
     isRevealed: afterGrid,
     isAvailable: afterGrid,
   });
 
   const upgrades: UpgradeDef[] = [
     { id: PLANETA.grid, maxLevel: 1, baseCost: b.grid.baseCost, costGrowth: 1, isRevealed: always, isAvailable: always },
-    upgrade(PLANETA.energy, b.energy.maxLevel, b.energy, true),
+    upgrade(PLANETA.energy, b.energy.maxLevel, b.energy),
     upgrade(PLANETA.mix, b.mix.sun.length - 1, b.mix),
     upgrade(PLANETA.radiators, b.radiators.share.length - 1, b.radiators),
-    upgrade(PLANETA.efficiency, b.efficiency.maxLevel, b.efficiency, true),
+    upgrade(PLANETA.efficiency, b.efficiency.maxLevel, b.efficiency),
     upgrade(PLANETA.cables, CONTINENTS.length - 1, b.cables),
     upgrade(PLANETA.satellites, b.satellites.share.length - 1, b.satellites),
   ];

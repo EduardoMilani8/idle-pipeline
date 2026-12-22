@@ -45,12 +45,11 @@ export const amdahl = (serialShare: number, servers: number) => 1 / (serialShare
 export function createDatacenterLogic(b: DatacenterBalance = DATACENTER_BALANCE): EraLogic<DatacenterStats> {
   const always = () => true;
   const afterRack = (state: GameState) => rackRunning(state);
-  const upgrade = (id: string, maxLevel: number, baseCost: number, costGrowth: number, endless = false): UpgradeDef => ({
+  const upgrade = (id: string, maxLevel: number, baseCost: number, costGrowth: number): UpgradeDef => ({
     id,
     maxLevel,
     baseCost,
     costGrowth,
-    endless,
     isRevealed: afterRack,
     isAvailable: afterRack,
   });
@@ -59,7 +58,7 @@ export function createDatacenterLogic(b: DatacenterBalance = DATACENTER_BALANCE)
     { id: DATACENTER.rack, maxLevel: 1, baseCost: b.rack.baseCost, costGrowth: 1, isRevealed: always, isAvailable: always },
     upgrade(DATACENTER.servers, b.servers.maxLevel, b.servers.baseCost, b.servers.costGrowth),
     upgrade(DATACENTER.parallel, b.parallel.serialShare.length - 1, b.parallel.baseCost, b.parallel.costGrowth),
-    upgrade(DATACENTER.generation, b.generation.maxLevel, b.generation.baseCost, b.generation.costGrowth, true),
+    upgrade(DATACENTER.generation, b.generation.maxLevel, b.generation.baseCost, b.generation.costGrowth),
     upgrade(DATACENTER.power, b.power.maxLevel, b.power.baseCost, b.power.costGrowth),
     upgrade(DATACENTER.cooling, b.cooling.pue.length - 1, b.cooling.baseCost, b.cooling.costGrowth),
     upgrade(DATACENTER.network, b.network.cluster.length - 1, b.network.baseCost, b.network.costGrowth),

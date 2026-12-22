@@ -1,8 +1,10 @@
 // `npm run sim`: prints the pacing table of every era and checks the goals.
-// `npm run sim -- materia` runs one era. Exits with code 1 when a goal is
+// `npm run sim -- materia` runs one era, and `npm run sim -- marte` the eras of
+// another world with its prices (only the summaries). Exits with code 1 when a goal is
 // missed, so it can also run in CI.
 import { checkGoals, simulateEra } from '../src/sim/pacing';
-import { SIM_ERAS } from '../src/sim/eras';
+import { SIM_ERAS, worldSetups } from '../src/sim/eras';
+import { WORLDS } from '../src/worlds/worlds';
 
 function clock(seconds: number): string {
   const s = Math.round(seconds);
@@ -10,7 +12,8 @@ function clock(seconds: number): string {
 }
 
 const only = process.argv[2];
-const setups = SIM_ERAS().filter((setup) => !only || setup.id === only);
+const world = WORLDS.find(({ id }) => id === only && id !== 'terra');
+const setups = world ? worldSetups(world) : SIM_ERAS().filter((setup) => !only || setup.id === only);
 if (setups.length === 0) {
   console.error(`Unknown era "${only}". Eras: ${SIM_ERAS().map((s) => s.id).join(', ')}`);
   process.exit(1);
@@ -35,10 +38,12 @@ for (const setup of setups) {
   const line = (cells: string[]) => cells.map((c, i) => (i === cells.length - 1 ? c : c.padStart(widths[i]))).join('  ');
 
   console.log(`\n=== ${setup.label} ===\n`);
-  console.log(line(header));
-  console.log(widths.map((w) => '─'.repeat(w)).join('  '));
-  for (const row of table) console.log(line(row));
-  console.log();
+  if (!world) {
+    console.log(line(header));
+    console.log(widths.map((w) => '─'.repeat(w)).join('  '));
+    for (const row of table) console.log(line(row));
+    console.log();
+  }
 
   for (const [label, at] of Object.entries(result.milestones)) {
     console.log(at === null ? `${label}: never` : `${label} at ${clock(at)}`);

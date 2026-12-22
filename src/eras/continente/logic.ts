@@ -78,13 +78,12 @@ export function createContinenteLogic(b: ContinenteBalance = CONTINENTE_BALANCE)
     id: string,
     maxLevel: number,
     cost: { baseCost: number; costGrowth: number },
-    options: { endless?: boolean; isAvailable?: (state: GameState) => boolean } = {},
+    options: { isAvailable?: (state: GameState) => boolean } = {},
   ): UpgradeDef => ({
     id,
     maxLevel,
     baseCost: cost.baseCost,
     costGrowth: cost.costGrowth,
-    endless: options.endless,
     isRevealed: afterRepeater,
     isAvailable: options.isAvailable ?? afterRepeater,
   });
@@ -92,11 +91,11 @@ export function createContinenteLogic(b: ContinenteBalance = CONTINENTE_BALANCE)
   const upgrades: UpgradeDef[] = [
     { id: CONTINENTE.repeater, maxLevel: 1, baseCost: b.repeater.baseCost, costGrowth: 1, isRevealed: always, isAvailable: always },
     upgrade(CONTINENTE.cities, b.cities.counts.length - 1, b.cities),
-    upgrade(CONTINENTE.backbone, b.backbone.maxLevel, b.backbone, { endless: true }),
+    upgrade(CONTINENTE.backbone, b.backbone.maxLevel, b.backbone),
     upgrade(CONTINENTE.regions, b.regions.counts.length - 1, b.regions, { isAvailable: regionsFit }),
     upgrade(CONTINENTE.cdn, b.cdn.hit.length - 1, b.cdn),
     upgrade(CONTINENTE.consistency, CONSISTENCY_LEVELS, b.consistency),
-    upgrade(CONTINENTE.apps, b.apps.maxLevel, b.apps, { endless: true }),
+    upgrade(CONTINENTE.apps, b.apps.maxLevel, b.apps),
   ];
 
   function computeStats(state: GameState, inputs: EraResults): ContinenteStats {

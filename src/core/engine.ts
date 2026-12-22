@@ -29,20 +29,11 @@ export function computeStats(state: GameState, eras: Eras): EraStats {
   return currentEra(state, eras).computeStats(state, state.results);
 }
 
-/** Flag set once every (non-endless) piece of an era is at its max level. */
-export const allBoughtFlag = (eraId: string) => `${eraId}.allBought`;
-
-/** Every upgrade of the era that is not `endless` is at its max level. */
-export function allUpgradesBought(state: GameState, era: AnyEraLogic): boolean {
-  return era.upgrades.every((def) => def.endless === true || getLevel(state, def.id) >= def.maxLevel);
-}
-
 /** Lets the current era record sticky flags. Call after loading and after each purchase. */
 export function updateProgress(state: GameState, eras: Eras): EraStats {
   const era = currentEra(state, eras);
   const stats = era.computeStats(state, state.results);
   era.updateProgress(state, stats);
-  if (allUpgradesBought(state, era)) setFlag(state, allBoughtFlag(era.id));
   return stats;
 }
 
@@ -51,10 +42,11 @@ function produce(state: GameState, amount: Decimal): void {
   state.eraTotal = state.eraTotal.add(amount);
 }
 
-/** Advances the game by `dt` seconds of active play. */
-export function tick(state: GameState, eras: Eras, dt: number): void {
-  produce(state, computeStats(state, eras).production.mul(dt));
+/** Advances the game by `dt` seconds of active play. `factor`: day and night on worlds that have them. */
+export function tick(state: GameState, eras: Eras, dt: number, factor = 1): void {
+  produce(state, computeStats(state, eras).production.mul(dt * factor));
   state.playTimeSeconds += dt;
+  state.planetSeconds += dt;
 }
 
 /** The era has no automatic production yet: the player does it by hand. */

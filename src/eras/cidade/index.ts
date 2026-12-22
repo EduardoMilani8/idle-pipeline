@@ -7,7 +7,6 @@ import type { EraModule } from '../types';
 import { CIDADE_BALANCE } from './balance';
 import CidadeDatasheet from './CidadeDatasheet.svelte';
 import CidadeDrawing from './CidadeDrawing.svelte';
-import ContinentTeaser from './ContinentTeaser.svelte';
 import ConnectedPreview from './ConnectedPreview.svelte';
 import { describeUpgrade, formatMs } from './describe';
 import { CIDADE_LAYOUT } from './layout';
@@ -63,8 +62,5 @@ export const cidadeEra: EraModule<CidadeStats> = {
     name: t.teaser.name,
     effect: t.cidade.teaser.effect,
     aria: t.teaser.aria,
-    title: t.cidade.teaser.title,
-    body: t.cidade.teaser.body,
-    Preview: ContinentTeaser,
   },
 };

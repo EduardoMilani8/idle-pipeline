@@ -74,7 +74,6 @@ export function createMateriaLogic(b: MateriaBalance = MATERIA_BALANCE): EraLogi
     maxLevel: b.stations[station].maxLevel,
     baseCost: b.stations[station].baseCost,
     costGrowth: b.stations[station].costGrowth,
-    endless: true,
     isRevealed: afterConveyor,
     isAvailable: afterConveyor,
   }));

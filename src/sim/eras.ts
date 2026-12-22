@@ -45,6 +45,9 @@ import type { PlanetaStats } from '../eras/planeta/stats';
 import { ORBITA_BALANCE, type OrbitaBalance } from '../eras/orbita/balance';
 import { createOrbitaLogic, ORBITA, ORBITA_FLAGS } from '../eras/orbita/logic';
 import type { OrbitaStats } from '../eras/orbita/stats';
+import { ERA_LOGICS } from '../eras/logic-registry';
+import { adaptEra } from '../worlds/logic';
+import type { World } from '../worlds/worlds';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -469,3 +472,14 @@ export const SIM_ERAS = (): EraSimSetup[] => [
   planetaSetup(),
   orbitaSetup(),
 ];
+
+/** Another world is a second or third time around, with its own prices: wider goals than the Earth's. */
+const WORLD_GOALS: PacingGoals = { ...ERA_GOALS, maxWaitSeconds: 240, minSeconds: 9 * 60, maxSeconds: 26 * 60 };
+
+/** The eras of another world, with its prices and an empty Laboratory. */
+export function worldSetups(world: World): EraSimSetup[] {
+  const last = ERA_LOGICS.findIndex((era) => era.id === world.lastEra);
+  return SIM_ERAS()
+    .slice(0, last + 1)
+    .map((setup) => ({ ...setup, label: `${world.id} · ${setup.label}`, logic: adaptEra(setup.logic, world), goals: WORLD_GOALS }));
+}

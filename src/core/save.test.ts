@@ -25,6 +25,12 @@ function sampleState() {
   state.playTimeSeconds = 321.5;
   state.era = 'cpu';
   state.results = { materia: { nines: 10, waferMm: 450 } };
+  state.planet = 'marte';
+  state.planetSeconds = 99.5;
+  state.colonies = { terra: { levels: { 'cpu.clock': 22 }, results: { cpu: { clockHz: 5e6 } }, seconds: 12_000 } };
+  state.patents = 61.25;
+  state.lab = { nobreak: 2 };
+  state.settings.autoBuy = false;
   return state;
 }
 
@@ -41,6 +47,12 @@ describe('save round trip', () => {
     expect(state.createdAt).toBe(1_000);
     expect(state.era).toBe('cpu');
     expect(state.results).toEqual({ materia: { nines: 10, waferMm: 450 } });
+    expect(state.planet).toBe('marte');
+    expect(state.planetSeconds).toBe(99.5);
+    expect(state.colonies).toEqual(sampleState().colonies);
+    expect(state.patents).toBe(61.25);
+    expect(state.lab).toEqual({ nobreak: 2 });
+    expect(state.settings.autoBuy).toBe(false);
   });
 
   it('writes the current version number', () => {

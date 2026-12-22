@@ -22,15 +22,15 @@ test('the test panel: jump to an era, put it at its start or end, set pieces, ti
   expect(saved.era).toBe('computador');
   expect(Object.keys(saved.results).sort()).toEqual(['cpu', 'materia', 'memoria', 'transistor']);
 
-  // The last era's end: "Em breve", and again after "Ver de novo as telas de fim".
+  // The last era's end: the departure opens by itself, and again after "Abrir a Partida de novo".
   await panel.getByRole('button', { name: LAST_ERA.button }).click();
   await panel.getByRole('button', { name: 'Pronto para sair' }).click();
-  const soon = page.getByRole('dialog', { name: LAST_ERA.soon });
-  await expect(soon).toBeVisible();
-  await soon.getByRole('button', { name: 'Continuar' }).click();
-  await panel.getByRole('button', { name: 'Ver de novo as telas de fim' }).click();
-  await expect(soon).toBeVisible();
-  await soon.getByRole('button', { name: 'Continuar' }).click();
+  const departure = page.getByRole('dialog', { name: LAST_ERA.wayOut });
+  await expect(departure).toBeVisible();
+  await departure.getByRole('button', { name: 'Fechar o mapa' }).click();
+  await panel.getByRole('button', { name: 'Abrir a Partida de novo' }).click();
+  await expect(departure).toBeVisible();
+  await departure.getByRole('button', { name: 'Fechar o mapa' }).click();
 
   // The start: by hand again; one level of the first automation and it runs by itself.
   const last = OUTER_ERAS.at(-1)!;
@@ -51,4 +51,25 @@ test('the test panel: jump to an era, put it at its start or end, set pieces, ti
   await expect(panel.getByRole('button', { name: 'Pronto para sair' })).toHaveCount(0);
   await page.reload();
   await expect(panel.getByRole('button', { name: 'Modo de teste' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('the test panel: worlds, colonies, day and night, Patentes and the Laboratory', async ({ page }) => {
+  await page.goto('./?debug');
+  const panel = page.getByRole('complementary', { name: 'Painel do modo de teste' });
+  const save = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
+
+  await panel.getByRole('button', { name: 'Lua', exact: true }).click();
+  await expect(page.locator('.mundo')).toContainText('Lua: dia lunar');
+  await expect(page.locator('.mundo')).toContainText('produção ×1,5');
+  await expect(panel.getByRole('button', { name: '8 Cidade' })).toHaveCount(0); // the Moon's route ends with the AI
+  await panel.getByRole('button', { name: 'Trocar dia e noite' }).click();
+  await expect(page.locator('.mundo')).toContainText('Lua: noite lunar');
+
+  await panel.getByRole('button', { name: 'Colônias nos outros mundos' }).click();
+  expect(Object.keys((await save()).colonies).sort()).toEqual(['europa', 'marte', 'mercurio', 'terra']);
+  await panel.getByRole('button', { name: '+100 patentes' }).click();
+  await panel.getByRole('button', { name: 'No-break: um nível a mais' }).click();
+  expect((await save()).lab).toEqual({ nobreak: 1 });
+  await page.getByRole('button', { name: /Mapa dos mundos/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Mapa dos mundos' })).toContainText(/1\d\d patentes/);
 });

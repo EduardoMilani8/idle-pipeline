@@ -55,7 +55,7 @@ export const CPU_BALANCE = {
     revealRegisters: 0.95,
     /** The "?" card (Cache) appears. */
     cacheTeaser: 0.6,
-    /** The era is complete: "Coming soon: Memory". */
+    /** The era is complete: the Tape-out is ready. */
     eraComplete: 0.4,
   },
 };

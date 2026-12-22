@@ -44,12 +44,11 @@ export function relayWorking(state: GameState): boolean {
 export function createCidadeLogic(b: CidadeBalance = CIDADE_BALANCE): EraLogic<CidadeStats> {
   const always = () => true;
   const afterRelay = (state: GameState) => relayWorking(state);
-  const upgrade = (id: string, maxLevel: number, baseCost: number, costGrowth: number, endless = false): UpgradeDef => ({
+  const upgrade = (id: string, maxLevel: number, baseCost: number, costGrowth: number): UpgradeDef => ({
     id,
     maxLevel,
     baseCost,
     costGrowth,
-    endless,
     isRevealed: afterRelay,
     isAvailable: afterRelay,
   });
@@ -57,12 +56,12 @@ export function createCidadeLogic(b: CidadeBalance = CIDADE_BALANCE): EraLogic<C
   const upgrades: UpgradeDef[] = [
     { id: CIDADE.relay, maxLevel: 1, baseCost: b.relay.baseCost, costGrowth: 1, isRevealed: always, isAvailable: always },
     upgrade(CIDADE.homes, b.homes.maxLevel, b.homes.baseCost, b.homes.costGrowth),
-    upgrade(CIDADE.plants, b.plants.maxLevel, b.plants.baseCost, b.plants.costGrowth, true),
+    upgrade(CIDADE.plants, b.plants.maxLevel, b.plants.baseCost, b.plants.costGrowth),
     upgrade(CIDADE.battery, b.battery.hours.length - 1, b.battery.baseCost, b.battery.costGrowth),
     upgrade(CIDADE.smartGrid, b.smartGrid.flex.length - 1, b.smartGrid.baseCost, b.smartGrid.costGrowth),
     upgrade(CIDADE.lastMile, b.lastMile.ms.length - 1, b.lastMile.baseCost, b.lastMile.costGrowth),
     upgrade(CIDADE.edge, b.edge.ms.length - 1, b.edge.baseCost, b.edge.costGrowth),
-    upgrade(CIDADE.services, b.services.maxLevel, b.services.baseCost, b.services.costGrowth, true),
+    upgrade(CIDADE.services, b.services.maxLevel, b.services.baseCost, b.services.costGrowth),
   ];
 
   const firstLatency = b.lastMile.ms[0] + b.edge.ms[0];

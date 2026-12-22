@@ -4,7 +4,6 @@ import { formatMass } from '../../core/format';
 import { getLevel } from '../../core/state';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
-import DepartureTeaser from './DepartureTeaser.svelte';
 import { describeUpgrade } from './describe';
 import { ORBITA_LAYOUT } from './layout';
 import { ORBITA, orbitaLogic } from './logic';
@@ -48,8 +47,5 @@ export const orbitaEra: EraModule<OrbitaStats> = {
     name: t.teaser.name,
     effect: t.orbita.teaser.effect,
     aria: t.teaser.aria,
-    title: t.orbita.teaser.title,
-    body: t.orbita.teaser.body,
-    Preview: DepartureTeaser,
   },
 };

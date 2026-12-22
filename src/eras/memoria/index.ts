@@ -5,7 +5,6 @@ import type { EraModule } from '../types';
 import { getLevel } from '../../core/state';
 import { bootBonus } from '../pieces';
 import BootPreview from './BootPreview.svelte';
-import ComputerTeaser from './ComputerTeaser.svelte';
 import { describeUpgrade, formatKb } from './describe';
 import { MEMORIA_LAYOUT } from './layout';
 import { MEMORIA, memoriaLogic } from './logic';
@@ -64,8 +63,5 @@ export const memoriaEra: EraModule<MemoriaStats> = {
     name: t.teaser.name,
     effect: t.memoria.teaser.effect,
     aria: t.teaser.aria,
-    title: t.memoria.teaser.title,
-    body: t.memoria.teaser.body,
-    Preview: ComputerTeaser,
   },
 };

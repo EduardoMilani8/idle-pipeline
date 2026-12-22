@@ -82,7 +82,6 @@ export function createCpuLogic(b: CpuBalance = CPU_BALANCE): EraLogic<CpuStats> 
       maxLevel: b.clock.maxLevel,
       baseCost: b.clock.baseCost,
       costGrowth: b.clock.costGrowth,
-      endless: true,
       isRevealed: afterOscillator,
       isAvailable: afterOscillator,
     },

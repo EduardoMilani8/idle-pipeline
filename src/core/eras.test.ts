@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { D, ZERO } from './decimal';
 import {
   advanceEra,
-  allBoughtFlag,
   buyUpgrade,
   canAdvance,
   computeStats,
@@ -118,13 +117,5 @@ describe('moving to the next era', () => {
     advanceEra(state, eras);
     expect(canAdvance(state, eras)).toBe(false);
     expect(advanceEra(state, eras)).toBe(false);
-  });
-
-  it('marks "every piece bought" per era', () => {
-    const state = createInitialState(0, 'chip');
-    state.levels['chip.clock'] = 1;
-    updateProgress(state, eras);
-    expect(state.flags[allBoughtFlag('chip')]).toBe(true);
-    expect(state.flags[allBoughtFlag('sand')]).toBeUndefined();
   });
 });

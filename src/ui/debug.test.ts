@@ -5,8 +5,10 @@ import { createInitialState, hasFlag, setFlag } from '../core/state';
 import { ERA_DEBUG_PRESETS } from '../eras/debug-presets';
 import { ERA_LOGICS } from '../eras/logic-registry';
 import { ERA_MODULES } from '../eras/registry';
-import { comingSoonSeenFlag } from '../eras/types';
-import { applyEraMoment, earnedIn, fillEarlierPieces, setUpgradeLevel, showEndScreensAgain } from './debug';
+import { departSeenFlag } from '../eras/types';
+import { canDepart, cycleNow, erasOf } from '../worlds/logic';
+import { WORLDS } from '../worlds/worlds';
+import { applyEraMoment, earnedIn, fillEarlierPieces, foundColonies, setUpgradeLevel, showDepartureAgain, toggleDayNight } from './debug';
 
 /** A state in `eraId` with the pieces of every earlier era, as the panel builds it. */
 function inEra(eraId: string) {
@@ -61,13 +63,13 @@ describe('test panel actions', () => {
     const state = inEra('cpu');
     state.levels = { 'cpu.clock': 33, 'cpu.oscillator': 1, 'materia.esteira': 1 };
     setFlag(state, 'cpu.complete');
-    setFlag(state, comingSoonSeenFlag('cpu'));
+    setFlag(state, departSeenFlag('cpu'));
     setFlag(state, 'memoria.complete');
     state.balance = D(500);
     applyEraMoment(state, ERA_LOGICS, ERA_DEBUG_PRESETS, 'start');
     expect(state.levels).toEqual({ 'materia.esteira': 1 });
     expect(hasFlag(state, 'cpu.complete')).toBe(false);
-    expect(hasFlag(state, comingSoonSeenFlag('cpu'))).toBe(false);
+    expect(hasFlag(state, departSeenFlag('cpu'))).toBe(false);
     expect(hasFlag(state, 'memoria.complete')).toBe(true);
     expect(state.balance.toNumber()).toBe(0);
   });
@@ -110,11 +112,43 @@ describe('test panel actions', () => {
     expect(computeStats(state, ERA_LOGICS)).toMatchObject({ bootBonus: expect.any(Number) });
   });
 
-  it('shows the end screens again', () => {
-    const state = inEra('memoria');
-    setFlag(state, comingSoonSeenFlag('memoria'));
-    showEndScreensAgain(state);
-    expect(hasFlag(state, comingSoonSeenFlag('memoria'))).toBe(false);
+  it('opens the departure again', () => {
+    const state = inEra('orbita');
+    setFlag(state, departSeenFlag('orbita'));
+    showDepartureAgain(state);
+    expect(hasFlag(state, departSeenFlag('orbita'))).toBe(false);
+  });
+
+  it('founds the missing colonies, complete, and keeps the ones there', () => {
+    const state = createInitialState(0, 'materia');
+    state.planet = 'marte';
+    const mine = { levels: { 'materia.esteira': 1 }, results: {}, seconds: 5 };
+    state.colonies.terra = mine;
+    foundColonies(state, ERA_DEBUG_PRESETS);
+    expect(Object.keys(state.colonies).sort()).toEqual(['europa', 'lua', 'mercurio', 'terra']);
+    expect(state.colonies.terra).toBe(mine);
+    expect(state.colonies.lua.levels['ia.script']).toBe(1);
+    expect(state.colonies.lua.levels['cidade.rele']).toBeUndefined();
+  });
+
+  it('switches between day and night, only where there are both', () => {
+    const state = createInitialState(0, 'materia');
+    toggleDayNight(state);
+    expect(state.planetSeconds).toBe(0);
+    state.planet = 'lua';
+    toggleDayNight(state);
+    expect(cycleNow('lua', state.planetSeconds).dark).toBe(true);
+    toggleDayNight(state);
+    expect(cycleNow('lua', state.planetSeconds).dark).toBe(false);
+  });
+
+  it('"Pronto para sair" in the last era of every world is ready to depart', () => {
+    for (const { id } of WORLDS) {
+      const state = createInitialState(0, erasOf(id).at(-1)!.id);
+      state.planet = id;
+      applyEraMoment(state, erasOf(id), ERA_DEBUG_PRESETS, 'end');
+      expect(canDepart(state), id).toBe(true);
+    }
   });
 
   it('"+1 min" is a minute of production, or of clicking by hand', () => {

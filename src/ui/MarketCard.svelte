@@ -23,10 +23,12 @@
     /** Position in the list, for the staggered entrance. */
     index: number;
     reduceMotion?: boolean;
+    /** Another world's price for this piece, and why. */
+    note?: string;
     onbuy: (id: string) => BuyResult;
   }
 
-  let { status, texts, costText, costLabel, index, reduceMotion = false, onbuy }: Props = $props();
+  let { status, texts, costText, costLabel, index, reduceMotion = false, note, onbuy }: Props = $props();
 
   let card: HTMLDivElement | undefined = $state();
   let stamped = $state(false);
@@ -123,6 +125,7 @@
     <div class="info">
       <p class="name">{texts.name}</p>
       <p class="effect">{locked && texts.requirement ? texts.requirement : texts.effect}</p>
+      {#if note && !status.maxed}<p class="note">{note}</p>{/if}
       <p class="pips" class:text={pipsAreText} aria-hidden="true">{pips}</p>
     </div>
     <button
@@ -194,6 +197,13 @@
     margin: 4px 0 0;
     font-size: 12px;
     color: var(--text-muted);
+  }
+  .note {
+    margin: 4px 0 0;
+    font-family: var(--font-hand);
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.15;
   }
   .pips {
     margin: 6px 0 0;

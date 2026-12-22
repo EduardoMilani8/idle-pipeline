@@ -1,5 +1,5 @@
 <!--
-  Preview of Era 6 on the "coming soon" screen: what the office lacks. Rows
+  Preview of Era 6 on the way out's screen: what the office lacks. Rows
   of server racks in a hall, with the cold air passing between them, drawn
   as one more sheet of the blueprint.
 -->

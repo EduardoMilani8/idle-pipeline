@@ -8,7 +8,9 @@ import type { EraLogic } from '../core/era';
 import { updateProgress } from '../core/engine';
 import { createInitialState, type GameState } from '../core/state';
 import type { EraDebugPresets } from '../eras/debug-presets';
-import { allBoughtSeenFlag, comingSoonSeenFlag } from '../eras/types';
+import { departSeenFlag } from '../eras/types';
+import { erasOf } from '../worlds/logic';
+import { worldOf, WORLDS } from '../worlds/worlds';
 
 type Eras = readonly EraLogic[];
 export type EraMoment = 'start' | 'middle' | 'end';
@@ -17,7 +19,7 @@ function eraOf(state: GameState, eras: Eras): EraLogic {
   return eras.find((era) => era.id === state.era) ?? eras[0];
 }
 
-/** Erases the current era's levels and markers ("cpu.complete", "cpu.comingSoonSeen"…). */
+/** Erases the current era's levels and markers ("cpu.complete", "orbita.departSeen"…). */
 function clearEra(state: GameState, era: EraLogic): void {
   for (const def of era.upgrades) delete state.levels[def.id];
   for (const flag of Object.keys(state.flags)) {
@@ -67,10 +69,30 @@ export function fillEarlierPieces(state: GameState, eras: Eras, presets: Record<
   }
 }
 
-/** The one-time screens of the current era ("Em breve", "Todas as peças compradas") show again. */
-export function showEndScreensAgain(state: GameState): void {
-  delete state.flags[comingSoonSeenFlag(state.era)];
-  delete state.flags[allBoughtSeenFlag(state.era)];
+/** The departure's screen opens by itself again (it does so once per finished world). */
+export function showDepartureAgain(state: GameState): void {
+  delete state.flags[departSeenFlag(state.era)];
+}
+
+/** Founds a colony on every other world that has none, each built up to the end of its route. */
+export function foundColonies(state: GameState, presets: Record<string, EraDebugPresets>): void {
+  for (const { id } of WORLDS) {
+    if (id === state.planet || state.colonies[id]) continue;
+    const eras = erasOf(id);
+    const built = createInitialState(0, eras.at(-1)!.id);
+    fillEarlierPieces(built, eras, presets, built.era);
+    for (const era of eras) Object.assign(built.levels, presets[era.id]?.end ?? {});
+    state.colonies[id] = { levels: built.levels, results: built.results, seconds: eras.length * 17 * 60 };
+  }
+}
+
+/** Skips to the other half of the day (or into and out of the storm). */
+export function toggleDayNight(state: GameState): void {
+  const { cycle } = worldOf(state.planet);
+  if (!cycle) return;
+  const start = Math.floor(state.planetSeconds / cycle.seconds) * cycle.seconds;
+  const nightfall = start + cycle.seconds - cycle.darkSeconds;
+  state.planetSeconds = state.planetSeconds < nightfall ? nightfall : start + cycle.seconds;
 }
 
 /**

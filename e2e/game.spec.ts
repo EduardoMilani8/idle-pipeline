@@ -75,7 +75,7 @@ test('progress survives a reload, and a v0.1 save is migrated to eras', async ({
   await expect(page.getByText('tu é o clock:')).toBeHidden();
   expect((await savedLevels(page))['cpu.clock']).toBe(5);
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), SAVE_KEY);
-  expect(saved).toMatchObject({ v: 2, era: 'cpu', results: { materia: { nines: 9, waferMm: 300 } } });
+  expect(saved).toMatchObject({ v: 3, era: 'cpu', results: { materia: { nines: 9, waferMm: 300 } } });
 });
 
 test('coming back after 3 hours prints the report, capped at 2 hours', async ({ page }) => {
@@ -89,7 +89,7 @@ test('coming back after 3 hours prints the report, capped at 2 hours', async ({ 
   await expect(report).toBeHidden();
 });
 
-test('the processor at the memory wall: the Tape-out takes the place of "Em breve: Cache"', async ({ page }) => {
+test('the processor at the memory wall: the Tape-out is ready', async ({ page }) => {
   const all = { 'cpu.oscillator': 1, 'cpu.pipeline': 4, 'cpu.width': 4, 'cpu.registers': 5, 'cpu.predictor': 2, 'cpu.superscalar': 2 };
   await seedSave(page, {
     levels: { ...all, 'cpu.clock': 33 },
@@ -99,7 +99,6 @@ test('the processor at the memory wall: the Tape-out takes the place of "Em brev
   await page.goto('./');
   const tab = page.getByRole('button', { name: /Abrir o mercado/ });
   await expect(tab).toHaveAccessibleName(/Tape-out: pronto para seguir/);
-  await expect(page.getByRole('dialog', { name: 'Em breve: Cache' })).toHaveCount(0);
 
   await tab.click();
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way
@@ -132,10 +131,9 @@ test('the first boot: from the light table to the circuit board, taking the memo
     results: { cpu: { clockHz: 5.44e6, ipc: 3.3, widthBits: 64, extraClockLevels: 0 } },
   });
   await page.goto('./');
-  // The hierarchy hides the RAM: the first boot takes the place of "Em breve: Computador".
+  // The hierarchy hides the RAM: the first boot is ready.
   const tab = page.getByRole('button', { name: /Abrir o mercado/ });
   await expect(tab).toHaveAccessibleName(/Primeiro boot: pronto para seguir/);
-  await expect(page.getByRole('dialog', { name: 'Em breve: Computador' })).toHaveCount(0);
 
   await tab.click();
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way
@@ -510,7 +508,7 @@ test('the connection: from the circuit board to the office, taking the disk alon
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // With an SSD the CPU is busy 98% of the time: the connection takes the place of "Em breve: Rede local".
+  // With an SSD the CPU is busy 98% of the time: the connection is ready.
   // (The end is recorded on loading and on purchases, so: save and reload.)
   await page.evaluate(() => {
     const game = (window as unknown as { __game: { state: { levels: Record<string, number> }; save(): void } }).__game;
@@ -518,7 +516,6 @@ test('the connection: from the circuit board to the office, taking the disk alon
     game.save();
   });
   await page.reload();
-  await expect(page.getByRole('dialog', { name: 'Em breve: Rede local' })).toHaveCount(0);
   await expect(market).toHaveAccessibleName(/Conexão: pronta para seguir/);
   await market.click();
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way
@@ -579,14 +576,13 @@ test('going online: from the office to the datacenter, taking the satisfaction a
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // Fiber, and the users satisfied: going online takes the place of "Em breve: Datacenter".
+  // Fiber, and the users satisfied: going online is ready.
   await page.evaluate(() => {
     const game = (window as unknown as { __game: { state: { levels: Record<string, number> }; save(): void } }).__game;
     Object.assign(game.state.levels, { 'rede.internet': 4, 'rede.servidor': 26, 'rede.servicos': 34, 'rede.cabeamento': 2 });
     game.save();
   });
   await page.reload();
-  await expect(page.getByRole('dialog', { name: 'Em breve: Datacenter' })).toHaveCount(0);
   await expect(market).toHaveAccessibleName(/Online: pronto para seguir/);
   await market.click();
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way
@@ -671,14 +667,13 @@ test('the deploy: from the datacenter to the AI era, taking the speedup along', 
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // 8.192 servers on the smallest sequential part: the deploy takes the place of "Em breve: IA".
+  // 8.192 servers on the smallest sequential part: the deploy is ready.
   await page.evaluate(() => {
     const game = (window as unknown as { __game: { state: { levels: Record<string, number> }; save(): void } }).__game;
     Object.assign(game.state.levels, { 'datacenter.servidores': 13, 'datacenter.paralelizacao': 10, 'datacenter.energia': 10 });
     game.save();
   });
   await page.reload();
-  await expect(page.getByRole('dialog', { name: 'Em breve: IA' })).toHaveCount(0);
   await expect(market).toHaveAccessibleName(/Deploy: pronto para seguir/);
   await market.click();
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way

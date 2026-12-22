@@ -12,7 +12,6 @@ import { connectionBonus } from '../pieces';
 import ConnectionPreview from './ConnectionPreview.svelte';
 import { COMPUTADOR, computadorLogic } from './logic';
 import MiniComputador from './MiniComputador.svelte';
-import NetworkTeaser from './NetworkTeaser.svelte';
 import type { ComputadorStats } from './stats';
 import { computadorTheme } from './theme';
 
@@ -66,8 +65,5 @@ export const computadorEra: EraModule<ComputadorStats> = {
     name: t.teaser.name,
     effect: t.computador.teaser.effect,
     aria: t.teaser.aria,
-    title: t.computador.teaser.title,
-    body: t.computador.teaser.body,
-    Preview: NetworkTeaser,
   },
 };

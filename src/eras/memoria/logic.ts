@@ -71,7 +71,6 @@ export function createMemoriaLogic(b: MemoriaBalance = MEMORIA_BALANCE): EraLogi
       maxLevel: b.clock.maxLevel,
       baseCost: b.clock.baseCost,
       costGrowth: b.clock.costGrowth,
-      endless: true,
       isRevealed: afterController,
       isAvailable: afterController,
     },

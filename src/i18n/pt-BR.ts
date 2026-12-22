@@ -185,8 +185,6 @@ export const ptBR = {
   memoria: {
     teaser: {
       effect: 'a memória é rápida, mas esquece tudo quando desliga…',
-      title: 'Em breve: Computador',
-      body: 'A hierarquia esconde a RAM: a CPU quase não espera mais. Mas ao desligar, tudo o que estava na memória se perde, e os programas grandes não cabem nela. Falta um lugar para guardar os dados e um jeito de ligar a máquina e carregar os programas: o primeiro boot.',
       previewCaption: 'liga, carrega, roda',
     },
     eraName: 'Memória',
@@ -240,8 +238,6 @@ export const ptBR = {
     // The end of Era 4 in v0.5: Era 5 (Rede local) is not built yet.
     teaser: {
       effect: 'cada computador é uma ilha…',
-      title: 'Em breve: Rede local',
-      body: 'A CPU fica ocupada quase o tempo todo, e o compilador transforma texto em programas. Mas o computador sozinho não fala com ninguém: para levar um arquivo até a máquina do lado, só gravando num disquete e indo a pé até lá. Os programadores chamavam isso de "sneakernet", a rede de tênis. Falta ligar os computadores uns nos outros: uma rede local.',
       previewCaption: 'liga um no outro',
       previewAria: 'Dois computadores, um disquete levado à mão de um para o outro e o cabo que ainda falta entre eles',
     },
@@ -280,8 +276,6 @@ export const ptBR = {
     // The end of Era 5 in v0.6: Era 6 (Datacenter) is not built yet.
     teaser: {
       effect: 'o mundo inteiro quer entrar…',
-      title: 'Em breve: Datacenter',
-      body: 'A fibra liga o escritório ao mundo, e o servidor ainda dá conta: mais de 90% dos usuários esperam a resposta. Mas um servidor só tem um limite, e o mundo não tem: cada vez mais gente quer entrar ao mesmo tempo. Falta trocar o servidor por um prédio cheio deles, com energia e refrigeração para todos: um datacenter.',
       previewCaption: 'um servidor só não dá conta',
       previewAria: 'Fileiras de racks de servidores num prédio, com o ar frio passando entre elas',
     },
@@ -319,8 +313,6 @@ export const ptBR = {
     // The end of Era 6 in v0.7: Era 7 (IA) is not built yet.
     teaser: {
       effect: 'milhares de máquinas, um trabalho só…',
-      title: 'Em breve: IA',
-      body: 'Quatro mil servidores trabalham juntos no mesmo problema, e a parte que não se divide quase sumiu. É exatamente do que um treino de inteligência artificial precisa: bilhões de contas repetidas em milhares de máquinas ao mesmo tempo, ajustando os pesos de uma rede neural até ela aprender. Falta o modelo: uma IA.',
       previewCaption: 'o erro cai a cada passo',
       previewAria: 'Uma curva de erro descendo a cada passo do treino, sobre uma grade',
     },
@@ -363,8 +355,6 @@ export const ptBR = {
     doesNotFit: 'não cabe em 30 dias: mais GPUs',
     teaser: {
       effect: 'a energia de uma cidade inteira…',
-      title: 'Em breve: Cidade',
-      body: 'O erro do teu modelo caiu até o do Chinchilla, um modelo de verdade, de 2022, e daqui para a frente cada melhora custa muito mais: o piso está perto. Mas o campus já gasta a energia de uma cidade pequena, e as respostas ainda precisam chegar na casa de quem pergunta. Falta o que existe em volta dele: usinas, fibra nas ruas e antenas. Falta uma cidade.',
       previewCaption: 'falta a cidade em volta',
       previewAria: 'O mapa de uma cidade: quarteirões, um rio e a fibra saindo do campus até as antenas',
     },
@@ -380,7 +370,6 @@ export const ptBR = {
     mapTitle: 'A CIDADE',
     homes: (n: string) => `${n} casas`,
     perBlock: (n: string) => `cada quarteirão: ${n} casas`,
-    plantsLabel: 'usinas',
     lamps: 'POSTES',
     batteries: 'BATERIAS',
     noBatteries: 'nenhuma ainda',
@@ -406,8 +395,6 @@ export const ptBR = {
     mini: (homes: string, dark: string) => `${homes} casas · apagão: ${dark}`,
     teaser: {
       effect: 'os dados precisam atravessar o país…',
-      title: 'Em breve: Continente',
-      body: 'Um milhão de casas, nenhum apagão e tudo a poucos milissegundos de distância. Mas a cidade seguinte fica a centenas de quilômetros, e nenhuma antena resolve isso: a luz na fibra leva 5 µs por quilômetro. Falta ligar as cidades de um continente inteiro.',
       previewCaption: 'falta ligar as cidades',
       previewAria: 'O contorno de um continente, com as cidades ligadas por rotas de fibra',
     },
@@ -447,8 +434,6 @@ export const ptBR = {
     needsCities: 'liga mais cidades antes',
     teaser: {
       effect: 'os oceanos separam os continentes…',
-      title: 'Em breve: Planeta',
-      body: 'O continente inteiro conversa em poucos milissegundos. Mas do outro lado do oceano tem mais gente do que aqui, e nenhuma fibra terrestre chega lá. Falta o cabo submarino, como o primeiro, de 1858, que levava 16 horas para mandar 98 palavras.',
       previewCaption: 'falta atravessar o oceano',
       previewAria: 'O globo terrestre, com um cabo submarino ligando dois continentes',
     },
@@ -493,8 +478,6 @@ export const ptBR = {
     billion: (n: string) => `${n} bi`,
     teaser: {
       effect: 'a Terra não esfria mais do que isso…',
-      title: 'Em breve: Órbita',
-      body: 'A humanidade usa tanta energia quanto uma civilização do tipo I, e a Terra ainda é habitável. Mas daqui para a frente cada watt a mais vira calor que não tem para onde ir. O próximo passo é levar as máquinas para fora, onde o Sol nunca se põe.',
       previewCaption: 'falta sair do chão',
       previewAria: 'A curva da Terra vista de cima, com um foguete subindo para uma órbita',
     },
@@ -512,7 +495,6 @@ export const ptBR = {
     belt: 'cinturão de radiação',
     notToScale: 'fora de escala',
     propellants: ['combustível sólido', 'querosene e oxigênio', 'metano e oxigênio', 'hidrogênio e oxigênio', 'nuclear térmico'],
-    shortPropellants: ['sólido', 'querosene', 'metano', 'hidrogênio', 'nuclear'],
     codes: ['sem correção', 'código de Hamming', 'Hamming e varredura', 'chipkill e varredura'],
     every: (time: string) => `um lançamento a cada ${time}`,
     perSecond: (n: string) => `${n} ${n === '1' ? 'lançamento' : 'lançamentos'} por segundo`,
@@ -537,13 +519,149 @@ export const ptBR = {
     mini: (place: string, mass: string) => `${place} · ${mass}`,
     teaser: {
       effect: 'uma nave na Lua, pronta para ir mais longe…',
-      title: 'Em breve: Partida',
-      body: 'Mil toneladas pousadas na Lua, de uma vez só. É o bastante para uma nave que não volta: a que leva a próxima fábrica de chips para outro mundo. Lá não tem areia de praia nem rede elétrica. Tudo começa de novo.',
-      previewCaption: 'falta escolher o mundo',
-      previewAria: 'Uma nave saindo da Lua, com quatro mundos ao longe',
     },
     hint: ['tu és o foguete:', 'clica na plataforma ←'],
     clickAria: (gain: string) => `Lançar um foguete: +${gain} no espaço`,
+  },
+
+  /** After the last era: the worlds, the colonies and the Laboratory. */
+  worlds: {
+    names: { terra: 'Terra', lua: 'Lua', marte: 'Marte', europa: 'Europa', mercurio: 'Mercúrio' },
+    /** On the map, a planet and its moon share one label. */
+    withMoon: { terra: 'Terra e Lua', jupiter: 'Júpiter e Europa' },
+    /** With the preposition each name asks for. */
+    from: { terra: 'da Terra', lua: 'da Lua', marte: 'de Marte', europa: 'de Europa', mercurio: 'de Mercúrio' },
+    to: { terra: 'para a Terra', lua: 'para a Lua', marte: 'para Marte', europa: 'para Europa', mercurio: 'para Mercúrio' },
+    about: {
+      terra: 'Onde tudo começou: areia, gente e o caminho inteiro, do grão de areia à órbita.',
+      lua: 'Sem ar, com 14 dias de Sol seguidos de 14 de noite. O vácuo vem de graça, mas o calor só sai como luz.',
+      marte: 'Areia vermelha de ferro, poeira fina e muito frio. De vez em quando, uma tempestade esconde o Sol.',
+      europa: 'A lua gelada de Júpiter: quilômetros de gelo em cima da rocha, pouco Sol e muita radiação.',
+      mercurio: 'Quase sete vezes o Sol da Terra. Energia sobrando, e nenhum lugar para jogar o calor fora.',
+    },
+    /** Why a piece costs more or less there. */
+    notes: {
+      lua: {
+        'transistor.sala': 'o vácuo já é limpo',
+        'datacenter.refrigeracao': 'sem ar, o calor só sai como luz',
+      },
+      marte: {
+        'materia.purificacao': 'a areia tem 18% de ferro',
+        'materia.pureza': 'a areia tem 18% de ferro',
+        'transistor.sala': 'tem poeira fina em tudo',
+        'rede.internet': 'a Terra fica a 12 minutos de luz',
+        'datacenter.refrigeracao': 'lá fora faz −63 °C',
+      },
+      europa: {
+        'materia.extracao': 'a rocha está debaixo do gelo',
+        'computador.ram': 'a radiação de Júpiter inverte bits',
+        'datacenter.refrigeracao': 'tem gelo por todo lado',
+        'datacenter.energia': 'o Sol chega com 4% da força',
+      },
+      mercurio: {
+        'materia.forno': 'o Sol de lá derrete a areia',
+        'cpu.clock': 'de dia faz 430 °C, e o clock esquenta',
+        'datacenter.energia': 'são quase 7 vezes mais Sol',
+        'datacenter.refrigeracao': 'não tem para onde jogar o calor',
+      },
+    } as Record<string, Record<string, string>>,
+    cycle: {
+      lua: { light: 'dia lunar', dark: 'noite lunar' },
+      marte: { light: 'céu limpo', dark: 'tempestade de poeira' },
+    } as Record<string, { light: string; dark: string }>,
+    costs: (name: string, factor: string, why: string) => `${name}: custa ×${factor} (${why})`,
+    cardNote: (world: string, factor: string, why: string) => `${world}: ×${factor}, ${why}`,
+    production: (name: string, factor: string) => `${name}: produção ×${factor}`,
+
+    open: 'Mapa dos mundos',
+    openBadge: (n: number) => `Mapa dos mundos (${n} ${n === 1 ? 'item do Laboratório pode' : 'itens do Laboratório podem'} ser comprado${n === 1 ? '' : 's'})`,
+    title: 'Mapa dos mundos',
+    departTitle: 'Partida',
+    tabWorlds: 'Mundos',
+    tabLab: 'Laboratório',
+    close: 'Fechar o mapa',
+    mapAria: 'O Sistema Solar visto de cima: Mercúrio, a Terra com a Lua, Marte e Júpiter com Europa girando em volta do Sol. Os mundos com colônia transmitem ondas de rádio',
+    notToScale: 'fora de escala, mas os anos têm a proporção certa',
+    patents: (n: string) => `${n} ${n === '1' ? 'patente' : 'patentes'}`,
+    rate: (n: string) => `${n} por minuto`,
+    here: 'tu estás aqui',
+    colony: (rate: string) => `colônia · ${rate}/min`,
+    unknown: 'por conhecer',
+    facts: {
+      gravity: 'gravidade',
+      sunlight: 'Sol',
+      temperature: 'temperatura média',
+      light: 'luz até a Terra',
+      travel: 'viagem',
+    },
+    ofEarth: (share: string) => `${share} da Terra`,
+    seconds: (n: string) => `${n} s`,
+    minutes: (n: string) => `${n} min`,
+    days: (n: number) => `${n} dias`,
+    months: (n: number) => `${n} meses`,
+    years: (n: string) => `${n} anos`,
+    rules: 'O que muda',
+    colonyTitle: 'A tua colônia',
+    quality: (q: string) => `qualidade das peças: ×${q}`,
+    took: (time: string) => `construída em ${time}`,
+    visit: 'Visitar',
+    visitAria: (world: string) => `Visitar a colônia ${world}`,
+    depart: (to: string) => `Partir ${to}`,
+    ready: (from: string, rate: string, patents: number) =>
+      `A nave está pronta. O que construíste não se perde: vira uma colônia, que faz ${rate} ${rate === '1' ? 'patente' : 'patentes'} por minuto, e tu sais ${from} com mais ${patents} patentes. No mundo novo, tudo começa da areia.`,
+    /** Before `ready`, away from the Earth: why the route ends with the AI. */
+    aiBuilds: 'A IA daqui já sabe construir as cidades e a rede sozinha.',
+    chooseWorld: 'Escolhe o próximo mundo:',
+    allDone: 'Cinco mundos, da areia à inteligência artificial. Chegaste ao fim da rota! O jogo não acaba: qualquer mundo pode ser refeito, e a colônia nova só toma o lugar da antiga se sair melhor.',
+    endStats: (time: string, patents: string) => `Até aqui: ${time} de jogo, e colônias que fazem ${patents} patentes por minuto.`,
+
+    lab: {
+      intro: 'As patentes das colônias compram bônus que valem em todos os mundos, para sempre.',
+      names: {
+        nobreak: 'No-break',
+        projetos: 'Projetos prontos',
+        ferramentas: 'Ferramentas melhores',
+        comprador: 'Comprador automático',
+        antenas: 'Rede interplanetária',
+      },
+      nobreak: (now: string, next: string | null) => `com o jogo fechado, a produção dura ${now}${next ? ` → ${next}` : ''}`,
+      projetos: (on: boolean) => (on ? 'as eras já começam com a primeira peça' : 'as eras vão começar com a primeira peça comprada'),
+      ferramentas: (now: string, next: string | null) => `produção de todas as eras ×${now}${next ? ` → ×${next}` : ''}`,
+      comprador: (now: string | null, next: string | null) =>
+        now === null ? `compra sozinho a peça mais barata a cada ${next}, se ela não baixar a produção` : `uma compra a cada ${now}${next ? ` → ${next}` : ''}`,
+      antenas: (now: string, next: string | null) => `cada colônia ganha +${now}${next ? ` → +${next}` : ''} por colônia ligada a ela`,
+      hours: (n: number) => `${n} h`,
+      seconds: (n: number) => `${n} s`,
+      buy: (name: string, cost: number) => `Comprar ${name} por ${cost} patentes`,
+      maxAria: (name: string) => `${name}: completo`,
+      max: 'completo',
+      autoBuy: 'Comprador automático ligado',
+      autoBuyHint: 'Peças que baixam a produção agora para melhorar depois ficam para ti.',
+    },
+
+    skip: 'Pular',
+    /** On the "?" card of the last era, away from the Earth. */
+    teaserEffect: 'daqui a pouco, este mundo se constrói sozinho…',
+    productionNow: (factor: string) => `produção ×${factor}`,
+
+    departure: {
+      name: 'Partida',
+      effect: 'a nave está pronta: escolhe outro mundo',
+    },
+    voyage: (from: string, to: string) => `${from} ${to}`,
+    voyageTime: (time: string) => `${time} de viagem`,
+
+    visiting: (world: string) => `Colônia: ${world}`,
+    visitEra: (number: number, name: string) => `Era ${number} · ${name}`,
+    previousEra: 'Era anterior',
+    nextEra: 'Próxima era',
+    leave: (to: string) => `Voltar ${to}`,
+
+    /** In the printed report. */
+    offlinePatents: 'patentes das colônias',
+    /** Under the datasheet. */
+    toolsIncluded: (factor: string) => `O total já conta as Ferramentas do Laboratório: ×${factor}.`,
+    cycleIncluded: (name: string, factor: string) => `Agora é ${name}: a produção do contador ainda vale ×${factor}.`,
   },
 
   /** The test panel (?debug in the address). Not part of the game. */
@@ -556,7 +674,6 @@ export const ptBR = {
     balance: (amount: string) => `saldo: ${amount}`,
     byHand: 'produção: à mão',
     statusReady: 'saída pronta ✓',
-    statusComplete: 'era completa ✓ (próxima ainda não existe)',
     statusOnTheWay: 'a caminho do fim da era',
     playTime: (minutes: string) => `tempo jogado: ${minutes} min`,
     goToEra: 'Ir para a era',
@@ -577,8 +694,16 @@ export const ptBR = {
     away: (label: string) => `Fora ${label}`,
     awayNote: 'credita o tempo fora e mostra o relatório (3 h passa do limite de 2 h)',
     screens: 'Telas',
-    endScreensAgain: 'Ver de novo as telas de fim',
+    departAgain: 'Abrir a Partida de novo',
     reduceMotion: 'Reduzir animações',
+    worlds: 'Mundos',
+    worldsNote: 'começa o mundo do zero; colônias, patentes e Laboratório ficam',
+    foundAll: 'Colônias nos outros mundos',
+    patents: (n: string) => `patentes: ${n}`,
+    plusPatents: '+100 patentes',
+    lab: 'Laboratório',
+    dayNight: 'Trocar dia e noite',
+    dark: (world: string) => `escuro em ${world}`,
     pieces: 'Peças desta era',
     hidden: 'oculta',
     level: (level: number, max: number) => `${level}/${max}`,
@@ -994,18 +1119,12 @@ export const ptBR = {
     soon: 'em breve',
     aria: 'Peça desconhecida: em breve',
     eraDone: (n: number) => `Era ${n} completa`,
-    allBought: 'Todas as peças compradas',
-    comingSoonTitle: 'Em breve: Cache',
-    comingSoonBody:
-      'Teu processador ficou tão rápido que passa a maior parte do tempo esperando a memória. A próxima peça é uma memória pequena e rápida, bem do lado da CPU: o cache.',
-    continue: 'Continuar',
   },
 
   settings: {
     title: 'Ajustes',
     back: 'Voltar',
     saved: (when: string) => `salvo automaticamente · ${when}`,
-    justNow: 'agora há pouco',
     reduceMotionHint: 'deixa o desenho parado',
     exportTitle: 'Exportar',
     importTitle: 'Importar',

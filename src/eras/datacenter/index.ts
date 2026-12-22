@@ -11,7 +11,6 @@ import { describeUpgrade, formatCount, formatSpeedup } from './describe';
 import { DATACENTER_LAYOUT } from './layout';
 import { datacenterLogic } from './logic';
 import { DATACENTER_BALANCE } from './balance';
-import AiTeaser from './AiTeaser.svelte';
 import MiniDatacenter from './MiniDatacenter.svelte';
 import type { DatacenterStats } from './stats';
 import { datacenterTheme } from './theme';
@@ -63,8 +62,5 @@ export const datacenterEra: EraModule<DatacenterStats> = {
     name: t.teaser.name,
     effect: t.datacenter.teaser.effect,
     aria: t.teaser.aria,
-    title: t.datacenter.teaser.title,
-    body: t.datacenter.teaser.body,
-    Preview: AiTeaser,
   },
 };

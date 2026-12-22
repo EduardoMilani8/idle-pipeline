@@ -1,5 +1,5 @@
 <!--
-  Preview of Phase 2 on the "coming soon" screen: cache blocks cut in
+  Preview of Phase 2 on the way out's screen: cache blocks cut in
   rubylith film, as in docs/design/referencias/estetica-fases.dc.html, and the
   ruler shrinking from 1 cm to 1 mm.
 -->

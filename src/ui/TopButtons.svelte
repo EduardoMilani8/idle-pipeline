@@ -1,16 +1,28 @@
-<!-- Top-right icon buttons: mini window and settings. -->
+<!-- Top-right icon buttons: the map of the worlds (once there is one), mini window and settings. -->
 <script lang="ts">
   import { t } from '../i18n';
+  import WorldsIcon from './WorldsIcon.svelte';
 
   interface Props {
     onMiniWindow?: () => void;
     onSettings?: () => void;
+    /** Only given once the map has something to show. */
+    onWorlds?: () => void;
+    /** Laboratory items that can be bought now, as a badge on the map's button. */
+    labBuyable?: number;
   }
 
-  let { onMiniWindow, onSettings }: Props = $props();
+  let { onMiniWindow, onSettings, onWorlds, labBuyable = 0 }: Props = $props();
 </script>
 
 <div class="buttons">
+  {#if onWorlds}
+    {@const label = labBuyable > 0 ? t.worlds.openBadge(labBuyable) : t.worlds.open}
+    <button type="button" class="icon" aria-label={label} title={t.worlds.open} onclick={onWorlds}>
+      <WorldsIcon />
+      {#if labBuyable > 0}<span class="badge" data-count={labBuyable}></span>{/if}
+    </button>
+  {/if}
   <button type="button" class="icon" aria-label={t.hud.miniWindow} title={t.hud.miniWindow} onclick={onMiniWindow}>
     <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
       <rect x="2" y="3" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
@@ -54,6 +66,21 @@
     border-radius: 8px;
     cursor: pointer;
     transition: transform 0.15s ease;
+  }
+  .badge {
+    position: absolute;
+    right: -8px;
+    top: -8px;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11px;
+    line-height: 20px;
+  }
+  .badge::after {
+    content: attr(data-count);
   }
   .icon:active {
     transform: scale(0.93);

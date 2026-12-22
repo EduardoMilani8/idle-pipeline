@@ -9,7 +9,6 @@ import LaunchPreview from './LaunchPreview.svelte';
 import { PLANETA_LAYOUT } from './layout';
 import { planetaLogic } from './logic';
 import MiniPlaneta from './MiniPlaneta.svelte';
-import OrbitTeaser from './OrbitTeaser.svelte';
 import PlanetaDatasheet from './PlanetaDatasheet.svelte';
 import PlanetaDrawing from './PlanetaDrawing.svelte';
 import type { PlanetaStats } from './stats';
@@ -62,8 +61,5 @@ export const planetaEra: EraModule<PlanetaStats> = {
     name: t.teaser.name,
     effect: t.planeta.teaser.effect,
     aria: t.teaser.aria,
-    title: t.planeta.teaser.title,
-    body: t.planeta.teaser.body,
-    Preview: OrbitTeaser,
   },
 };

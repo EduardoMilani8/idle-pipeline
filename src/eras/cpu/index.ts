@@ -3,7 +3,6 @@ import { formatDecimal, formatHz, formatNumber } from '../../core/format';
 import { hasFlag } from '../../core/state';
 import { t } from '../../i18n';
 import type { EraModule } from '../types';
-import CacheTeaser from './CacheTeaser.svelte';
 import TapeoutPreview from './TapeoutPreview.svelte';
 import CpuDatasheet from './CpuDatasheet.svelte';
 import CpuDrawing from './CpuDrawing.svelte';
@@ -70,8 +69,5 @@ export const cpuEra: EraModule<CpuStats> = {
     name: t.teaser.name,
     effect: t.teaser.effect,
     aria: t.teaser.aria,
-    title: t.teaser.comingSoonTitle,
-    body: t.teaser.comingSoonBody,
-    Preview: CacheTeaser,
   },
 };

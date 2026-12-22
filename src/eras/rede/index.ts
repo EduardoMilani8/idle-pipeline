@@ -8,7 +8,6 @@ import { onlineBonus } from '../pieces';
 import OnlinePreview from './OnlinePreview.svelte';
 import { REDE_LAYOUT } from './layout';
 import { REDE, redeLogic } from './logic';
-import DatacenterTeaser from './DatacenterTeaser.svelte';
 import MiniRede from './MiniRede.svelte';
 import RedeDatasheet from './RedeDatasheet.svelte';
 import RedeDrawing from './RedeDrawing.svelte';
@@ -62,8 +61,5 @@ export const redeEra: EraModule<RedeStats> = {
     name: t.teaser.name,
     effect: t.rede.teaser.effect,
     aria: t.teaser.aria,
-    title: t.rede.teaser.title,
-    body: t.rede.teaser.body,
-    Preview: DatacenterTeaser,
   },
 };

@@ -102,7 +102,6 @@ export function createTransistorLogic(b: TransistorBalance = TRANSISTOR_BALANCE)
       maxLevel: b.lamp.maxLevel,
       baseCost: b.lamp.baseCost,
       costGrowth: b.lamp.costGrowth,
-      endless: true,
       isRevealed: afterShutter,
       isAvailable: afterShutter,
     },

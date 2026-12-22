@@ -111,5 +111,5 @@ export const OUTER_ERAS: EraScript[] = [
   },
 ];
 
-/** The last era so far: it ends in "Em breve". */
-export const LAST_ERA = { id: 'orbita', button: '11 Órbita', automation: 'Plataforma de lançamento', soon: 'Em breve: Partida', completed: 'Era 11 completa' };
+/** The last era: it ends in the departure to another world. */
+export const LAST_ERA = { id: 'orbita', button: '11 Órbita', automation: 'Plataforma de lançamento', wayOut: 'Partida' };

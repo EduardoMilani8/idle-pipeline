@@ -1,5 +1,5 @@
 <!--
-  Preview of Era 4 on the "coming soon" screen: what the memory lacks. A disk
+  Preview of Era 4 on the way out's screen: what the memory lacks. A disk
   that keeps the data with the power off, and the power button that starts
   everything (the first boot), sketched in ink on the light table.
 -->

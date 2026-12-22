@@ -1,5 +1,5 @@
 <!--
-  Preview of Era 5 on the "coming soon" screen: what the computer lacks. Two
+  Preview of Era 5 on the way out's screen: what the computer lacks. Two
   machines side by side, a floppy carried by hand from one to the other (the
   "sneakernet") and, dashed, the cable that does not exist yet.
 -->

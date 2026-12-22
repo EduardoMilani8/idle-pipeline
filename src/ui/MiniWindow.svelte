@@ -13,6 +13,9 @@
   import type { AnyEraModule } from '../eras/types';
   import type { Game } from './game.svelte';
   import { themeStyle } from './theme';
+  import { wayOutOf } from './way-out';
+  import WorldsIcon from './WorldsIcon.svelte';
+  import WorldTag from './WorldTag.svelte';
 
   interface Props {
     game: Game;
@@ -22,13 +25,16 @@
     /** "Abrir o jogo" (pip, inline) or "Mercado" (compact). */
     onprimary: () => void;
     onsettings?: () => void;
+    /** The map of the worlds, on phones, once it has something to show. */
+    onworlds?: () => void;
   }
 
-  let { game, era, mode, reduceMotion = false, onprimary, onsettings }: Props = $props();
+  let { game, era, mode, reduceMotion = false, onprimary, onsettings, onworlds }: Props = $props();
 
   const next = $derived(game.next);
   const progress = $derived(next ? Math.min(1, game.state.balance.div(next.cost).toNumber()) : 1);
   const nextName = $derived(next ? era.describeUpgrade(next, game.state).name : null);
+  const wayOut = $derived(wayOutOf(game, era));
   const buyable = $derived(game.upgrades.filter((u) => u.canBuy).length);
 
   interface Float {
@@ -52,6 +58,9 @@
     <div class="topo">
       <span class="titulo">{t.game.title}</span>
       <span class="fase">{t.game.eraLabel(era.number)}</span>
+      {#if onworlds}
+        <button type="button" class="icone" aria-label={game.labBuyable > 0 ? t.worlds.openBadge(game.labBuyable) : t.worlds.open} onclick={onworlds}><WorldsIcon /></button>
+      {/if}
       {#if onsettings}
         <button type="button" class="icone" aria-label={t.hud.settings} onclick={onsettings}>
           <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true">
@@ -89,13 +98,14 @@
 
     <div>
       <p class="total">{era.currency.amount(game.state.balance)}</p>
-      <p class="taxa">{era.currency.perSecond(game.stats.production)}</p>
+      <p class="taxa">{era.currency.perSecond(game.production)}</p>
+      <WorldTag planet={game.state.planet} planetSeconds={game.state.planetSeconds} {reduceMotion} compact />
     </div>
 
     <div class="proxima">
-      {#if game.advanceReady && era.transitionView}
-        <!-- the era's way out is ready: it waits in the market -->
-        <p class="pronto">{t.transition.readyAria(era.transitionView.name, era.transitionView.feminine)}</p>
+      {#if wayOut}
+        <!-- the way out is ready: it waits in the market -->
+        <p class="pronto">{t.transition.readyAria(wayOut.name, wayOut.feminine)}</p>
       {/if}
       {#if next && nextName}
         <p class="rotulo">{t.mini.nextPiece} <span class="nome">{nextName}</span></p>
@@ -117,8 +127,8 @@
 
     <button type="button" class="principal" onclick={onprimary}>
       {mode === 'compact' ? t.mini.market : t.mini.back}
-      {#if mode === 'compact' && (buyable > 0 || game.advanceReady)}
-        <span class="badge" aria-hidden="true">{game.advanceReady ? '!' : buyable}</span>
+      {#if mode === 'compact' && (buyable > 0 || wayOut)}
+        <span class="badge" aria-hidden="true">{wayOut ? '!' : buyable}</span>
       {/if}
     </button>
   </div>

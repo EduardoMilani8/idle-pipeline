@@ -1,5 +1,5 @@
 <!--
-  Preview of Era 8 on the "coming soon" screen: what the campus lacks. A city
+  Preview of Era 8 on the way out's screen: what the campus lacks. A city
   map drawn with the two pens of the lab: blocks and streets in ink, the river
   in blue, and the fiber in red from the campus to the antennas.
 -->

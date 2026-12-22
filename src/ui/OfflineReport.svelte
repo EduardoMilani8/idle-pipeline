@@ -4,14 +4,14 @@
   line by line.
 -->
 <script lang="ts">
-  import type { OfflineResult } from '../core/engine';
-  import { formatDuration } from '../core/format';
+  import type { GameOfflineResult } from '../worlds/logic';
+  import { formatDecimal, formatDuration } from '../core/format';
   import type { CurrencyTexts } from '../eras/types';
   import { t } from '../i18n';
   import Overlay from './Overlay.svelte';
 
   interface Props {
-    report: OfflineResult;
+    report: GameOfflineResult;
     /** The era's currency: what was made, in its unit. */
     currency: CurrencyTexts;
     oncontinue: () => void;
@@ -29,6 +29,7 @@
     '='.repeat(COLUMNS),
     line(t.offline.away, formatDuration(report.awaySeconds)),
     line(currency.produced, currency.short(report.gained)),
+    ...(report.patents >= 1 ? [line(t.worlds.offlinePatents, formatDecimal(Math.floor(report.patents), 0))] : []),
     ...(report.capped ? [t.offline.capped(formatDuration(report.capSeconds))] : []),
     '='.repeat(COLUMNS),
   ]);

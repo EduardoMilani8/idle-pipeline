@@ -26,11 +26,16 @@
   import { D, ZERO } from '../core/decimal';
   import { formatDecimal } from '../core/format';
   import { ERA_DEBUG_PRESETS } from '../eras/debug-presets';
-  import { ERA_LOGICS } from '../eras/logic-registry';
   import { currentEraModule, ERA_MODULES } from '../eras/registry';
   import { t } from '../i18n';
-  import { applyEraMoment, earnedIn, fillEarlierPieces, setUpgradeLevel, showEndScreensAgain, type EraMoment } from './debug';
+  import { LAB, LAB_IDS, type LabId } from '../worlds/balance';
+  import { cycleNow, labLevel } from '../worlds/logic';
+  import { worldOf, WORLDS } from '../worlds/worlds';
+  import {
+    applyEraMoment, earnedIn, fillEarlierPieces, foundColonies, setUpgradeLevel, showDepartureAgain, toggleDayNight, type EraMoment,
+  } from './debug';
   import type { Game } from './game.svelte';
+  import { wayOutOf } from './way-out';
 
   interface Props {
     game: Game;
@@ -56,24 +61,23 @@
   }
 
   const era = $derived(currentEraModule(game.state));
-  const isLastBuilt = $derived(!era.transitionView);
-  const status = $derived(
-    game.advanceReady ? d.statusReady : era.isComplete(game.state) ? (isLastBuilt ? d.statusComplete : d.statusReady) : d.statusOnTheWay,
-  );
+  const ready = $derived(wayOutOf(game, era) !== null);
+  /** The eras of this world's route. */
+  const modules = $derived(ERA_MODULES.filter((module) => game.eras.some(({ id }) => id === module.id)));
 
   function goTo(eraId: string): void {
-    fillEarlierPieces(game.state, ERA_LOGICS, ERA_DEBUG_PRESETS, eraId);
+    fillEarlierPieces(game.state, game.eras, ERA_DEBUG_PRESETS, eraId);
     game.jumpToEra(eraId);
   }
 
   function moment(which: EraMoment): void {
-    applyEraMoment(game.state, ERA_LOGICS, ERA_DEBUG_PRESETS, which);
+    applyEraMoment(game.state, game.eras, ERA_DEBUG_PRESETS, which);
     if (which === 'start') game.clicks = 0;
     game.save();
   }
 
   function setLevel(id: string, level: number): void {
-    setUpgradeLevel(game.state, ERA_LOGICS, id, level);
+    setUpgradeLevel(game.state, game.eras, id, level);
     game.save();
   }
 
@@ -91,8 +95,16 @@
     { label: '3 h', seconds: 3 * 60 * 60 },
   ];
 
-  function endScreensAgain(): void {
-    showEndScreensAgain(game.state);
+  function departAgain(): void {
+    showDepartureAgain(game.state);
+    game.save();
+  }
+  function found(): void {
+    foundColonies(game.state, ERA_DEBUG_PRESETS);
+    game.save();
+  }
+  function setLab(id: LabId, level: number): void {
+    game.state.lab[id] = Math.min(Math.max(0, level), LAB[id].costs.length);
     game.save();
   }
 
@@ -129,14 +141,14 @@
         <p><strong>{d.era(era.number, era.name)}</strong></p>
         <p>{game.manual ? d.byHand : d.production(`${era.currency.short(game.stats.production)}/s`)}</p>
         <p>{d.balance(era.currency.amount(game.state.balance))}</p>
-        <p class:pronta={game.advanceReady || era.isComplete(game.state)}>{status}</p>
+        <p class:pronta={ready}>{ready ? d.statusReady : d.statusOnTheWay}</p>
         <p class="nota">{d.playTime(formatDecimal(game.state.playTimeSeconds / 60, 1))}</p>
       </section>
 
       <section>
         <p class="secao">{d.goToEra}</p>
         <div class="eras">
-          {#each ERA_MODULES as module (module.id)}
+          {#each modules as module (module.id)}
             <button type="button" aria-pressed={game.state.era === module.id} onclick={() => goTo(module.id)}>
               <span class="numero">{module.number}</span>
               <span>{module.name}</span>
@@ -187,7 +199,7 @@
       <section>
         <p class="secao">{d.screens}</p>
         <div class="linha">
-          <button type="button" onclick={endScreensAgain}>{d.endScreensAgain}</button>
+          <button type="button" onclick={departAgain}>{d.departAgain}</button>
           <button
             type="button"
             aria-pressed={game.state.settings.reduceMotion}
@@ -196,6 +208,41 @@
             {d.reduceMotion}
           </button>
         </div>
+      </section>
+
+      <section>
+        <p class="secao">{d.worlds}</p>
+        <div class="linha">
+          {#each WORLDS as { id } (id)}
+            <button type="button" aria-pressed={game.state.planet === id} onclick={() => game.jumpToWorld(id)}>{t.worlds.names[id]}</button>
+          {/each}
+        </div>
+        <p class="nota">{d.worldsNote}</p>
+        <div class="linha">
+          <button type="button" onclick={found}>{d.foundAll}</button>
+          <button type="button" onclick={() => (game.state.patents += 100)}>{d.plusPatents}</button>
+          <button
+            type="button"
+            aria-pressed={cycleNow(game.state.planet, game.state.planetSeconds).dark}
+            disabled={!worldOf(game.state.planet).cycle}
+            onclick={() => toggleDayNight(game.state)}>{d.dayNight}</button
+          >
+        </div>
+        <p class="nota">{d.patents(formatDecimal(game.state.patents, 1))}</p>
+        <ul class="pecas" aria-label={d.lab}>
+          {#each LAB_IDS as id (id)}
+            {@const name = t.worlds.lab.names[id]}
+            {@const level = labLevel(game.state, id)}
+            {@const top = LAB[id].costs.length}
+            <li>
+              <span class="nome">{name}</span>
+              <span class="nivel">{d.level(level, top)}</span>
+              <button type="button" aria-label={d.less(name)} disabled={level === 0} onclick={() => setLab(id, level - 1)}>−</button>
+              <button type="button" aria-label={d.more(name)} disabled={level === top} onclick={() => setLab(id, level + 1)}>+</button>
+              <button type="button" aria-label={d.max(name)} disabled={level === top} onclick={() => setLab(id, top)}>máx</button>
+            </li>
+          {/each}
+        </ul>
       </section>
 
       <section>

@@ -11,7 +11,6 @@ import { describeUpgrade, formatMs } from './describe';
 import { CONTINENTE_LAYOUT } from './layout';
 import { continenteLogic } from './logic';
 import MiniContinente from './MiniContinente.svelte';
-import PlanetTeaser from './PlanetTeaser.svelte';
 import type { ContinenteStats } from './stats';
 import { continenteTheme } from './theme';
 
@@ -61,8 +60,5 @@ export const continenteEra: EraModule<ContinenteStats> = {
     name: t.teaser.name,
     effect: t.continente.teaser.effect,
     aria: t.teaser.aria,
-    title: t.continente.teaser.title,
-    body: t.continente.teaser.body,
-    Preview: PlanetTeaser,
   },
 };

@@ -25,6 +25,8 @@
     /** The way out of the era, once it is ready ("Primeiro wafer"). */
     transition?: { name: string; effect: string; feminine?: boolean } | null;
     ontransition?: () => void;
+    /** Why a piece has another price on this world, by upgrade id. */
+    note?: (id: string) => string | undefined;
     reduceMotion?: boolean;
     open?: boolean;
     /** Narrow screens: no tab (the mini view has a button), full-screen drawer. */
@@ -40,6 +42,7 @@
     teaser = null,
     transition = null,
     ontransition,
+    note,
     reduceMotion = false,
     open = $bindable(false),
     compact = false,
@@ -160,6 +163,7 @@
         <MarketCard
           {status}
           texts={describe(status)}
+          note={note?.(status.def.id)}
           costText={currency.costAria(status.cost)}
           costLabel={currency.short(status.cost)}
           index={index + (teaser ? 1 : 0) + (transition ? 1 : 0)}
