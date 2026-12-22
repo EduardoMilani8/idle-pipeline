@@ -11,6 +11,7 @@ A v0.8 em construção: o Deploy e a Era 7, IA.
 - **Deploy:** a saída do Datacenter (regras prontas; a tela vem na etapa 4). A aceleração do datacenter vai junto e deixa o campus de GPUs mais rápido, de ×1 a cerca de ×1,5.
 - **Era 7, IA (regras e simulador):** a lei de escala do Chinchilla. O erro do modelo cai como uma potência dos parâmetros e dos dados, até um piso; os dois precisam crescer juntos, e um treino só cabe se as 6 × P × D operações couberem em 30 dias do campus. Peças: Script de treino, Parâmetros, Dados, GPUs, Precisão, Interconexão e Arquitetura (perceptron, MLP, LSTM, Transformer).
 - O desenho em papel milimetrado de laboratório: o gráfico do erro pela computação do treino em escala logarítmica (a fronteira de cada arquitetura, o piso, o limite de 30 dias do campus e o ponto do treino de agora), a barra de onde está o erro (piso, modelo pequeno, poucos dados), os pesos, o modelo e o campus de GPUs. Os cards dizem o erro antes e depois da compra.
+- As animações da Era 7: uma pena de registrador desenha a curva do treino de agora, mais devagar quanto mais dias o treino leva; as GPUs piscam conforme a interconexão; os pesos assentam ao longo do treino; e cada clique à mão é um passo de treino.
 - O simulador joga a Era 7 (16,6 min, sempre com 20 tokens por parâmetro), e o modo de teste tem o botão dela, com o meio e o fim.
 
 ## [0.7.0] - 2026-12-15

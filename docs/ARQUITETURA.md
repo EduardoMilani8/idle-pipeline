@@ -954,6 +954,8 @@ O primeiro chute terminava a era em 7 min, e o limite de computação nunca segu
 | nenhuma espera > 90 s | **82 s** no máximo |
 | era em 15–20 min | **16,6 min**, 55 compras |
 
+**O ritmo:** Parâmetros e Dados se alternam a era toda, baratos e rápidos. As GPUs, a Precisão e a Interconexão são as compras caras, com esperas de 20 a 80 s. O MLP chega aos 7,5 min, a LSTM aos 12 e o Transformer aos 14,6. Até os 11 min, os treinos duram horas; daí em diante o limite de computação aparece, e no fim um treino leva 28 dias dos 30. O "?" aparece aos 12,9 min (1 bilhão de parâmetros), e a era termina aos 16,6 min com erro 1,94.
+
 ### A tela (etapa 2): o papel milimetrado de laboratório
 
 Clara de novo, depois de três eras escuras, com duas canetas: a vermelha (o treino de agora e o piso) e a azul (a fronteira e o campus). As posições estão em `ia/layout.ts`, e a matemática do gráfico, sem DOM e com testes, em `ia/chart.ts`.
@@ -967,7 +969,16 @@ Clara de novo, depois de três eras escuras, com duas canetas: a vermelha (o tre
 
 A auditoria de acessibilidade deu zero problemas na tela, no mercado, no datasheet e no celular.
 
-**O ritmo:** Parâmetros e Dados se alternam a era toda, baratos e rápidos. As GPUs, a Precisão e a Interconexão são as compras caras, com esperas de 20 a 80 s. O MLP chega aos 7,5 min, a LSTM aos 12 e o Transformer aos 14,6. Até os 11 min, os treinos duram horas; daí em diante o limite de computação aparece, e no fim um treino leva 28 dias dos 30. O "?" aparece aos 12,9 min (1 bilhão de parâmetros), e a era termina aos 16,6 min com erro 1,94.
+### Animação (etapa 3, `ia/motion.ts`)
+
+- **A pena desenha a curva do treino de agora:** o mesmo modelo depois de ver uma parte pequena dos tokens, depois mais, até todos (o erro de P e f × D, em 6 × P × f × D operações). A curva vem por cima e só encosta na fronteira no fim. É a figura do artigo do Chinchilla: a fronteira é o envelope dos treinos, porque com menos computação um modelo menor teria se saído melhor.
+- **O tempo da curva é a computação gasta:** na metade do tempo, metade dos tokens. Como o eixo é logarítmico, o erro despenca no começo e depois quase para, como num treino de verdade.
+- **A velocidade da pena segue a duração do treino,** em escala log: 2 s para um treino de até uma hora, 8 s para um de 30 dias. A pena lenta avisa que faltam GPUs. No fim, a curva fica 1 s inteira, apaga e começa outro treino.
+- **As GPUs** trabalham só a parte do tempo que a interconexão deixa (`gpuWaits`): com PCIe, em média 35% dos quadrados estão escuros, e os claros esperam os outros. É o mesmo desperdício visível da sala da Era 6.
+- **Os pesos** andam muito no começo do treino e assentam no fim, no mesmo ciclo da pena.
+- **O clique** é um passo de treino à mão: um peso muda de lugar (um por clique, em rodízio) e o ponto vermelho dá um pulo para baixo.
+- **O gráfico ficou mais largo** (de 10¹² a 10²⁷ operações, e erro até cerca de 40), para a curva dos primeiros treinos caber.
+- Com "reduzir animações", a curva aparece inteira e parada. Os quadros-chave só dependem do que muda numa compra, então nada recomeça a cada tick.
 
 ## 26. Decisões combinadas
 
