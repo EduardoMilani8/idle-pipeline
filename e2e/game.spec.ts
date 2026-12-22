@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { LAST_ERA, OUTER_ERAS } from './route';
 import { SAVE_KEY, savedLevels, seedEraSave, seedSave } from './helpers';
 
 test('a new game starts in the sand: dig, buy the conveyor, the line runs', async ({ page }) => {
@@ -294,7 +295,7 @@ test('the integrated circuit: from the yellow room to the processor, taking the 
   expect(saved.results.transistor).toEqual({ featureUm: 1.5 });
 });
 
-test('the whole route so far: sand → yellow room → processor → memory → computer → office → datacenter → AI, by hand and through every screen', async ({ page }) => {
+test('the whole route so far: sand → yellow room → processor → memory → computer → office → datacenter → AI → the outer eras, by hand and through every screen', async ({ page }) => {
   test.setTimeout(180_000); // eight eras by hand and seven transitions
   // ?debug exposes the game, to skip the waiting between the hand-made starts
   await page.goto('./?debug');
@@ -409,9 +410,34 @@ test('the whole route so far: sand → yellow room → processor → memory → 
   await page.getByRole('button', { name: /Comprar Script de treino/ }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByText(/^respostas · .+ por segundo$/)).toBeVisible();
+  await setLevels({ 'ia.gpus': 14, 'ia.precisao': 3, 'ia.interconexao': 2, 'ia.parametros': 16, 'ia.dados': 16, 'ia.arquitetura': 3 });
+  await page.evaluate(() => (window as unknown as { __game: { save(): void } }).__game.save());
+  await page.reload();
+  await market.click();
+  await page.getByRole('button', { name: /Ver o Treino concluído/ }).click();
+  await page.getByRole('button', { name: 'Seguir para a Cidade' }).click();
+
+  // Eras 8 on, by hand, each one through its own screen (route.ts)
+  for (const era of OUTER_ERAS) {
+    await expect(page.getByText(era.hint)).toBeVisible();
+    const target = page.getByRole('button', { name: era.click });
+    for (let i = 0; i < 10; i++) await target.click();
+    await market.click();
+    await page.getByRole('button', { name: era.buy }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByText(era.rate)).toBeVisible();
+    if (!era.wayOut) break;
+    await setLevels(era.end);
+    await page.evaluate(() => (window as unknown as { __game: { save(): void } }).__game.save());
+    await page.reload();
+    await market.click();
+    await page.getByRole('button', { name: new RegExp(`Ver [ao] ${era.wayOut.name}`) }).click();
+    await page.getByRole('button', { name: era.wayOut.confirm }).click();
+  }
 
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
-  expect(saved.era).toBe('ia');
+  expect(saved.era).toBe(LAST_ERA.id);
+  expect(saved.results.ia.loss).toBeLessThanOrEqual(1.95);
   expect(saved.results.datacenter.speedup).toBeGreaterThanOrEqual(2048);
   expect(saved.results.computador).toEqual({ waitShare: 0.15 });
   expect(saved.results.rede.satisfaction).toBeGreaterThanOrEqual(0.9);
@@ -670,7 +696,7 @@ test('the deploy: from the datacenter to the AI era, taking the speedup along', 
   expect(saved.results.datacenter.speedup).toBeCloseTo(3105, 0);
 });
 
-test('the end of the AI era: the "?" with 1 billion parameters, then "Em breve: Cidade"', async ({ page }) => {
+test('the finished training: from the AI era to the city, taking the model along', async ({ page }) => {
   // 1 billion parameters on an LSTM: the "?" shows, the loss (2,75) is still far from the Chinchilla model's.
   await seedEraSave(page, {
     era: 'ia',
@@ -678,24 +704,30 @@ test('the end of the AI era: the "?" with 1 billion parameters, then "Em breve: 
     results: { datacenter: { speedup: 2048 } },
   });
   await page.goto('./?debug');
-  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  const market = page.getByRole('button', { name: /Abrir o mercado/ });
+  await market.click();
   await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Em breve: Cidade' })).toHaveCount(0);
   await page.keyboard.press('Escape');
 
-  // A Transformer with 65 billion parameters: the era's end, one screen, once.
+  // A Transformer with 65 billion parameters: the training is finished.
   await page.evaluate(() => {
     const game = (window as unknown as { __game: { state: { levels: Record<string, number> }; save(): void } }).__game;
     Object.assign(game.state.levels, { 'ia.gpus': 14, 'ia.precisao': 3, 'ia.interconexao': 2, 'ia.parametros': 16, 'ia.dados': 16, 'ia.arquitetura': 3 });
     game.save();
   });
   await page.reload();
-  const screen = page.getByRole('dialog', { name: 'Em breve: Cidade' });
-  await expect(screen).toBeVisible();
+  await expect(market).toHaveAccessibleName(/Treino concluído: pronto para seguir/);
+  await market.click();
+  await expect(page.getByRole('button', { name: 'Peça desconhecida: em breve' })).toHaveCount(0); // the "?" gave way
+  await page.getByRole('button', { name: /Ver o Treino concluído/ }).click();
+  const screen = page.getByRole('dialog', { name: 'Treino concluído' });
   await expect(screen).toContainText('Era 7 completa');
-  await screen.getByRole('button', { name: 'Continuar' }).click();
-  await expect(screen).toBeHidden();
-  await page.reload();
-  await expect(page.getByText(/^respostas · .+ por segundo$/)).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Em breve: Cidade' })).toHaveCount(0);
+  await expect(screen).toContainText('erro do modelo: 1,94');
+  await expect(screen).toContainText('na Cidade: cada conexão vale ×1,03');
+  await page.getByRole('button', { name: 'Seguir para a Cidade' }).click();
+
+  await expect(page.getByText('tu acendes os postes:')).toBeVisible();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), SAVE_KEY);
+  expect(saved.era).toBe('cidade');
+  expect(saved.results.ia.loss).toBeCloseTo(1.94, 2);
 });

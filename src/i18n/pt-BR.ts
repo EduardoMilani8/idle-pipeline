@@ -61,6 +61,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} respostas`,
       produced: 'respostas dadas',
     },
+    connections: {
+      perSecond: (rate: string) => `conexões · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} conexões pra gastar`,
+      cost: (cost: string) => `${cost} conexões`,
+      produced: 'conexões feitas',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -346,6 +352,49 @@ export const ptBR = {
     },
     hint: ['tu ajustas os pesos:', 'clica nos pesos ←'],
     clickAria: (gain: string) => `Ajustar os pesos: +${gain} ${gain === '1' ? 'resposta' : 'respostas'}`,
+  },
+
+  /** Era 8: the city, a printed map. */
+  cidade: {
+    eraName: 'Cidade',
+    ariaLabel:
+      'O mapa de uma cidade: os quarteirões crescendo a partir do centro, o rio, o parque, as usinas e as ruas com a fibra. A noite passa sobre o mapa, as casas acendem, e os quarteirões sem energia ficam no escuro. À direita, os postes, as baterias, o gráfico de quanto a cidade pede em cada hora do dia e de onde vem a energia, e a latência somada: a última milha mais o caminho até a conta',
+    mapTitle: 'A CIDADE',
+    homes: (n: string) => `${n} casas`,
+    perBlock: (n: string) => `cada quarteirão: ${n} casas`,
+    plantsLabel: 'usinas',
+    lamps: 'POSTES',
+    batteries: 'BATERIAS',
+    noBatteries: 'nenhuma ainda',
+    storage: (mwh: string) => `guardam ${mwh}h`,
+    dayTitle: 'UM DIA: O QUE A CIDADE PEDE, HORA A HORA',
+    hour: (h: number) => `${h} h`,
+    legend: { plants: 'usinas', battery: 'baterias', dark: 'no escuro' },
+    plantsLine: (mw: string) => `usinas: ${mw}`,
+    peak: (mw: string) => `pico: ${mw}`,
+    dark: (hours: string) => `no escuro: ${hours} por dia`,
+    allLit: 'nenhum apagão',
+    noDark: 'nenhum',
+    latencyTitle: 'LATÊNCIA',
+    lastMileNames: ['cobre', 'cabo coaxial', 'fibra', '5G com fibra'],
+    edgeNames: ['datacenter longe', 'datacenter na cidade', 'borda no bairro', 'borda no poste'],
+    lastMile: (name: string, ms: string) => `última milha: ${name}, ${ms}`,
+    edge: (name: string, ms: string) => `até a conta: ${name}, ${ms}`,
+    services: ['semáforos', 'ônibus no mapa', 'telemedicina', 'câmeras de trânsito', 'coleta de lixo', 'alerta de enchente', 'bicicletas', 'táxis sem motorista'],
+    version: (name: string, n: number) => `${name} ${n}.0`,
+    newest: (service: string) => `serviço mais novo: ${service}`,
+    note: ['a usina paga pelo pico das 19 h,', 'não pela média do dia'],
+    noRelay: 'os postes ainda não acendem sozinhos',
+    mini: (homes: string, dark: string) => `${homes} casas · apagão: ${dark}`,
+    teaser: {
+      effect: 'os dados precisam atravessar o país…',
+      title: 'Em breve: Continente',
+      body: 'Um milhão de casas, nenhum apagão e tudo a poucos milissegundos de distância. Mas a cidade seguinte fica a centenas de quilômetros, e nenhuma antena resolve isso: a luz na fibra leva 5 µs por quilômetro. Falta ligar as cidades de um continente inteiro.',
+      previewCaption: 'falta ligar as cidades',
+      previewAria: 'O contorno de um continente, com as cidades ligadas por rotas de fibra',
+    },
+    hint: ['tu acendes os postes:', 'clica neles ←'],
+    clickAria: (gain: string) => `Acender um poste: +${gain} ${gain === '1' ? 'conexão' : 'conexões'}`,
   },
 
   /** The test panel (?debug in the address). Not part of the game. */
@@ -636,6 +685,38 @@ export const ptBR = {
       name: 'Arquitetura',
       effect: (name: string, loss: string) => `${name}: erro ${loss}`,
     },
+    'cidade.rele': {
+      name: 'Relé fotoelétrico',
+      effect: 'os postes acendem sozinhos',
+    },
+    'cidade.bairros': {
+      name: 'Bairros',
+      effect: (homes: string, dark: string) => `${homes} casas, apagão: ${dark}`,
+    },
+    'cidade.usinas': {
+      name: 'Usinas',
+      effect: (mw: string, dark: string) => `${mw}, apagão: ${dark}`,
+    },
+    'cidade.baterias': {
+      name: 'Baterias',
+      effect: (hours: string, dark: string) => `guardam ${hours} h, apagão: ${dark}`,
+    },
+    'cidade.rede': {
+      name: 'Rede inteligente',
+      effect: (flex: string, dark: string) => `${flex} do pico muda de hora, apagão: ${dark}`,
+    },
+    'cidade.milha': {
+      name: 'Última milha',
+      effect: (name: string, latency: string) => `${name}: ${latency}`,
+    },
+    'cidade.borda': {
+      name: 'Computação de borda',
+      effect: (name: string, latency: string) => `${name}: ${latency}`,
+    },
+    'cidade.servicos': {
+      name: 'Serviços',
+      effect: (service: string, factor: string) => `${service}: ×${factor} por casa`,
+    },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
       effect: (hz: string) => `clock automático: ${hz}`,
@@ -806,6 +887,18 @@ export const ptBR = {
       cover: 'sala dos servidores',
       previewCaption: (speedup: string) => `aceleração · ${speedup}`,
     },
+    ia: {
+      name: 'Treino concluído',
+      effect: 'o modelo está pronto para sair do laboratório',
+      body: 'O erro do teu modelo caiu até o do Chinchilla, um modelo de verdade, de 2022, e daqui para a frente cada melhora custa muito mais: o piso está perto. O treino está concluído. Agora o modelo precisa chegar na casa das pessoas, e o campus já gasta a energia de uma cidade pequena. É hora de cuidar do que existe em volta dele: usinas, fibra nas ruas e antenas. É hora de ligar uma cidade.',
+      loss: (loss: string) => `erro do modelo: ${loss}`,
+      params: (n: string) => `${n} de parâmetros`,
+      bonus: (multiplier: string) => `na Cidade: cada conexão vale ×${multiplier}`,
+      later: 'Ficar mais um pouco vale a pena: cada passo mais perto do piso de 1,69 deixa o modelo melhor. Com metade do erro que sobra, ele vale ×2 na cidade.',
+      confirm: 'Seguir para a Cidade',
+      cover: 'papel milimetrado de laboratório',
+      previewCaption: (loss: string) => `erro · ${loss}`,
+    },
   },
 
   datasheet: {
@@ -913,6 +1006,28 @@ export const ptBR = {
       sla: 'bônus do SLA (Era 5)',
       production: 'tarefas por segundo',
       noRack: 'nenhum rack ligado: tu ligas os cabos',
+    },
+    cidade: {
+      intro: 'A conta que a cidade faz, com os valores de agora.',
+      formulas: [
+        'produção = casas × atendida² × velocidade × serviços × IA',
+        'atendida = energia entregue ÷ energia pedida no dia',
+        'latência = última milha + caminho até a conta',
+      ],
+      homes: 'casas ligadas',
+      average: 'demanda média',
+      peak: 'pico do dia',
+      plants: 'usinas',
+      storage: 'baterias',
+      flex: 'pico que muda de hora',
+      served: 'energia atendida',
+      dark: 'no escuro por dia',
+      latency: 'latência',
+      speed: 'velocidade (80 ms ÷ latência)',
+      services: 'serviços',
+      ai: 'bônus da IA (Era 7)',
+      production: 'conexões por segundo',
+      noRelay: 'os postes não acendem sozinhos: tu acendes',
     },
     ia: {
       intro: 'A conta que o campus faz, com os valores de agora.',

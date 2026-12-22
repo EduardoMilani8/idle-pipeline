@@ -10,9 +10,10 @@ import type { MemoriaStats } from '../eras/memoria/stats';
 import { computeStats } from '../core/engine';
 import { COMPUTADOR } from '../eras/computador/logic';
 import type { ComputadorStats } from '../eras/computador/stats';
-import { computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
+import { cidadeSetup, computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
 import { DATACENTER } from '../eras/datacenter/logic';
 import { IA } from '../eras/ia/logic';
+import { CIDADE } from '../eras/cidade/logic';
 import { REDE } from '../eras/rede/logic';
 import { checkGoals, simulateEra } from './pacing';
 
@@ -213,3 +214,27 @@ describe('Era 7 · IA, in detail', () => {
   });
 });
 
+describe('Era 8 · Cidade, in detail', () => {
+  const result = simulateEra(cidadeSetup());
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+  const dark = (row: { detail: string }) => Number(/apagão +([0-9.]+)/.exec(row.detail)![1]);
+
+  it('starts with the photocell relay, bought by lighting the lamps by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(CIDADE.relay);
+  });
+
+  it('chases the evening peak all along the era: blackouts come and go', () => {
+    const blackouts = result.rows.filter((row, i) => i > 0 && dark(row) > 0.5 && dark(result.rows[i - 1]) <= 0.5);
+    expect(blackouts.length).toBeGreaterThanOrEqual(5);
+    expect(dark(result.rows.at(-1)!)).toBe(0);
+    expect(bought(CIDADE.battery).length).toBeGreaterThanOrEqual(2);
+    expect(bought(CIDADE.smartGrid).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('brings the latency down step by step, the last ones in the second half', () => {
+    for (const id of [CIDADE.lastMile, CIDADE.edge]) {
+      expect(bought(id)).toHaveLength(3);
+      expect(bought(id)[2].time).toBeGreaterThan(result.doneSeconds! * 0.5);
+    }
+  });
+});

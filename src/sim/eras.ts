@@ -1,7 +1,7 @@
 // How the simulator plays each era, in route order. To tune an era, edit its
 // balance.ts and run `npm run sim`.
 import { formatHz, formatMass, formatNumber, formatPercent } from '../core/format';
-import { getLevel, hasFlag } from '../core/state';
+import { getLevel, hasFlag, type GameState } from '../core/state';
 import { CPU_BALANCE, type CpuBalance } from '../eras/cpu/balance';
 import { CPU_FLAGS, createCpuLogic } from '../eras/cpu/logic';
 import type { CpuStats } from '../eras/cpu/stats';
@@ -33,6 +33,9 @@ import type { DatacenterStats } from '../eras/datacenter/stats';
 import { IA_BALANCE, type IaBalance } from '../eras/ia/balance';
 import { createIaLogic, IA, IA_FLAGS } from '../eras/ia/logic';
 import type { IaStats } from '../eras/ia/stats';
+import { CIDADE_BALANCE, type CidadeBalance } from '../eras/cidade/balance';
+import { CIDADE, CIDADE_FLAGS, createCidadeLogic } from '../eras/cidade/logic';
+import type { CidadeStats } from '../eras/cidade/stats';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -335,6 +338,34 @@ export function iaSetup(balance: IaBalance = IA_BALANCE): EraSimSetup {
   };
 }
 
+export function cidadeSetup(balance: CidadeBalance = CIDADE_BALANCE): EraSimSetup {
+  const logic = createCidadeLogic(balance);
+  const statsOf = (state: GameState) => logic.computeStats(state, state.results) as CidadeStats;
+  return {
+    id: 'cidade',
+    label: 'Era 8 · Cidade',
+    logic,
+    goals: ERA_GOALS,
+    isDone: (state) => hasFlag(state, CIDADE_FLAGS.complete),
+    milestones: { '"?" (250 mil casas)': (state) => statsOf(state).homes >= balance.teaserHomes },
+    // The requirement: homes, then a grid that holds the peak, then the latency.
+    goalUpgrades(state) {
+      if (getLevel(state, CIDADE.relay) === 0) return [];
+      const s = statsOf(state);
+      const { homes, served, latencyMs } = balance.complete;
+      if (s.served < served) return [CIDADE.plants];
+      if (s.homes < homes) return [CIDADE.homes];
+      return s.latencyMs > latencyMs ? [s.lastMileMs > s.edgeMs ? CIDADE.lastMile : CIDADE.edge] : [];
+    },
+    detail(stats) {
+      const s = stats as CidadeStats;
+      return `casas ${String(s.homes).padStart(7)}  usinas ${s.plantsMw.toFixed(1).padStart(6)} MW  pico ${s.peakMw.toFixed(1).padStart(6)}  apagão ${s.darkHours.toFixed(1).padStart(4)} h  b${s.battery} r${s.smartGrid}  ${String(s.latencyMs).padStart(2)} ms  serv ${String(s.services).padStart(2)}`;
+    },
+    lookaheadPairs: true,
+    formatAmount: (value) => formatNumber(value),
+  };
+}
+
 /** Every simulated era, in route order. */
 export const SIM_ERAS = (): EraSimSetup[] => [
   materiaSetup(),
@@ -345,4 +376,5 @@ export const SIM_ERAS = (): EraSimSetup[] => [
   redeSetup(),
   datacenterSetup(),
   iaSetup(),
+  cidadeSetup(),
 ];

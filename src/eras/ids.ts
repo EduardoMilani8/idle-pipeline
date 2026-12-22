@@ -10,4 +10,5 @@ export const ERA_IDS = {
   rede: 'rede',
   datacenter: 'datacenter',
   ia: 'ia',
+  cidade: 'cidade',
 } as const;

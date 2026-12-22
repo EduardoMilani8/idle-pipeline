@@ -44,7 +44,7 @@ export const IA_BALANCE = {
   /** Power drawn by one GPU with its share of the building, for the display (kW). */
   kwPerGpu: 1,
 
-  /** The era is over (v0.8: "Em breve: Cidade") at this loss, about the Chinchilla model's. */
+  /** The era is over (the training is finished) at this loss, about the Chinchilla model's. */
   complete: { maxLoss: 1.95 },
 
   /** The "?" card shows past this many parameters. */

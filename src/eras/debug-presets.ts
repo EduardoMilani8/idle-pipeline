@@ -3,6 +3,7 @@
 // no preset: it is every level at 0. Each era keeps its presets in its own
 // folder (debug.ts); a new era adds its line here, and debug.test.ts fails
 // until it does.
+import { CIDADE_DEBUG } from './cidade/debug';
 import { COMPUTADOR_DEBUG } from './computador/debug';
 import { CPU_DEBUG } from './cpu/debug';
 import { DATACENTER_DEBUG } from './datacenter/debug';
@@ -29,4 +30,5 @@ export const ERA_DEBUG_PRESETS: Record<string, EraDebugPresets> = {
   [ERA_IDS.rede]: REDE_DEBUG,
   [ERA_IDS.datacenter]: DATACENTER_DEBUG,
   [ERA_IDS.ia]: IA_DEBUG,
+  [ERA_IDS.cidade]: CIDADE_DEBUG,
 };

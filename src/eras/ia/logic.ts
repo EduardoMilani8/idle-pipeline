@@ -22,7 +22,7 @@ export const IA = {
 } as const;
 
 export const IA_FLAGS = {
-  /** The loss down to the Chinchilla model's: "Em breve: Cidade" (v0.8). */
+  /** The loss down to the Chinchilla model's: the training is finished, the way out is ready. */
   complete: 'ia.complete',
 } as const;
 
@@ -135,12 +135,18 @@ export function createIaLogic(b: IaBalance = IA_BALANCE): EraLogic<IaStats> {
     upgrades,
     computeStats,
 
-    // The era's end in v0.8: the loss down to about the Chinchilla model's.
+    // The era's end: the loss down to about the Chinchilla model's.
     updateProgress(state: GameState, stats: IaStats): void {
       if (scriptRunning(state) && stats.loss <= b.complete.maxLoss) setFlag(state, IA_FLAGS.complete);
     },
 
     isComplete: (state) => hasFlag(state, IA_FLAGS.complete),
+
+    // The finished training: the model goes along, frozen, as its loss.
+    transition: {
+      isReady: (state) => hasFlag(state, IA_FLAGS.complete),
+      result: (_state, stats) => ({ loss: stats.loss }),
+    },
   };
 }
 

@@ -10,8 +10,9 @@ import { MATERIA } from '../eras/materia/logic';
 import { MEMORIA } from '../eras/memoria/logic';
 import { COMPUTADOR_DEBUG } from '../eras/computador/debug';
 import { DATACENTER_DEBUG } from '../eras/datacenter/debug';
+import { IA_DEBUG } from '../eras/ia/debug';
 import { REDE_DEBUG } from '../eras/rede/debug';
-import { deployBonus, onlineBonus } from '../eras/pieces';
+import { deployBonus, modelBonus, onlineBonus } from '../eras/pieces';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
@@ -226,7 +227,22 @@ describe('Game: from one era to the next', () => {
     expect(speedup).toBeGreaterThanOrEqual(2048);
     expect(game.state.results.rede).toEqual({ satisfaction: 0.96 }); // the office stays too
     expect(game.stats).toMatchObject({ deployBonus: deployBonus({ speedup }) });
-    expect(game.advance()).toBe(false); // Era 8 is not built yet
+    expect(game.advance()).toBe(false); // the training is only starting
+  });
+
+  it('goes on to the city with the finished training, and keeps the campus', () => {
+    const state = createInitialState(0, 'ia');
+    state.levels = { ...IA_DEBUG.end };
+    state.results = { datacenter: { speedup: 3105 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advanceReady).toBe(true);
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('cidade');
+    expect(game.manual).toBe(true); // "tu acendes os postes"
+    const loss = (game.state.results.ia as { loss: number }).loss;
+    expect(loss).toBeLessThanOrEqual(1.95);
+    expect(game.stats).toMatchObject({ aiBonus: modelBonus({ loss }) });
+    expect(game.advance()).toBe(false); // the city has only its first homes
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SAVE_KEY } from './helpers';
+import { LAST_ERA, OUTER_ERAS } from './route';
 
 // The test panel (?debug): not part of the game, but it is how the game gets
 // tested by hand, so its buttons have to keep working.
@@ -22,20 +23,21 @@ test('the test panel: jump to an era, put it at its start or end, set pieces, ti
   expect(Object.keys(saved.results).sort()).toEqual(['cpu', 'materia', 'memoria', 'transistor']);
 
   // The last era's end: "Em breve", and again after "Ver de novo as telas de fim".
-  await panel.getByRole('button', { name: '7 IA' }).click();
+  await panel.getByRole('button', { name: LAST_ERA.button }).click();
   await panel.getByRole('button', { name: 'Pronto para sair' }).click();
-  const soon = page.getByRole('dialog', { name: 'Em breve: Cidade' });
+  const soon = page.getByRole('dialog', { name: LAST_ERA.soon });
   await expect(soon).toBeVisible();
   await soon.getByRole('button', { name: 'Continuar' }).click();
   await panel.getByRole('button', { name: 'Ver de novo as telas de fim' }).click();
   await expect(soon).toBeVisible();
   await soon.getByRole('button', { name: 'Continuar' }).click();
 
-  // The start: by hand again; one level of the training script and the model trains.
+  // The start: by hand again; one level of the first automation and it runs by itself.
+  const last = OUTER_ERAS.at(-1)!;
   await panel.getByRole('button', { name: 'Começo (à mão)' }).click();
-  await expect(page.getByText('tu ajustas os pesos:')).toBeVisible();
-  await panel.getByRole('button', { name: 'Script de treino: um nível a mais' }).click();
-  await expect(page.getByText(/^respostas · .+ por segundo$/)).toBeVisible();
+  await expect(page.getByText(last.hint)).toBeVisible();
+  await panel.getByRole('button', { name: `${LAST_ERA.automation}: um nível a mais` }).click();
+  await expect(page.getByText(last.rate)).toBeVisible();
 
   // Time away: the printed report, capped at 2 hours.
   await panel.getByRole('button', { name: 'Fora 3 h' }).click();

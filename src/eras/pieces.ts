@@ -219,3 +219,27 @@ export function deployBonus(piece: DeployPiece | null): number {
   if (!piece) return 1;
   return Math.max(1, piece.speedup / DEPLOY.referenceSpeedup);
 }
+
+/**
+ * The model from Era 7 (the finished training): its loss. The minimum to
+ * leave Era 7 is 1,95, which is worth ×1; what counts is how much of the
+ * reducible loss (above the 1,69 floor) is left.
+ */
+export const MODEL = { floor: 1.69, referenceLoss: 1.95 } as const;
+
+export interface ModelPiece {
+  loss: number;
+}
+
+/** The model frozen at the end of the training, if there is one. */
+export function readModel(results: EraResults): ModelPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.ia];
+  if (!piece || !(piece.loss > MODEL.floor)) return null;
+  return { loss: piece.loss };
+}
+
+/** What the model adds to every connection in the city: ×(0,26 ÷ reducible loss), at least ×1. */
+export function modelBonus(piece: ModelPiece | null): number {
+  if (!piece) return 1;
+  return Math.max(1, (MODEL.referenceLoss - MODEL.floor) / (piece.loss - MODEL.floor));
+}
