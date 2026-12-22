@@ -358,7 +358,7 @@
           stroke-dasharray={card.owned ? 'none' : '5 5'}
         />
         <text x="10" y="20" font-size="9" letter-spacing="0.8" fill={card.owned ? theme.ink : theme.disabled}>{t.transistor.short[card.mask.id]}</text>
-        <text x="10" y="38" font-size="9" fill={card.owned ? theme.textMuted : theme.disabled}>{t.transistor.transistors(String(card.mask.transistors))}</text>
+        <text x="10" y="38" font-size="9" letter-spacing={card.mask.transistors >= 100 ? -0.5 : 0} fill={card.owned ? theme.textMuted : theme.disabled}>{t.transistor.transistors(String(card.mask.transistors))}</text>
         {#if card.owned}
           <text x="10" y="56" font-size="9" fill={theme.ink}>{t.transistor.yield(formatPercent(card.yield))}</text>
         {/if}

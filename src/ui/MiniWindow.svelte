@@ -15,6 +15,7 @@
   import { themeStyle } from './theme';
   import { wayOutOf } from './way-out';
   import WorldsIcon from './WorldsIcon.svelte';
+  import EraDrawing from './EraDrawing.svelte';
   import WorldTag from './WorldTag.svelte';
 
   interface Props {
@@ -80,7 +81,9 @@
     </div>
 
     <div class="chip-area">
-      <era.MiniView state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
+      {#key era.id}
+        <EraDrawing View={era.MiniView} state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
+      {/key}
       <!-- Invisible button over the drawing: the drawing's own texts (IF, ID…) are not the button's name. -->
       <button
         type="button"

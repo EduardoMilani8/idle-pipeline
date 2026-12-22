@@ -21,7 +21,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { GameState } from '../../core/state';
-  import { formatDecimal } from '../../core/format';
+  import { formatDecimal, formatNumber } from '../../core/format';
   import { t } from '../../i18n';
   import { DATACENTER_BALANCE as BAL } from './balance';
   import { formatCount, formatKw, formatShare, formatSpeedup } from './describe';
@@ -106,11 +106,16 @@
       {running ? t.datacenter.hall(formatCount(stats.servers), formatCount(stats.serversBought)) : t.datacenter.hallEmpty}
     </text>
     <text x={H.x + H.width - 16} y={H.y + 24} text-anchor="end" font-size="10" fill={theme.textMuted}>{t.datacenter.perLed(formatCount(plan.unit))}</text>
+    {#if running}
+      <!-- the two pieces that change no LED by themselves: the network and the generation -->
+      <text x={H.x + 16} y={H.y + H.height - 12} font-size="10" fill={theme.textMuted}>{t.datacenter.networkLine(t.datacenter.networkNames[stats.network], formatCount(stats.cluster))}</text>
+      <text x={H.x + H.width - 16} y={H.y + H.height - 12} text-anchor="end" font-size="10" fill={theme.textMuted}>{t.datacenter.generationLine(stats.generation + 1, formatNumber(stats.tasksPerServer, { round: true }))}</text>
+    {/if}
     {#each [0, 1, 2] as aisle (aisle)}
       {@const y = R.y + aisle * R.gapY + R.height + (R.gapY - R.height) / 2}
       {@const cold = aisle % 2 === 0}
       <line x1={H.x + 16} y1={y} x2={H.x + H.width - 110} y2={y} stroke={cold ? C.idle : C.waiting} stroke-opacity="0.55" stroke-dasharray="6 6" />
-      <text x={H.x + H.width - 16} y={y + 4} text-anchor="end" font-size="10" fill={theme.textMuted}>{cold ? t.datacenter.coldAisle : t.datacenter.hotAisle}</text>
+      <text x={H.x + H.width - 16} y={y + 4} text-anchor="end" font-size="10" fill={theme.textMuted} stroke={theme.paper} stroke-width="6" paint-order="stroke">{cold ? t.datacenter.coldAisle : t.datacenter.hotAisle}</text>
     {/each}
   </g>
 
@@ -161,9 +166,9 @@
     <text x={G.x} y={G.y - 18} font-size="11" letter-spacing="1.2" fill={theme.textMuted}>{t.datacenter.chartTitle}</text>
     <path d="M{G.x} {G.y} V{G.y + G.height} H{G.x + G.width}" fill="none" stroke={theme.ink} stroke-width="1.2" />
     <line x1={px(1)} y1={py(1)} x2={px(2 ** maxLog)} y2={py(2 ** maxLog)} stroke={theme.textMuted} stroke-dasharray="3 5" />
-    <text x={G.x + G.width - 4} y={G.y + 12} text-anchor="end" font-size="10" fill={theme.textMuted}>{t.datacenter.ideal}</text>
-    <line x1={G.x} y1={py(stats.ceiling)} x2={G.x + G.width} y2={py(stats.ceiling)} stroke={C.serial} stroke-dasharray="5 5" />
-    <text x={G.x + 4} y={py(stats.ceiling) - 6} font-size="10" fill={C.serial}>{t.datacenter.ceiling(formatSpeedup(stats.ceiling))}</text>
+        <line x1={G.x} y1={py(stats.ceiling)} x2={G.x + G.width} y2={py(stats.ceiling)} stroke={C.serial} stroke-dasharray="5 5" />
+    <text x={G.x + 4} y={py(stats.ceiling) - 6} font-size="10" fill={C.serial} stroke={theme.paper} stroke-width="4" paint-order="stroke">{t.datacenter.ceiling(formatSpeedup(stats.ceiling))}</text>
+    <text x={G.x + G.width * 0.78 - 8} y={G.y + G.height * 0.22} text-anchor="end" font-size="10" fill={theme.textMuted} stroke={theme.paper} stroke-width="4" paint-order="stroke">{t.datacenter.ideal}</text>
     <path d={curve} fill="none" stroke={C.working} stroke-width="2" />
     {#if running}
       <circle cx={px(stats.servers)} cy={py(stats.speedup)} r="6" fill={C.serial} />

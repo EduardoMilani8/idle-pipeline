@@ -282,6 +282,8 @@ export const ptBR = {
     hint: ['tu és o pacote:', 'clica no servidor ↑'],
     clickAria: (gain: string) => `Levar um pedido até o servidor: +${gain} ${gain === '1' ? 'pacote' : 'pacotes'}`,
     needsRouter: 'precisa do roteador',
+    serverFull: 'o servidor não aguenta: melhora ele antes',
+    cableFull: 'o cabo não aguenta: melhora a rede antes',
   },
 
   /** Era 6: the datacenter, a dark server room with LEDs. */
@@ -299,6 +301,8 @@ export const ptBR = {
     powerLine: (used: string, budget: string, pue: string) => `${used} de ${budget} · PUE ${pue}`,
     coolingNames: ['ar-condicionado', 'corredores quente e frio', 'ar de fora', 'resfriamento líquido'],
     networkNames: ['1 Gb/s', '10 Gb/s', 'spine-leaf', 'spine-leaf 400 Gb/s'],
+    networkLine: (name: string, cluster: string) => `rede interna: ${name}, até ${cluster} juntos`,
+    generationLine: (n: number, tasks: string) => `servidores da ${n}ª geração: ${tasks} ${tasks === '1' ? 'tarefa' : 'tarefas'}/s cada`,
     limits: { bought: 'servidores', power: 'energia', network: 'rede' },
     chartTitle: 'ACELERAÇÃO (LEI DE AMDAHL)',
     ceiling: (x: string) => `teto: 1 ÷ s = ${x}`,
@@ -1227,7 +1231,7 @@ export const ptBR = {
       satisfaction: (pct: string) => `satisfação dos usuários: ${pct}`,
       service: (name: string) => `serviço mais novo: ${name}`,
       bonus: (multiplier: string) => `no Datacenter: cada tarefa ×${multiplier} (o SLA)`,
-      later: 'Ficar mais um pouco vale a pena: cada ponto de satisfação acima de 90% vale mais no datacenter. Com 95%, cada tarefa vale ×2; com 98%, ×5.',
+      later: 'Ficar mais um pouco vale a pena: cada ponto de satisfação acima de 90% vale mais no datacenter. Com 95%, cada tarefa vale ×1,41; com 97,5% ou mais, ×2.',
       confirm: 'Seguir para o Datacenter',
       cover: 'planta baixa',
       previewCaption: (pct: string) => `SLA · ${pct}`,

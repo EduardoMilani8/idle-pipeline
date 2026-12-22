@@ -169,7 +169,7 @@
     <g class="aparece">
       <rect x={H.x} y={H.y} width={H.width} height={H.height} fill={theme.paper} stroke={theme.ink} stroke-width="1.5" />
       {#each [0, 1, 2, 3] as p (p)}<circle cx={H.x + 10 + p * 12} cy={H.y + H.height / 2} r="2.5" fill={theme.ink} />{/each}
-      <text x={H.x + H.width / 2} y={H.y + H.height + 18} text-anchor="middle" font-size="10" letter-spacing="1" fill={theme.textMuted}>
+      <text x={H.x + H.width} y={H.y + H.height + 18} text-anchor="end" font-size="10" letter-spacing="1" fill={theme.textMuted}>
         {t.rede.topology[stats.topology]} · {t.rede.cabling[stats.cabling]}
       </text>
     </g>
@@ -223,14 +223,14 @@
         stroke-dasharray={stats.internet > 0 ? undefined : '4 4'}
       />
       <path
-        d="M{M.x} {M.y + M.height / 2} H{B.x - 44}"
+        d="M{M.x} {M.y + M.height / 2} H{B.x - 34}"
         fill="none"
         stroke={stats.internet > 0 ? theme.ink : theme.dashed}
         stroke-width="1.5"
         stroke-dasharray="9 3 2 3"
       />
-      <text x={B.x - 44} y={M.y - 8} font-size="10" fill={theme.textMuted}>{t.rede.street} ←</text>
-      <text x={M.x} y={M.y + M.height + 18} font-size="10" letter-spacing="1" fill={theme.textMuted}>{t.rede.internet[stats.internet]}</text>
+      <text x={B.x - 35} y={M.y - 8} font-size="9" letter-spacing="-0.4" fill={theme.textMuted}>← {t.rede.street}</text>
+      <text x={M.x} y={M.y + M.height + 18} font-size="10" letter-spacing="1" fill={theme.textMuted} stroke={theme.paper} stroke-width="5" paint-order="stroke">{t.rede.internet[stats.internet]}</text>
       {#if stats.internet > 0}
         <path d="M{M.x + M.width} {M.y + M.height / 2} H{H.x}" fill="none" stroke={theme.ink} stroke-width="1.2" stroke-dasharray="7 4" />
       {/if}

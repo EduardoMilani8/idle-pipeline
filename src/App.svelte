@@ -7,6 +7,7 @@
   import { currentEraModule } from './eras/registry';
   import { departSeenFlag, type ThemeTokens } from './eras/types';
   import ClickTarget from './ui/ClickTarget.svelte';
+  import EraDrawing from './ui/EraDrawing.svelte';
   import ColonyVisit from './ui/ColonyVisit.svelte';
   import DebugPanel, { DEBUG_PANEL_COLUMN, debugPanelInitiallyOpen } from './ui/DebugPanel.svelte';
   import EraTransition from './ui/EraTransition.svelte';
@@ -292,7 +293,9 @@
       labBuyable={game.labBuyable}
     />
     <WorldTag planet={game.state.planet} planetSeconds={game.state.planetSeconds} {reduceMotion} />
-    <era.View state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
+    {#key era.id}
+      <EraDrawing View={era.View} state={game.state} stats={game.stats} clicks={game.clicks} {reduceMotion} />
+    {/key}
     <ClickTarget
       target={era.clickTarget}
       currency={era.currency}
