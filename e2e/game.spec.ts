@@ -563,6 +563,18 @@ test('the office floor plan: carry requests by hand, buy the cable, watch the se
   await expect(page.getByText('servidor 50% → 75%, satisf. 74% → 62%')).toBeVisible();
 });
 
+test('the office does not sell what the server could never keep up with, and says what to improve', async ({ page }) => {
+  // 3 computers on a server for 4: one more would fill it for good
+  await seedEraSave(page, { era: 'rede', levels: { 'rede.cabo': 1, 'rede.computadores': 1 }, balance: '1000' });
+  await page.goto('./');
+  await page.getByRole('button', { name: /Abrir o mercado/ }).click();
+  const locked = page.getByRole('button', { name: 'bloq.: Computadores, o servidor não aguenta: melhora ele antes' });
+  await expect(locked).toBeDisabled();
+  await page.getByRole('button', { name: /^Comprar Servidor/ }).click();
+  await expect(locked).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Comprar Computadores/ })).toBeEnabled();
+});
+
 test('going online: from the office to the datacenter, taking the satisfaction along as the SLA', async ({ page }) => {
   // Online by dial-up: the "?" shows, the era is not over.
   await seedEraSave(page, {
@@ -590,7 +602,7 @@ test('going online: from the office to the datacenter, taking the satisfaction a
   const screen = page.getByRole('dialog', { name: 'Online' });
   await expect(screen).toContainText('Era 5 completa');
   await expect(screen).toContainText('satisfação dos usuários: 96%');
-  await expect(screen).toContainText('no Datacenter: cada tarefa ×2,58 (o SLA)');
+  await expect(screen).toContainText('no Datacenter: cada tarefa ×1,6 (o SLA)');
   await page.getByRole('button', { name: 'Seguir para o Datacenter' }).click();
 
   await expect(page.getByText('tu ligas os cabos:')).toBeVisible();

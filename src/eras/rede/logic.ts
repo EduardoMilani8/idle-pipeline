@@ -57,6 +57,18 @@ export function createRedeLogic(b: RedeBalance = REDE_BALANCE): EraLogic<RedeSta
   const afterCable = (state: GameState) => cableRunning(state);
   const withRouter = (state: GameState) => getLevel(state, REDE.topology) >= b.internet.requiresTopology;
 
+  /**
+   * What would break if this level were bought: the server or the cable,
+   * when it could not keep up with the requests (their queue would grow
+   * forever). Up to that point the knee is the player's to find.
+   */
+  function overloadAfter(state: GameState, id: string): 'server' | 'cable' | null {
+    const after = { ...state, levels: { ...state.levels, [id]: getLevel(state, id) + 1 } };
+    const stats = computeStats(after, state.results);
+    if (stats.serverUtilization >= b.overload) return 'server';
+    return stats.networkUtilization >= b.overload ? 'cable' : null;
+  }
+
   const upgrades: UpgradeDef[] = [
     { id: REDE.cable, maxLevel: 1, baseCost: b.cable.baseCost, costGrowth: 1, isRevealed: always, isAvailable: always },
     {
@@ -65,7 +77,7 @@ export function createRedeLogic(b: RedeBalance = REDE_BALANCE): EraLogic<RedeSta
       baseCost: b.computers.baseCost,
       costGrowth: b.computers.costGrowth,
       isRevealed: afterCable,
-      isAvailable: afterCable,
+      isAvailable: (state) => afterCable(state) && overloadAfter(state, REDE.computers) === null,
     },
     {
       id: REDE.services,
@@ -73,7 +85,7 @@ export function createRedeLogic(b: RedeBalance = REDE_BALANCE): EraLogic<RedeSta
       baseCost: b.services.baseCost,
       costGrowth: b.services.costGrowth,
       isRevealed: afterCable,
-      isAvailable: afterCable,
+      isAvailable: (state) => afterCable(state) && overloadAfter(state, REDE.services) === null,
     },
     {
       id: REDE.server,
@@ -105,7 +117,7 @@ export function createRedeLogic(b: RedeBalance = REDE_BALANCE): EraLogic<RedeSta
       baseCost: b.internet.baseCost,
       costGrowth: b.internet.costGrowth,
       isRevealed: afterCable,
-      isAvailable: withRouter,
+      isAvailable: (state) => withRouter(state) && overloadAfter(state, REDE.internet) === null,
     },
   ];
 

@@ -175,7 +175,7 @@ export function connectionBonus(piece: ConnectionPiece | null): number {
  * task is worth × 0,1 ÷ (1 − satisfaction), from ×1 (90%, the minimum to go
  * online) up to ×5 (98%): customers pay for the nines.
  */
-export const ONLINE = { referenceSatisfaction: 0.9, maxBonus: 5 } as const;
+export const ONLINE = { referenceSatisfaction: 0.9, maxBonus: 2 } as const;
 
 export interface OnlinePiece {
   satisfaction: number;
@@ -188,10 +188,14 @@ export function readOnline(results: EraResults): OnlinePiece | null {
   return { satisfaction: piece.satisfaction };
 }
 
-/** What a task is worth in the datacenter: × 0,1 ÷ (1 − satisfaction), from ×1 to ×5. */
+/**
+ * What a task is worth in the datacenter: × √(0,1 ÷ (1 − satisfaction)), from
+ * ×1 at 90% to ×2 from 97,5% on. Without the square root it went up to ×5,
+ * and since everyone arrives above 97%, the era was over in five minutes.
+ */
 export function onlineBonus(piece: OnlinePiece | null): number {
   if (!piece) return 1;
-  const bonus = (1 - ONLINE.referenceSatisfaction) / Math.max(1e-9, 1 - piece.satisfaction);
+  const bonus = Math.sqrt((1 - ONLINE.referenceSatisfaction) / Math.max(1e-9, 1 - piece.satisfaction));
   return Math.min(ONLINE.maxBonus, Math.max(1, bonus));
 }
 

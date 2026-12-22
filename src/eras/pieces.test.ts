@@ -151,9 +151,9 @@ describe('the office from going online', () => {
 
   it('values the SLA in nines: 90% ×1, 95% ×2, 98% ×5, never past ×5', () => {
     expect(onlineBonus({ satisfaction: 0.9 })).toBeCloseTo(1);
-    expect(onlineBonus({ satisfaction: 0.95 })).toBeCloseTo(2);
-    expect(onlineBonus({ satisfaction: 0.98 })).toBeCloseTo(5);
-    expect(onlineBonus({ satisfaction: 0.999 })).toBe(5);
+    expect(onlineBonus({ satisfaction: 0.95 })).toBeCloseTo(Math.SQRT2);
+    expect(onlineBonus({ satisfaction: 0.975 })).toBeCloseTo(2);
+    expect(onlineBonus({ satisfaction: 0.999 })).toBe(2);
     expect(onlineBonus({ satisfaction: 0.5 })).toBe(1);
   });
 

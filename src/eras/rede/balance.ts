@@ -11,6 +11,12 @@ export const REDE_BALANCE = {
   /** What an answered request is worth, in packets, before the services and the internet. */
   valueBase: 4,
 
+  /**
+   * Nothing that fills the server or the shared cable past this can be
+   * bought: above 100% the queue would grow forever and the office stop.
+   */
+  overload: 0.98,
+
   /** Seconds a user waits on average before giving up (the satisfaction's yardstick). */
   patienceSeconds: 2,
 

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, hasFlag, type GameState } from '../../core/state';
-import { updateProgress } from '../../core/engine';
+import { listUpgrades, updateProgress } from '../../core/engine';
+import { t } from '../../i18n';
 import { REDE_BALANCE as B } from './balance';
 import { REDE_DEBUG } from './debug';
+import { describeUpgrade } from './describe';
 import { MAX_UTILIZATION, queueSeconds, REDE, REDE_FLAGS, redeLogic, satisfactionFor } from './logic';
 
 function office(levels: Record<string, number> = {}): GameState {
@@ -91,6 +93,30 @@ describe('Era 5: the queue', () => {
     expect(s.served).toBeCloseTo(s.serverCapacity);
     expect(Number.isFinite(s.production.toNumber())).toBe(true);
     expect(s.satisfaction).toBeLessThan(0.1);
+  });
+
+  it('does not sell what the server or the shared cable could never keep up with', () => {
+    const card = (state: GameState, id: string) => {
+      const status = listUpgrades(state, [redeLogic]).find((u) => u.def.id === id)!;
+      return { available: status.available, requirement: describeUpgrade(status, state).requirement };
+    };
+    // 3 computers on a server for 4: one more would fill it
+    const small = office({ [REDE.computers]: 1 });
+    expect(stats(small).serverUtilization).toBeCloseTo(0.75);
+    expect(card(small, REDE.computers)).toEqual({ available: false, requirement: t.rede.serverFull });
+    expect(card(office({ [REDE.computers]: 1, [REDE.services]: 1 }), REDE.services).requirement).toBe(t.rede.serverFull);
+    // the way out is always for sale
+    expect(card(small, REDE.server)).toEqual({ available: true, requirement: null });
+    // a big server on the coaxial cable (7 requests per second): now the cable is the limit
+    const cable = office({ [REDE.computers]: 4, [REDE.server]: 10 });
+    expect(card(cable, REDE.computers)).toEqual({ available: false, requirement: t.rede.cableFull });
+    expect(card(cable, REDE.topology).available).toBe(true);
+    // past the knee, but within the capacity: still the player's choice
+    const knee = office({ [REDE.computers]: 20, [REDE.server]: 5, [REDE.topology]: 2, [REDE.cabling]: 1 });
+    expect(stats(knee).serverUtilization).toBeLessThan(B.overload);
+    // complete pieces say so, whatever the load
+    const full = office({ [REDE.computers]: B.computers.maxLevel, [REDE.server]: 4 });
+    expect(card(full, REDE.computers).requirement).toBeNull();
   });
 
   it('runs the server faster with the computer from Era 4 (its disk)', () => {

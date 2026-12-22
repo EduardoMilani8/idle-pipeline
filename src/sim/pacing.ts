@@ -12,7 +12,7 @@
 import { CLICK_GAIN } from '../core/constants';
 import { D, type Decimal } from '../core/decimal';
 import { buyUpgrade, computeStats, isManual, listUpgrades, updateProgress, type UpgradeStatus } from '../core/engine';
-import type { AnyEraLogic, EraStats } from '../core/era';
+import type { AnyEraLogic, EraResults, EraStats } from '../core/era';
 import { createInitialState, type GameState } from '../core/state';
 
 export interface PacingGoals {
@@ -52,6 +52,11 @@ export interface EraSimSetup {
    * them fit). Off by default: the tuned eras were balanced without it.
    */
   lookaheadPairs?: boolean;
+  /**
+   * Pieces from the earlier eras. By default none, the slowest case; an era
+   * whose piece weighs a lot starts with the one players really bring.
+   */
+  results?: EraResults;
   /** How the era's currency reads ("1,25 M", "3,4 kg"). */
   formatAmount(value: Decimal): string;
 }
@@ -159,6 +164,7 @@ export function simulateEra(setup: EraSimSetup, options: PacingOptions = {}): Pa
   const eras = [setup.logic];
 
   const state = createInitialState(0, setup.id);
+  state.results = { ...setup.results };
   // What a click gives by hand: 1 by default, a whole word in the memory era.
   const clickRate = D(clicksPerSecond * (setup.logic.clickBase?.(state, state.results) ?? CLICK_GAIN));
   updateProgress(state, eras);

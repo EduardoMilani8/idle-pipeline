@@ -68,8 +68,8 @@ describe('Era 6: Amdahl’s law', () => {
   it('values each task by the SLA from Era 5', () => {
     const plain = stats(hall());
     const sla = stats(hall(), { rede: { satisfaction: 0.95 } });
-    expect(sla.slaBonus).toBeCloseTo(2);
-    expect(sla.production.div(plain.production).toNumber()).toBeCloseTo(2);
+    expect(sla.slaBonus).toBeCloseTo(Math.SQRT2);
+    expect(sla.production.div(plain.production).toNumber()).toBeCloseTo(Math.SQRT2);
   });
 
   it('ends with 4.096 servers working together and a speedup of 2.048', () => {

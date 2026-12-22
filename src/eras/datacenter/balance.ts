@@ -9,19 +9,19 @@ export const DATACENTER_BALANCE = {
   tasksPerServer: 1,
 
   /** Servers bought: 2^level, from 1 to 8.192. */
-  servers: { maxLevel: 13, baseCost: 20, costGrowth: 3 },
+  servers: { maxLevel: 13, baseCost: 20, costGrowth: 2.8 },
 
   /**
    * Parallelization: the share of the work that only one server can do at a
    * time (s, Amdahl's law). The ceiling on the speedup is 1 ÷ s.
    */
-  parallel: { serialShare: [0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0002], baseCost: 50, costGrowth: 8 },
+  parallel: { serialShare: [0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0002], baseCost: 40, costGrowth: 10 },
 
   /** Server generations (endless): each does × factor tasks. */
-  generation: { factor: 1.6, maxLevel: 60, baseCost: 40, costGrowth: 2.15 },
+  generation: { factor: 1.6, maxLevel: 60, baseCost: 60, costGrowth: 2.14 },
 
   /** Power: kW for the whole building, × factor per level. Each server draws `serverKw`. */
-  power: { baseKw: 10, factor: 2, maxLevel: 30, baseCost: 100, costGrowth: 3 },
+  power: { baseKw: 10, factor: 2, maxLevel: 30, baseCost: 200, costGrowth: 4.8 },
   serverKw: 0.5,
 
   /**
@@ -29,10 +29,10 @@ export const DATACENTER_BALANCE = {
    * PUE, total power ÷ power for the computers. A lower PUE runs more
    * servers on the same power.
    */
-  cooling: { pue: [2, 1.6, 1.3, 1.1], baseCost: 1_000, costGrowth: 50 },
+  cooling: { pue: [2, 1.6, 1.3, 1.1], baseCost: 2_000, costGrowth: 60 },
 
   /** The internal network: how many servers can work together on one job. */
-  network: { cluster: [16, 128, 1_024, 8_192], baseCost: 500, costGrowth: 60 },
+  network: { cluster: [16, 128, 1_024, 8_192], baseCost: 700, costGrowth: 55 },
 
   /**
    * The era is over (v0.7: "Em breve: IA") with this many servers working

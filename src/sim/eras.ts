@@ -280,6 +280,8 @@ export function datacenterSetup(balance: DatacenterBalance = DATACENTER_BALANCE)
     id: 'datacenter',
     label: 'Era 6 · Datacenter',
     logic,
+    // everyone leaves the office with at least 97,5% of the users satisfied
+    results: { rede: { satisfaction: 0.98 } },
     goals: ERA_GOALS,
     isDone: (state) => hasFlag(state, DATACENTER_FLAGS.complete),
     milestones: { '"?" (1.024 servidores)': (state) => statsOf(state).servers >= balance.teaserServers },
