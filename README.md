@@ -10,7 +10,7 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, começa na **Cidade**, um mapa em que a noite passa. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, tem a **Cidade**, um mapa em que a noite passa, e o **Continente**, um atlas escolar com as distâncias de verdade. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
 ## Como se joga
 
@@ -148,6 +148,21 @@ atendida = energia entregue ÷ energia pedida no dia
 produção = casas × atendida² × (80 ms ÷ latência) × serviços × IA
 ```
 
+### Era 9: Continente
+
+![Mapa da América do Sul como num atlas escolar: as cidades ligadas por fibra em vermelho, as regiões da nuvem como quadrados azuis; à direita, a fibra com as cores de luz, a barra de onde vem a latência, o gráfico da latência pelo número de regiões e o tráfego](docs/media/era-9.png)
+
+- **Tu és o sinal na fibra:** cada clique atravessa a fibra uma vez. Compra o **Repetidor óptico** e o sinal atravessa sozinho.
+- **A velocidade da luz:** na fibra, ela leva 5 µs por km. Cada **Cidade** nova traz mais pares que conversam (a lei de Metcalfe), mas fica mais longe, e a latência média sobe. As cidades e as distâncias são de verdade.
+- **O preço da consistência (CAP):** mais **Regiões da nuvem** aproximam as leituras, mas cada escrita precisa esperar as cópias, que ficam mais longe umas das outras. A **Consistência** mais fraca (a maioria, depois nenhuma) faz as regiões valerem a pena. A **CDN** responde os arquivos na própria cidade.
+- **O Backbone** põe mais cores de luz na mesma fibra, e as **Aplicações** pedem mais tráfego.
+- **Na tela:** os pedidos andam pelas rotas até a região e voltam, cem vezes mais devagar que a luz de verdade.
+
+```
+latência = servidor + arquivos × (1 − CDN) + ida à região + escritas × espera das cópias
+produção = pares de cidades × tráfego que passa × resposta × aplicações × cidade
+```
+
 ### Em todas as eras
 
 - **Ajustes:** o *datasheet* com a fórmula da era e os valores atuais, reduzir animações, exportar e importar o save, apagar o progresso.
@@ -197,6 +212,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 6. Datacenter | 2,5 s | 37 s | 17,4 min (meta: 15 a 20) |
 | 7. IA | 2,5 s | 82 s | 16,6 min (meta: 15 a 20) |
 | 8. Cidade | 2,5 s | 50 s | 16,9 min (meta: 15 a 20) |
+| 9. Continente | 2,5 s | 36 s | 17,9 min (meta: 15 a 20) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -228,7 +244,8 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.7: Era 6, Datacenter**, com o **Online** saindo da Rede local. A sala escura com os LEDs: a Lei de Amdahl, os limites de energia, PUE e rede, e o SLA.
 - [x] **v0.8: Era 7, IA**, com o **Deploy** saindo do Datacenter. O papel milimetrado de laboratório: a lei de escala do Chinchilla, o limite de computação e a pena que desenha o treino. **Fecha o Ato II.**
 - [x] **v0.9: Era 8, Cidade**, com o **Treino concluído** saindo da IA. O mapa da cidade: o pico das 19 h, as baterias e a latência da última milha. Abre o Ato III.
-- [ ] **v0.10 a v0.12:** Continente, Planeta e Órbita.
+- [x] **v0.10: Era 9, Continente**, com a **Cidade conectada** saindo da Cidade. O atlas: a luz a 5 µs por km, as regiões da nuvem e o preço da consistência.
+- [ ] **v0.11 e v0.12:** Planeta e Órbita.
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 

@@ -52,7 +52,7 @@ Indo de 10 em 10 na escala, sem saltos grandes, cabem 12 eras. Elas se agrupam e
 | Era | Escala | Começo à mão | O que se constrói | Conceito real | Gargalo que leva à próxima | Transição |
 |---|---|---|---|---|---|---|
 | **8. Cidade** ✅ (v0.9) | 10 km | tu acendes os postes | fibra óptica, torres 4G → 5G, sensores, rede elétrica inteligente, usinas | latência da última milha, computação de borda (*edge*) | os dados precisam atravessar o país | **Cidade conectada** |
-| **9. Continente** | 1 000 km | tu és o sinal na fibra | backbone, regiões da nuvem, CDN, replicação | velocidade da luz na fibra (5 µs por km), consistência (teorema CAP) | os oceanos separam os continentes | **Cabo submarino** (o primeiro, de 1858) |
+| **9. Continente** ✅ (v0.10) | 1 000 km | tu és o sinal na fibra | backbone, regiões da nuvem, CDN, replicação | velocidade da luz na fibra (5 µs por km), consistência (teorema CAP) | os oceanos separam os continentes | **Cabo submarino** (o primeiro, de 1858) |
 | **10. Planeta** | 10 000 km | tu acendes as cidades vistas do espaço | cabos submarinos, constelações de satélites, energia global (solar, fusão) | latência global, escala de Kardashev | a Terra chega no limite de energia e calor | **Órbita** |
 
 ### Ato IV: O espaço
@@ -137,7 +137,8 @@ As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato 
 | **v0.7** ✅ | **Era 6, Datacenter**, com o **Online** saindo da Rede local |
 | **v0.8** ✅ | **Era 7, IA**, com o **Deploy** saindo do Datacenter. **Fecha o Ato II** |
 | **v0.9** ✅ | **Era 8, Cidade**, com o **Treino concluído** saindo da IA. Abre o Ato III |
-| v0.10 e v0.11 | **Continente** e **Planeta** |
+| **v0.10** ✅ | **Era 9, Continente**, com a **Cidade conectada** saindo da Cidade |
+| v0.11 | **Planeta** |
 | v0.12 | **Ato IV**: Órbita e a partida |
 | **v1.0** | **Planetas** (prestígio), colônias e Laboratório |
 | Depois | app de janelinha (Tauri), inglês, som, eventos, mais planetas |

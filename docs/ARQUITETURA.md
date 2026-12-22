@@ -1042,7 +1042,58 @@ Primeira compra em **2,5 s**, espera máxima de **50 s**, era em **16,9 min** co
 
 **Testes:** `outer-eras.spec.ts` é guiado por uma tabela (`e2e/route.ts`): para cada era a partir da Cidade, a abertura à mão, os cards, o "?" e o fim. O teste da rota inteira usa a mesma tabela.
 
-## 27. Decisões combinadas
+## 27. A Cidade conectada e a Era 9, Continente (v0.10)
+
+### A Cidade conectada (`cidade/logic.ts`)
+
+A saída da Cidade fica pronta com `cidade.complete`. A peça é a **latência da cidade**, `{ latencyMs }`: cada requisição no continente vale ×√(10 ms ÷ latência), no mínimo ×1 (`cityBonus`). **Decisão:** a raiz deixa o bônus pequeno (×1,58 no melhor caso, a 4 ms), porque a latência da cidade é só a primeira parte do caminho.
+
+### A geografia (`continente/geo.ts`)
+
+São 48 cidades da América do Sul com latitude e longitude de verdade, e a distância em círculo máximo (haversine). Cada cidade nova se liga por fibra à mais próxima já na rede (`PARENT`), como numa árvore geradora construída aos poucos (é o passo guloso do algoritmo de Prim, com a ordem das cidades fixa). A rota entre duas cidades sobe até o ancestral comum. As contas pesadas (qual região atende cada cidade, a distância até as cópias) ficam guardadas por "número de cidades / número de regiões", porque a regra roda dez vezes por segundo e só uma compra muda a rede.
+
+**Decisão:** as cidades, e não blocos genéricos. A distância é a mecânica da era, então ela precisa ser de verdade; assim, abrir Manaus deixa mesmo o continente mais lento.
+
+### A fórmula da Era 9
+
+```
+latência = 3 ms de servidor
+         + 50% (arquivos)  × (1 − acerto da CDN) × ida e volta até a região
+         + 30% (leituras)  × ida e volta até a região
+         + 20% (escritas)  × (ida e volta até a região + até as cópias que ela espera)
+ida e volta = km × 1,5 (a fibra não anda em linha reta) × 10 µs
+produção = pares × tráfego que passa × 1 ÷ (1 + latência ÷ 10 ms)² × 1,7^aplicações × cidade
+```
+
+- **Consistência:** 0 espera todas as cópias, 1 espera a maioria (⌊R ÷ 2⌋ cópias além da região), 2 não espera nenhuma (eventual). É o teorema CAP em milissegundos: a escrita paga a viagem até a cópia mais longe que ela espera. Em SQL, é a diferença entre `synchronous_commit = remote_apply` com todas as réplicas, com `ANY 1 (...)` e com `local`.
+- **A lição:** com todas as cópias, a segunda região deixa a rede **mais lenta** (um teste confere). As regiões só valem a pena depois de enfraquecer a consistência, e por isso o simulador compra os dois juntos.
+- **A CDN só guarda arquivos** (metade dos pedidos). Na primeira versão ela acertava tudo, e nenhuma região valia a pena: 95% de acerto já resolvia. **Decisão:** separar arquivos, leituras e escritas.
+- **Backbone** (×2 por nível) e **Aplicações** (valem mais, mas pedem 30% mais tráfego cada) fazem a rede perseguir o tráfego.
+
+**Fim:** 38 cidades com latência média até 7,5 ms. O "?" aparece com 23 cidades. O gargalo seguinte são os oceanos.
+
+### Balanceamento
+
+| | Valor final |
+|---|---|
+| Repetidor óptico | custo 10 |
+| Cidades | custo 13, ×20 |
+| Backbone | custo 30, ×3,1 |
+| Regiões da nuvem | custo 270, ×200 |
+| CDN | custo 250, ×48 |
+| Consistência | custo 1.250, ×570 |
+| Aplicações | custo 29, ×2,1 |
+
+Primeira compra em **2,5 s**, espera máxima de **36 s**, era em **17,9 min** com 63 compras.
+
+### A tela e a animação
+
+- **O mapa** (`layout.ts`): a costa, as cidades e as rotas projetadas em 8 px por grau de longitude e 8,6 por grau de latitude. As cidades com nome escrito são só as que não se atropelam.
+- **O gráfico latência × regiões** mostra as três consistências ao mesmo tempo, então dá para ver antes de comprar o que cada uma faria.
+- **As animações** (`motion.ts`): um pedido leva 0,1 s por ms de ida e volta (cem vezes mais devagar que a luz), seguindo a fibra cidade por cidade. A CDN responde com um anel na própria cidade, na proporção dos acertos. As escritas vão até as cópias; na consistência eventual, elas chegam depois, mais claras. A fibra leva um pulso por cor de luz, até oito.
+- **O clique** manda um pulso pela fibra.
+
+## 28. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|

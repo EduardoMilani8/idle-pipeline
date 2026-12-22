@@ -2,6 +2,20 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [0.10.0] - 2026-12-22
+
+A Cidade conectada e a Era 9, Continente: a velocidade da luz.
+
+### Novo
+
+- **Cidade conectada:** a saída da Cidade, com 1 milhão de casas, nenhum apagão e latência de até 10 ms. A latência da cidade vai junto: a 4 ms, cada requisição no continente vale ×1,58.
+- **Era 9, Continente:** um atlas escolar da América do Sul, claro, com 48 cidades nos lugares certos. Começa à mão ("tu és o sinal na fibra"), e o Repetidor óptico automatiza.
+- **A latência pela distância:** 5 µs por km de fibra, na ida e na volta, com as distâncias de verdade entre as cidades. A barra mostra quanto vem do servidor, dos arquivos, da viagem até a região e da espera das cópias.
+- **Regiões × consistência (teorema CAP):** com todas as cópias esperadas, abrir uma segunda região deixa a rede mais lenta; com quórum ou consistência eventual, mais rápida. O gráfico mostra as três curvas ao mesmo tempo.
+- Peças: Cidades (Metcalfe), Backbone (mais cores de luz na fibra), Regiões da nuvem, CDN, Consistência e Aplicações.
+- Animações: os pedidos andam cidade por cidade até a região e voltam, cem vezes mais devagar que a luz; a CDN responde com um anel na própria cidade; as escritas vão até as cópias; a fibra leva um pulso por cor.
+- **Fim da Era 9:** 38 cidades com latência média de até 7,5 ms.
+
 ## [0.9.0] - 2026-12-22
 
 O Treino concluído e a Era 8, Cidade: o pico do dia. **Abre o Ato III, a cartografia.**
