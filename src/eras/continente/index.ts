@@ -1,11 +1,13 @@
 // The continent era as the UI sees it: rules + theme + drawing + texts.
-import { formatNumber } from '../../core/format';
+import { formatDecimal, formatNumber } from '../../core/format';
 import { t } from '../../i18n';
+import { continentBonus } from '../pieces';
 import type { EraModule } from '../types';
 import { CONTINENTE_BALANCE } from './balance';
+import CablePreview from './CablePreview.svelte';
 import ContinenteDatasheet from './ContinenteDatasheet.svelte';
 import ContinenteDrawing from './ContinenteDrawing.svelte';
-import { describeUpgrade } from './describe';
+import { describeUpgrade, formatMs } from './describe';
 import { CONTINENTE_LAYOUT } from './layout';
 import { continenteLogic } from './logic';
 import MiniContinente from './MiniContinente.svelte';
@@ -14,6 +16,7 @@ import type { ContinenteStats } from './stats';
 import { continenteTheme } from './theme';
 
 const requests = t.currency.requests;
+const cable = t.transition.continente;
 
 export const continenteEra: EraModule<ContinenteStats> = {
   ...continenteLogic,
@@ -39,7 +42,20 @@ export const continenteEra: EraModule<ContinenteStats> = {
   MiniView: MiniContinente,
   Datasheet: ContinenteDatasheet,
   describeUpgrade,
-  // The "?" card with 23 cities, then "Em breve: Planeta".
+  // The submarine cable: 38 cities close to an answer.
+  transitionView: {
+    name: cable.name,
+    effect: cable.effect,
+    body: cable.body,
+    piece: (stats) => [cable.latency(formatMs(stats.latencyMs)), cable.cities(String(stats.cities))],
+    bonus: (stats) => cable.bonus(formatDecimal(continentBonus({ latencyMs: stats.latencyMs }))),
+    later: cable.later,
+    confirm: cable.confirm,
+    eraName: t.continente.eraName,
+    coverLabel: cable.cover,
+    Preview: CablePreview,
+  },
+  // The "?" card with 23 cities stays as a warning, until the cable is ready.
   teaser: {
     isTeased: (state) => continenteLogic.computeStats(state, state.results).cities >= CONTINENTE_BALANCE.teaserCities,
     name: t.teaser.name,

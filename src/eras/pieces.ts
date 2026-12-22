@@ -267,3 +267,26 @@ export function cityBonus(piece: CityPiece | null): number {
   if (!piece) return 1;
   return Math.max(1, Math.sqrt(CITY.referenceMs / piece.latencyMs));
 }
+
+/**
+ * The continent from Era 9 (the submarine cable): its mean latency. The
+ * minimum to leave Era 9 is 7,5 ms, worth ×1; the best network, about 5,8 ms.
+ */
+export const CONTINENT = { referenceMs: 7.5 } as const;
+
+export interface ContinentPiece {
+  latencyMs: number;
+}
+
+/** The continent frozen at the end of Era 9, if there is one. */
+export function readContinent(results: EraResults): ContinentPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.continente];
+  if (!piece || !(piece.latencyMs > 0)) return null;
+  return { latencyMs: piece.latencyMs };
+}
+
+/** What the continent adds to every calculation of the planet: ×(7,5 ms ÷ latency), at least ×1. */
+export function continentBonus(piece: ContinentPiece | null): number {
+  if (!piece) return 1;
+  return Math.max(1, CONTINENT.referenceMs / piece.latencyMs);
+}

@@ -12,4 +12,5 @@ export const ERA_IDS = {
   ia: 'ia',
   cidade: 'cidade',
   continente: 'continente',
+  planeta: 'planeta',
 } as const;

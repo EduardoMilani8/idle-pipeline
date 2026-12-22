@@ -10,6 +10,7 @@ import { cpuLogic } from './cpu/logic';
 import { datacenterLogic } from './datacenter/logic';
 import { iaLogic } from './ia/logic';
 import { memoriaLogic } from './memoria/logic';
+import { planetaLogic } from './planeta/logic';
 import { redeLogic } from './rede/logic';
 import { materiaLogic } from './materia/logic';
 import { transistorLogic } from './transistor/logic';
@@ -25,4 +26,5 @@ export const ERA_LOGICS: readonly AnyEraLogic[] = [
   iaLogic,
   cidadeLogic,
   continenteLogic,
+  planetaLogic,
 ];

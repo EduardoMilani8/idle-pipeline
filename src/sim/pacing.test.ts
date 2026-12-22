@@ -10,9 +10,10 @@ import type { MemoriaStats } from '../eras/memoria/stats';
 import { computeStats } from '../core/engine';
 import { COMPUTADOR } from '../eras/computador/logic';
 import type { ComputadorStats } from '../eras/computador/stats';
-import { cidadeSetup, continenteSetup, computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
+import { cidadeSetup, continenteSetup, computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, planetaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
 import { DATACENTER } from '../eras/datacenter/logic';
 import { IA } from '../eras/ia/logic';
+import { PLANETA } from '../eras/planeta/logic';
 import { CONTINENTE } from '../eras/continente/logic';
 import { CIDADE } from '../eras/cidade/logic';
 import { REDE } from '../eras/rede/logic';
@@ -259,5 +260,30 @@ describe('Era 9 · Continente, in detail', () => {
     expect(bought(CONTINENTE.consistency)).toHaveLength(2);
     expect(bought(CONTINENTE.consistency)[1].time).toBeLessThan(result.doneSeconds! * 0.75);
     expect(bought(CONTINENTE.regions).length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Era 10 · Planeta, in detail', () => {
+  const result = simulateEra(planetaSetup());
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+  const warming = (row: { detail: string }) => Number(/\+([0-9.]+) °C/.exec(row.detail)![1]);
+
+  it('starts with the world grid, bought by lighting the cities by hand', () => {
+    expect(result.rows[0].upgradeId).toBe(PLANETA.grid);
+  });
+
+  it('goes over the limit with the energy and comes back with each new mix', () => {
+    const mixes = bought(PLANETA.mix);
+    expect(mixes).toHaveLength(4);
+    for (const row of mixes) expect(warming(row)).toBeLessThan(warming(result.rows[result.rows.indexOf(row) - 1]));
+    expect(result.rows.filter((row, i) => i > 0 && warming(row) > 1.5 && warming(result.rows[i - 1]) <= 1.5).length).toBeGreaterThanOrEqual(3);
+    expect(warming(result.rows.at(-1)!)).toBeLessThanOrEqual(1.5);
+  });
+
+  it('reaches every continent and stays far from Landauer', () => {
+    expect(bought(PLANETA.cables)).toHaveLength(5);
+    expect(bought(PLANETA.satellites)).toHaveLength(4);
+    expect(bought(PLANETA.radiators).length).toBeGreaterThanOrEqual(2);
+    expect(bought(PLANETA.efficiency).length).toBeLessThan(45);
   });
 });

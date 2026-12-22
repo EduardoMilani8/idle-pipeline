@@ -10,10 +10,11 @@ import { MATERIA } from '../eras/materia/logic';
 import { MEMORIA } from '../eras/memoria/logic';
 import { COMPUTADOR_DEBUG } from '../eras/computador/debug';
 import { DATACENTER_DEBUG } from '../eras/datacenter/debug';
+import { CONTINENTE_DEBUG } from '../eras/continente/debug';
 import { CIDADE_DEBUG } from '../eras/cidade/debug';
 import { IA_DEBUG } from '../eras/ia/debug';
 import { REDE_DEBUG } from '../eras/rede/debug';
-import { deployBonus, cityBonus, modelBonus, onlineBonus } from '../eras/pieces';
+import { deployBonus, cityBonus, continentBonus, modelBonus, onlineBonus } from '../eras/pieces';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
@@ -259,6 +260,20 @@ describe('Game: from one era to the next', () => {
     expect(latencyMs).toBeLessThanOrEqual(10);
     expect(game.stats).toMatchObject({ cityBonus: cityBonus({ latencyMs }) });
     expect(game.advance()).toBe(false); // two cities are not a continent
+  });
+
+  it('goes on to the planet with the submarine cable', () => {
+    const state = createInitialState(0, 'continente');
+    state.levels = { ...CONTINENTE_DEBUG.end };
+    state.results = { cidade: { latencyMs: 4 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('planeta');
+    expect(game.manual).toBe(true); // "tu acendes as cidades vistas do espaço"
+    const { latencyMs } = game.state.results.continente as { latencyMs: number };
+    expect(latencyMs).toBeLessThanOrEqual(7.5);
+    expect(game.stats).toMatchObject({ continentBonus: continentBonus({ latencyMs }) });
+    expect(game.advance()).toBe(false);
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {

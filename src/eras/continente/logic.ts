@@ -153,6 +153,12 @@ export function createContinenteLogic(b: ContinenteBalance = CONTINENTE_BALANCE)
     },
 
     isComplete: (state) => hasFlag(state, CONTINENTE_FLAGS.complete),
+
+    // The submarine cable: the continent's latency goes along.
+    transition: {
+      isReady: (state) => hasFlag(state, CONTINENTE_FLAGS.complete),
+      result: (_state, stats) => ({ latencyMs: stats.latencyMs }),
+    },
   };
 }
 

@@ -9,6 +9,7 @@ import { datacenterEra } from './datacenter';
 import { iaEra } from './ia';
 import { materiaEra } from './materia';
 import { memoriaEra } from './memoria';
+import { planetaEra } from './planeta';
 import { redeEra } from './rede';
 import { transistorEra } from './transistor';
 import type { AnyEraModule } from './types';
@@ -24,6 +25,7 @@ export const ERA_MODULES: readonly AnyEraModule[] = [
   iaEra,
   cidadeEra,
   continenteEra,
+  planetaEra,
 ];
 
 /** The era being played. An unknown or empty id means the first era of the route. */

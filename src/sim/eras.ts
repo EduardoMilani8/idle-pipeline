@@ -39,6 +39,9 @@ import type { CidadeStats } from '../eras/cidade/stats';
 import { CONTINENTE_BALANCE, type ContinenteBalance } from '../eras/continente/balance';
 import { CONSISTENCY_LEVELS, CONTINENTE, CONTINENTE_FLAGS, createContinenteLogic } from '../eras/continente/logic';
 import type { ContinenteStats } from '../eras/continente/stats';
+import { PLANETA_BALANCE, type PlanetaBalance } from '../eras/planeta/balance';
+import { createPlanetaLogic, PLANETA, PLANETA_FLAGS } from '../eras/planeta/logic';
+import type { PlanetaStats } from '../eras/planeta/stats';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -399,6 +402,31 @@ export function continenteSetup(balance: ContinenteBalance = CONTINENTE_BALANCE)
   };
 }
 
+export function planetaSetup(balance: PlanetaBalance = PLANETA_BALANCE): EraSimSetup {
+  const logic = createPlanetaLogic(balance);
+  const statsOf = (state: GameState) => logic.computeStats(state, state.results) as PlanetaStats;
+  return {
+    id: 'planeta',
+    label: 'Era 10 · Planeta',
+    logic,
+    goals: ERA_GOALS,
+    isDone: (state) => hasFlag(state, PLANETA_FLAGS.complete),
+    milestones: { '"?" (Kardashev 0,9)': (state) => statsOf(state).kardashev >= balance.teaserKardashev },
+    // The requirement: type I, and the heat within the limit.
+    goalUpgrades(state) {
+      if (getLevel(state, PLANETA.grid) === 0) return [];
+      const s = statsOf(state);
+      return s.warmingC > balance.complete.warmingC ? [PLANETA.mix, PLANETA.radiators] : [PLANETA.energy];
+    },
+    detail(stats) {
+      const s = stats as PlanetaStats;
+      return `K ${s.kardashev.toFixed(3)}  +${s.warmingC.toFixed(2)} °C (CO2 ${s.co2C.toFixed(2)}, calor ${s.heatC.toFixed(2)})  matriz ${s.mix}  rad ${s.radiators}  efic ${String(s.efficiency).padStart(2)} (${(s.landauerShare * 100).toPrecision(2)}%)  cont ${s.continents}  sat ${s.satellites}`;
+    },
+    lookaheadPairs: true,
+    formatAmount: (value) => formatNumber(value),
+  };
+}
+
 /** Every simulated era, in route order. */
 export const SIM_ERAS = (): EraSimSetup[] => [
   materiaSetup(),
@@ -411,4 +439,5 @@ export const SIM_ERAS = (): EraSimSetup[] => [
   iaSetup(),
   cidadeSetup(),
   continenteSetup(),
+  planetaSetup(),
 ];

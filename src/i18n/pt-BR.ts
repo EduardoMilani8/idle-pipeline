@@ -73,6 +73,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} requisições`,
       produced: 'requisições respondidas',
     },
+    calculations: {
+      perSecond: (rate: string) => `cálculos · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} cálculos pra gastar`,
+      cost: (cost: string) => `${cost} cálculos`,
+      produced: 'cálculos feitos',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -444,6 +450,52 @@ export const ptBR = {
     clickAria: (gain: string) => `Mandar um sinal pela fibra: +${gain} ${gain === '1' ? 'requisição' : 'requisições'}`,
   },
 
+  /** Era 10: the planet at night. */
+  planeta: {
+    eraName: 'Planeta',
+    ariaLabel:
+      'O mapa do mundo com a noite atravessando e as luzes das cidades acendendo, os cabos submarinos entre os continentes ligados e os satélites nas suas órbitas. Embaixo, a escala de Kardashev, o quanto a Terra esquenta contra o limite de 1,5 grau e de onde vem a energia. À direita, a escotilha da estação e um gráfico da produção pela potência',
+    power: (watts: string) => `a humanidade usa ${watts}`,
+    kardashevTitle: 'ESCALA DE KARDASHEV',
+    kardashev: (k: string) => `K = ${k}`,
+    typeOne: 'tipo I',
+    today: 'hoje',
+    heatTitle: 'QUANTO A TERRA ESQUENTA',
+    warming: (celsius: string) => `+${celsius} °C`,
+    limit: 'limite: 1,5 °C',
+    co2: (celsius: string) => `CO₂: ${celsius} °C`,
+    heat: (celsius: string) => `calor das máquinas: ${celsius} °C`,
+    radiated: (share: string) => `${share} do calor sai pelos radiadores`,
+    mixTitle: 'DE ONDE VEM A ENERGIA',
+    mixNames: ['carvão e petróleo', 'gás, vento e água', 'nuclear e solar', 'fusão e solar', 'solar no deserto, fusão à noite'],
+    fossil: (share: string) => `fósseis ${share}`,
+    nuclear: (share: string) => `nuclear e fusão ${share}`,
+    sun: (share: string) => `Sol e vento ${share}`,
+    chartTitle: 'PRODUÇÃO × POTÊNCIA',
+    chartNow: 'com a matriz de agora',
+    chartNext: 'com cada matriz',
+    people: (n: string) => `${n} de pessoas on-line`,
+    continents: (n: number) => (n === 1 ? '1 continente ligado' : `${n} continentes ligados`),
+    latency: (ms: string) => `de um lado ao outro: ${ms}`,
+    satellites: (share: string) => `${share} pelos satélites`,
+    ops: (ops: string) => `${ops} contas por joule`,
+    landauer: (share: string) => `${share} do limite de Landauer`,
+    note: ['o calor só sai da Terra de um jeito:', 'como luz infravermelha, para o espaço'],
+    noGrid: 'a Terra está no escuro',
+    mini: (k: string, celsius: string) => `K ${k} · +${celsius} °C`,
+    million: (n: string) => `${n} mi`,
+    billion: (n: string) => `${n} bi`,
+    teaser: {
+      effect: 'a Terra não esfria mais do que isso…',
+      title: 'Em breve: Órbita',
+      body: 'A humanidade usa tanta energia quanto uma civilização do tipo I, e a Terra ainda é habitável. Mas daqui para a frente cada watt a mais vira calor que não tem para onde ir. O próximo passo é levar as máquinas para fora, onde o Sol nunca se põe.',
+      previewCaption: 'falta sair do chão',
+      previewAria: 'A curva da Terra vista de cima, com um foguete subindo para uma órbita',
+    },
+    hint: ['tu acendes as cidades', 'vistas do espaço: clica ←'],
+    clickAria: (gain: string) => `Acender uma cidade: +${gain} ${gain === '1' ? 'cálculo' : 'cálculos'}`,
+  },
+
   /** The test panel (?debug in the address). Not part of the game. */
   debug: {
     title: 'Modo de teste',
@@ -792,6 +844,34 @@ export const ptBR = {
       name: 'Aplicações',
       effect: (app: string, factor: string, served: string) => `${app}: ×${factor}, passa ${served}`,
     },
+    'planeta.rede': {
+      name: 'Rede elétrica global',
+      effect: 'as cidades acendem sozinhas',
+    },
+    'planeta.energia': {
+      name: 'Energia',
+      effect: (watts: string, k: string, warming: string) => `${watts} (K ${k}): ${warming}`,
+    },
+    'planeta.matriz': {
+      name: 'Matriz energética',
+      effect: (name: string, warming: string) => `${name}: ${warming}`,
+    },
+    'planeta.radiadores': {
+      name: 'Radiadores',
+      effect: (share: string, warming: string) => `${share} do calor pro espaço: ${warming}`,
+    },
+    'planeta.eficiencia': {
+      name: 'Eficiência',
+      effect: (ops: string, share: string) => `${ops} contas por joule (${share} de Landauer)`,
+    },
+    'planeta.cabos': {
+      name: 'Cabos submarinos',
+      effect: (continent: string, people: string) => `até a ${continent}: ${people} on-line`,
+    },
+    'planeta.satelites': {
+      name: 'Satélites',
+      effect: (share: string, latency: string, people: string) => `${share} do tráfego: ${latency}, ${people} on-line`,
+    },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
       effect: (hz: string) => `clock automático: ${hz}`,
@@ -986,6 +1066,18 @@ export const ptBR = {
       cover: 'mapa da cidade',
       previewCaption: (ms: string) => `latência · ${ms}`,
     },
+    continente: {
+      name: 'Cabo submarino',
+      effect: 'o continente pronto para o oceano',
+      body: 'Trinta e oito cidades respondem umas às outras em poucos milissegundos. Falta o oceano. Em 1858, o primeiro cabo submarino levou 16 horas para mandar 98 palavras da rainha Vitória ao presidente dos Estados Unidos, e parou de funcionar em três semanas. O teu vai durar mais. A rede do continente vai junto: quanto menos ela demora, mais vale cada cálculo do planeta.',
+      latency: (ms: string) => `latência do continente: ${ms}`,
+      cities: (n: string) => `${n} cidades ligadas`,
+      bonus: (multiplier: string) => `no Planeta: cada cálculo vale ×${multiplier}`,
+      later: 'Ficar mais um pouco vale a pena se faltam regiões: com 12 delas, a latência chega perto de 6 ms.',
+      confirm: 'Seguir para o Planeta',
+      cover: 'atlas escolar',
+      previewCaption: (ms: string) => `latência · ${ms}`,
+    },
   },
 
   datasheet: {
@@ -1093,6 +1185,30 @@ export const ptBR = {
       sla: 'bônus do SLA (Era 5)',
       production: 'tarefas por segundo',
       noRack: 'nenhum rack ligado: tu ligas os cabos',
+    },
+    planeta: {
+      intro: 'A conta que o planeta faz, com os valores de agora.',
+      formulas: [
+        'produção = pessoas × potência × contas por joule × resposta × clima × continente',
+        'clima = 1 ÷ (1 + (aquecimento ÷ 1,5 °C)²)',
+        'K = (log₁₀ potência − 6) ÷ 10',
+        'calor = potência × (1 − Sol e vento) × (1 − radiadores)',
+      ],
+      power: 'potência',
+      kardashev: 'Kardashev (K)',
+      mix: 'fósseis · Sol e vento',
+      co2: 'aquecimento pelo CO₂',
+      heat: 'aquecimento pelo calor',
+      warming: 'aquecimento total',
+      climate: 'clima',
+      efficiency: 'contas por joule',
+      landauer: 'do limite de Landauer',
+      people: 'pessoas on-line',
+      latency: 'latência média',
+      responsiveness: 'resposta',
+      continent: 'bônus do continente (Era 9)',
+      production: 'cálculos por segundo',
+      noGrid: 'a Terra está no escuro: tu acendes as cidades',
     },
     continente: {
       intro: 'A conta que o continente faz, com os valores de agora.',

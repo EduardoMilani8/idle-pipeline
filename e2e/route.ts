@@ -59,8 +59,31 @@ export const OUTER_ERAS: EraScript[] = [
       'continente.repetidor': 1, 'continente.cidades': 8, 'continente.backbone': 15, 'continente.regioes': 4,
       'continente.cdn': 5, 'continente.consistencia': 2, 'continente.aplicacoes': 25,
     },
+    wayOut: {
+      name: 'Cabo submarino',
+      ready: 'pronto',
+      title: 'Era 9 completa',
+      shows: ['latência do continente: 7,1 ms', '38 cidades ligadas', 'no Planeta: cada cálculo vale ×1,06'],
+      confirm: 'Seguir para o Planeta',
+      piece: 'latencyMs',
+    },
+  },
+  {
+    id: 'planeta',
+    results: { cidade: { latencyMs: 4 }, continente: { latencyMs: 7.1 } },
+    hint: 'tu acendes as cidades',
+    click: /Acender uma cidade/,
+    buy: /Comprar Rede elétrica global por 10 cálculos/,
+    rate: /^cálculos · .+ por segundo$/,
+    shows: [/^a humanidade usa 20,0.TW$/, 'K = 0,73', '1 continente ligado', '+1,3 °C'],
+    cards: [/^32,0.TW \(K 0,75\): \+1,3.°C → \+2,1.°C$/, /^gás, vento e água: \+1,3.°C → \+0,82.°C$/, 'até a América do Norte: 286 mi → 683 mi on-line'],
+    teased: { 'planeta.rede': 1, 'planeta.energia': 9, 'planeta.matriz': 4, 'planeta.eficiencia': 24, 'planeta.cabos': 4 },
+    end: {
+      'planeta.rede': 1, 'planeta.energia': 14, 'planeta.matriz': 4, 'planeta.radiadores': 4,
+      'planeta.eficiencia': 36, 'planeta.cabos': 5, 'planeta.satelites': 4,
+    },
   },
 ];
 
 /** The last era so far: it ends in "Em breve". */
-export const LAST_ERA = { id: 'continente', button: '9 Continente', automation: 'Repetidor óptico', soon: 'Em breve: Planeta', completed: 'Era 9 completa' };
+export const LAST_ERA = { id: 'planeta', button: '10 Planeta', automation: 'Rede elétrica global', soon: 'Em breve: Órbita', completed: 'Era 10 completa' };
