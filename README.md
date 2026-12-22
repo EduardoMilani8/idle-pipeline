@@ -8,9 +8,9 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 ## O que é
 
-Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
+Tu começas com uma pá na areia e terminas saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, também: a **Cidade**, um mapa em que a noite passa, o **Continente**, um atlas escolar com as distâncias de verdade, e o **Planeta**, a Terra à noite vista do espaço. O **Ato IV, o espaço**, é a **Órbita**, uma carta celeste. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, também: a **Cidade**, um mapa em que a noite passa, o **Continente**, um atlas escolar com as distâncias de verdade, e o **Planeta**, a Terra à noite vista do espaço. O **Ato IV, o espaço**, é a **Órbita**, uma carta celeste. Depois da Terra vêm mais **quatro mundos**: a Lua, Marte, Europa e Mercúrio. O jogo continua produzindo quando tu sais (até 2 h, ou até 24 h com o No-break) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
 ## Como se joga
 
@@ -197,6 +197,26 @@ chega    = estágio elevado ao número de estágios
 produção = lançamentos × carga × valor do destino × bits que sobrevivem
 ```
 
+### Depois da Órbita: os outros mundos
+
+![O mapa dos mundos: o Sistema Solar visto de cima, com a Terra e a Lua como colônias e a nave em Marte](docs/media/mundos.png)
+
+- **A Partida:** com a Órbita completa, a nave está pronta. Escolhes o mundo, ela viaja, e tudo recomeça da areia. O que ficou para trás vira uma **colônia**.
+- **Cada mundo muda alguns preços, com física de verdade,** e o card diz por quê:
+
+| Mundo | O que muda |
+|---|---|
+| **Lua** | a sala limpa custa ×0,2 (o vácuo já é limpo); a refrigeração, ×4 (sem ar, o calor só sai como luz); dia lunar ×1,5, noite lunar ×0,5 |
+| **Marte** | purificar custa ×2 (a areia tem 18% de ferro); a sala limpa, ×2; a internet, ×3 (a Terra fica a 12 minutos de luz); a refrigeração, ×0,1; tempestades de poeira |
+| **Europa** | extrair custa ×2,5 (a rocha está debaixo do gelo); a RAM, ×1,5 (radiação); a energia, ×2,5 (4% do Sol); a refrigeração, ×0,05 |
+| **Mercúrio** | o forno custa ×0,2 e a energia, ×0,2 (quase sete vezes o Sol); o clock, ×1,3; a refrigeração, ×6 |
+
+- **A rota dos outros mundos termina na IA:** ela já sabe construir as cidades e a rede sozinha.
+- **As colônias fazem patentes** o tempo todo, mesmo com o jogo fechado. Quanto melhores as peças que levaste de era em era, mais patentes. Dá para visitar cada colônia e rever as eras como ficaram.
+- **O Laboratório** troca patentes por bônus que valem em todos os mundos: o **No-break** (o tempo fora vai de 2 h até 24 h), Projetos prontos, Ferramentas melhores, o Comprador automático e a Rede interplanetária.
+
+![A Era 5 em Marte durante uma tempestade de poeira, com a produção pela metade](docs/media/marte.png)
+
 ### Em todas as eras
 
 - **Ajustes:** o *datasheet* com a fórmula da era e os valores atuais, reduzir animações, exportar e importar o save, apagar o progresso.
@@ -215,15 +235,15 @@ npm install
 npm run dev
 ```
 
-Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona `?debug` ao endereço: aparece o **modo de teste**, um painel ao lado do jogo para pular para qualquer era, pôr a era no começo, no meio ou pronta para sair, mudar o nível de cada peça, aumentar o saldo, acelerar o tempo (×10, ×100), simular tempo fora e ver de novo as telas de fim. Funciona também no site publicado: https://eduardomilani8.github.io/idle-pipeline/?debug
+Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona `?debug` ao endereço: aparece o **modo de teste**, um painel ao lado do jogo para pular para qualquer era, pôr a era no começo, no meio ou pronta para sair, mudar o nível de cada peça, aumentar o saldo, acelerar o tempo (×10, ×100), simular tempo fora e abrir a Partida de novo. A seção **Mundos** leva a qualquer mundo, cria colônias, dá patentes e troca o dia pela noite. Funciona também no site publicado: https://eduardomilani8.github.io/idle-pipeline/?debug
 
 ## Testes e ferramentas
 
 | Comando | O que faz |
 |---|---|
-| `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as aberturas, a rota inteira, mercado, save, relatório, as transições, o fim da última era, Ajustes, janelinha, celular e o modo de teste |
-| `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1) |
+| `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações, as animações, os mundos e o Laboratório |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as aberturas, a rota inteira, mercado, save, relatório, as transições, a Partida, os mundos, as colônias, o Laboratório, Ajustes, janelinha, celular e o modo de teste |
+| `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1, e `npm run sim -- marte`, a rota de Marte) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
 
@@ -250,6 +270,8 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 10. Planeta | 2,5 s | 42 s | 17,7 min (meta: 15 a 20) |
 | 11. Órbita | 2,5 s | 81 s | 16,9 min (meta: 15 a 20) |
 
+Nos outros mundos, sem nenhum bônus do Laboratório, as eras levam de 15 a 26 min. As mais lentas são a Matéria-prima em Marte (26,0 min) e o Processador em Mercúrio (23,2 min).
+
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
 ## Como o código é organizado
@@ -258,7 +280,8 @@ A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHu
 src/
   core/      regras do jogo em TypeScript puro (sem tela): fórmula, compras, offline, save
   eras/      cada era é um módulo (regras, números, tema, desenho); pieces.ts diz o que uma era entrega à seguinte
-  ui/        componentes Svelte: tela, mercado, Ajustes, relatório, janelinha
+  worlds/    os cinco mundos, as colônias, as patentes e o Laboratório
+  ui/        componentes Svelte: tela, mercado, mapa dos mundos, Ajustes, relatório, janelinha
   i18n/      todos os textos do jogo (pt-BR)
   sim/       o simulador de ritmo
 e2e/         testes no navegador
@@ -283,7 +306,7 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.10: Era 9, Continente**, com a **Cidade conectada** saindo da Cidade. O atlas: a luz a 5 µs por km, as regiões da nuvem e o preço da consistência.
 - [x] **v0.11: Era 10, Planeta**, com o **Cabo submarino** saindo do Continente. A Terra à noite: a escala de Kardashev e o calor que não tem para onde ir. **Fecha o Ato III.**
 - [x] **v0.12: Era 11, Órbita**, com a saída do Planeta. A equação do foguete, os estágios e a radiação que inverte bits. **A última era da rota.**
-- [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
+- [x] **v1.0: os outros mundos.** A Partida, a Lua, Marte, Europa e Mercúrio, as colônias, as patentes e o Laboratório, com o **No-break**, que aumenta o limite offline. **A rota está completa.**
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.
 
 ## Feito com

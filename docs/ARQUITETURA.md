@@ -200,7 +200,8 @@ Abrindo o jogo com `?debug` no endereço (por exemplo `http://localhost:5173/idl
 | Momento desta era | **Começo** (tudo no 0, à mão, saldo zerado), **Meio** e **Pronto para sair**. Antes, zera as peças e os marcadores da era (todo marcador começa com o id dela, como `cpu.complete`), então as telas de fim aparecem de novo |
 | Saldo | +1 min ou +1 h de produção (à mão: 1 min de cliques a 4 por segundo), ×10 +1 k, zerar |
 | Tempo | velocidade ×1, ×10 ou ×100, e "fora 10 min" ou "fora 3 h", que credita o tempo fora e mostra o relatório (3 h passa do limite de 2 h) |
-| Telas | ver de novo as telas de fim; reduzir animações |
+| Telas | abrir a Partida de novo; reduzir animações |
+| Mundos | ir para qualquer mundo, pôr colônias nos outros, +100 patentes, trocar o dia pela noite e mudar os níveis do Laboratório (seção 30) |
 | Peças desta era | cada peça, com o nível, −, + e máx, sem pagar. As ocultas aparecem marcadas |
 | Jogo | salvar agora; novo jogo do zero (pede confirmação) |
 
@@ -267,6 +268,8 @@ Cada `EraModule` pode ter um `teaser` da próxima era, usado enquanto ela ainda 
 
 Quando a próxima era existir, o `teaser` dá lugar à transição de verdade (seção 16).
 
+> **Na v1.0,** toda era tem uma saída (a da última é a Partida, seção 30), então a tela "Em breve", o `allBought` e o `endless` saíram do código. O card "?" continua como aviso.
+
 ## 14. Save, tempo fora, Ajustes e janelinha (etapa 6)
 
 ### Quando o jogo salva
@@ -285,13 +288,13 @@ Tempo fora é qualquer período em que o jogo não estava rodando:
 | Janelinha flutuante aberta | **Não pausa**: tu continuas vendo o jogo, então ele roda de verdade. |
 | Computador dormiu com a aba aberta | O loop recebe um salto de tempo enorme; o que passa de 600 passos vira tempo fora (`overflowSeconds`). |
 
-Sempre com produção cheia e com o limite de `stats.offlineCapSeconds`: 2 h por padrão. O limite é um valor da fórmula como a frequência e o IPC, e não uma constante, porque o **No-break** (v0.4) vai aumentá-lo: a peça só precisa mudar esse valor no `applyStats` dela, e o relatório já mostra o limite que valia. Se passou de 1 minuto e rendeu alguma coisa, sai o **relatório impresso** (`ui/OfflineReport.svelte`): papel contínuo com os furinhos, saindo da impressora em passos (`steps()` no CSS) e linha por linha. Várias ausências antes de fechar o relatório se somam.
+Sempre com produção cheia e com o limite de `stats.offlineCapSeconds`: 2 h por padrão. O limite é um valor da fórmula como a frequência e o IPC, e não uma constante, porque o **No-break** do Laboratório (seção 30) aumenta esse valor, e o relatório já mostra o limite que valia. Se passou de 1 minuto e rendeu alguma coisa, sai o **relatório impresso** (`ui/OfflineReport.svelte`): papel contínuo com os furinhos, saindo da impressora em passos (`steps()` no CSS) e linha por linha. Várias ausências antes de fechar o relatório se somam.
 
 A lógica fica na classe `Game` (`ui/game.svelte.ts`), que recebe o armazenamento e o relógio por parâmetro. Assim os testes (`ui/game.test.ts`) usam um armazenamento falso em memória e datas fixas, sem navegador.
 
 ### Telas por cima do jogo
 
-O relatório, os Ajustes e o "Em breve" usam `ui/Overlay.svelte`: fundo escurecido, conteúdo centralizado **no tamanho real** (não escala com o desenho, então funciona igual num celular), `Esc` para fechar e foco no primeiro botão. Enquanto uma delas está aberta, o resto do jogo fica `inert` (o teclado não sai do diálogo).
+O relatório, os Ajustes e o mapa dos mundos usam `ui/Overlay.svelte`: fundo escurecido, conteúdo centralizado **no tamanho real** (não escala com o desenho, então funciona igual num celular), `Esc` para fechar e foco no primeiro botão. Enquanto uma delas está aberta, o resto do jogo fica `inert` (o teclado não sai do diálogo).
 
 ### Ajustes
 
@@ -1189,7 +1192,91 @@ Primeira compra em **2,5 s**, espera máxima de **81 s**, era em **16,9 min** co
 - As órbitas estão fora de escala, e a tela avisa.
 - Com "reduzir animações", tudo fica parado, espalhado pelas órbitas.
 
-## 30. Decisões combinadas
+## 30. Os mundos, as colônias e o Laboratório (v1.0)
+
+Tudo o que fica em volta das eras mora em `src/worlds/`. O núcleo (`core/`) não sabe que existem mundos: ele joga uma lista de eras, como sempre.
+
+### Um mundo é um decorador das eras (`worlds/logic.ts`)
+
+`erasOf(mundo)` devolve a rota daquele mundo. Cada era é a mesma da Terra, embrulhada pelo `adaptEra`: os preços do mundo multiplicam o custo das peças, e o Laboratório multiplica a produção e o limite do tempo fora. É a mesma ideia de um **middleware em Go** (`func(http.Handler) http.Handler`) ou de um **decorador em Python**: a era de dentro não muda e não sabe que foi embrulhada. Por isso nenhuma das 12 eras precisou mudar para existirem quatro mundos novos.
+
+```ts
+tickGame → tick(state, erasOf(state.planet), dt, claro ou escuro)
+```
+
+### Os cinco mundos (`worlds/worlds.ts`)
+
+| Mundo | Preços (em relação à Terra) | Claro e escuro |
+|---|---|---|
+| Terra | todos ×1 | não |
+| Lua | sala limpa ×0,2; refrigeração ×4 | 60 s de dia (×1,5) e 60 s de noite (×0,5) |
+| Marte | purificação ×2; pureza ×1,2; sala limpa ×2; internet ×3; refrigeração ×0,1 | 200 s de céu limpo (×1,1) e 40 s de tempestade (×0,5) |
+| Europa | extração ×2,5; RAM ×1,5; energia ×2,5; refrigeração ×0,05 | não |
+| Mercúrio | forno ×0,2; clock ×1,3; energia ×0,2; refrigeração ×6 | não |
+
+- **Decisão: os mundos mudam preços, e não fórmulas.** Assim o que se aprendeu numa era continua valendo, e o que muda é a estratégia. O card mostra o preço diferente e o motivo físico.
+- **Decisão: a média do claro com o escuro é sempre ×1.** A noite muda o ritmo, e não a duração da era. No tempo fora, a produção conta pela média.
+- **Decisão: fora da Terra, a rota termina na Era 7, IA.** Refazer as 12 eras quatro vezes daria mais de 13 horas repetidas. Com 8 eras, um mundo leva umas 2 h 30 min sem Laboratório, e menos com ele.
+- Os dados do mapa (gravidade, Sol, temperatura, luz e viagem) são os reais, arredondados.
+
+O simulador joga a rota de cada mundo com o Laboratório vazio, que é o pior caso (`npm run sim -- marte`). As metas são mais largas que na Terra: nenhuma espera maior que 240 s e eras de 9 a 26 min.
+
+| Mundo | Era mais lenta | Era mais rápida |
+|---|---|---|
+| Lua | Processador, 19,2 min | Transistor, 15,4 min |
+| Marte | Matéria-prima, 26,0 min (a maior espera, 149 s) | IA, 16,6 min |
+| Europa | Matéria-prima, 19,5 min | IA, 16,6 min |
+| Mercúrio | Processador, 23,2 min | Matéria-prima e IA, 16,6 min |
+
+O `worlds/pacing.test.ts` confere isso no CI, para as eras que cada mundo muda.
+
+### A Partida
+
+- `canDepart` é verdade quando a última era do mundo está completa. A tela **se abre sozinha uma vez** (o marcador `<era>.departSeen`) e, depois, a saída espera no mercado, como nas outras eras.
+- `depart` guarda a colônia (os níveis, as peças de cada era e o tempo), dá 60 patentes, zera a rota e muda o mundo. O Laboratório, as patentes e as colônias ficam.
+- Os destinos são os mundos **sem** colônia. Com os cinco feitos, qualquer um pode ser refeito.
+- **Decisão: uma segunda passagem só troca a colônia se ela sair melhor.** Repetir um mundo nunca piora nada.
+
+### Colônias e patentes (`worlds/balance.ts`)
+
+Uma colônia faz `1 × qualidade × (1 + antenas × outras colônias)` patentes por minuto. A **qualidade** é a **média geométrica** dos bônus que as peças levaram de era em era.
+
+- **Decisão: média geométrica, e não a comum.** É a conta que o SPEC usa para resumir um processador em um número. Numa média comum, uma peça ×5 esconderia nove peças ×1; na geométrica, dobrar qualquer uma das peças vale o mesmo.
+- **Decisão: as patentes não têm o limite de 2 h.** As colônias não dependem do computador do jogador estar ligado. O teto é de 30 dias, para um relógio errado não estragar o save.
+
+### O Laboratório
+
+| Item | Níveis (patentes) | Efeito |
+|---|---|---|
+| **No-break** | 20, 60, 180, 500 | o tempo fora conta até 2 → 4 → 8 → 12 → 24 h |
+| **Projetos prontos** | 40 | cada era já começa com a primeira peça |
+| **Ferramentas melhores** | 30, 75, 180, 450, 1.100, 2.700 | produção ×1,5 · ×2,25 · ×3,4 · ×5 · ×7,5 · ×11 |
+| **Comprador automático** | 80, 240, 700 | uma compra a cada 10 → 5 → 2 s |
+| **Rede interplanetária** | 100, 250, 600, 1.500 | cada colônia ganha +10% → +50% por colônia ligada a ela (só aparece com duas) |
+
+- O **No-break** é o upgrade que o Eduardo pediu na v0.1 para o limite de 2 h.
+- **Decisão: o comprador automático pula as peças que baixam a produção agora** para melhorar depois (um wafer mais puro, a Lua como destino). Essas são escolhas, e escolhas ficam com o jogador. Ele tem um interruptor na tela do Laboratório.
+
+### As telas e as animações
+
+| Tela | Arquivo | O que se mexe |
+|---|---|---|
+| Mapa dos mundos, Laboratório e Partida | `ui/WorldMap.svelte` | os planetas giram em volta do Sol, com os anos na proporção certa; as colônias transmitem ondas de rádio |
+| Viagem | `ui/Voyage.svelte` | a nave vai de um mundo ao outro (5,2 s, com botão "Pular") |
+| Visita | `ui/ColonyVisit.svelte` | o desenho de cada era como ficou, animado e sem compras |
+| Etiqueta do mundo | `ui/WorldTag.svelte` | o mostrador do claro e do escuro; poeira na tempestade, estrelas na noite lunar |
+
+- A etiqueta fica ao lado dos botões de cima. A primeira versão ficava embaixo do contador e cruzava o desenho do Processador.
+- Com "reduzir animações", o mapa fica parado e não há viagem: o mundo novo aparece direto.
+- **Decisão: a lua Europa gira mais devagar no mapa** do que na vida real. Com a volta de verdade, de 3,5 dias, ela seria um borrão.
+
+### O save, versão 3
+
+`MIGRATIONS[2]` acrescenta `planet: 'terra'`, `planetSeconds`, `colonies`, `patents` e `lab`. Quem já jogava continua exatamente onde estava, na Terra. Um mundo ou um item que o jogo não conhece é descartado na leitura (`normalizeGame`), em vez de quebrar o save.
+
+**Testes:** `worlds/logic.test.ts`, `worlds/motion.test.ts` e `worlds/pacing.test.ts` (as regras, o mapa e o ritmo) e `e2e/worlds.spec.ts` (a Partida, a viagem, os preços, o dia e a noite, o Laboratório, o relatório, a visita, o fim da rota, o mapa parado com "reduzir animações" e o celular).
+
+## 31. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|
@@ -1218,3 +1305,6 @@ Primeira compra em **2,5 s**, espera máxima de **81 s**, era em **16,9 min** co
 | Primeiro boot | no fim da Era 3 (o mesmo momento); a peça é o tempo médio de acesso: ×(1,5 ÷ tempo médio)² de velocidade na Era 4 |
 | Era 4 | multiprogramação, 1 − pⁿ; programas sem fim com a Lei de Wirth; SO de 1 → 2 → 4 → 8 programas; visual em placa de circuito escura |
 | Fim da Era 4 na v0.5 | compilador e utilização ≥ 90% → "Em breve: Rede local" |
+| Fim da rota | a Partida leva a outro mundo; os outros quatro mundos terminam na IA; com os cinco feitos, qualquer um pode ser refeito |
+| Os mundos | mudam preços, e não fórmulas; a média do claro com o escuro é ×1 |
+| Patentes | 1 por minuto × a média geométrica das peças; 60 ao fundar; sem o limite de 2 h |

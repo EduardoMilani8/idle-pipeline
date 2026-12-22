@@ -6,10 +6,10 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (22 de dezembro de 2026)
 
-- **v0.12.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota vai da areia (Era 0) até a Órbita (Era 11), a última era da rota, que termina em "Em breve: Partida".
-- **Em andamento:** o Eduardo pediu, em 22/12, para seguir até o fim do jogo sem parar para perguntar: a v0.12 (Órbita) e a v1.0 (planetas, colônias e Laboratório). No fim, uma revisão geral, com testes focados nas funcionalidades e nas animações.
-- **Testes:** falta o Eduardo testar a Conexão, a Era 5, o Online, a Era 6, o Deploy e a Era 7 (lista abaixo; o modo de teste ajuda).
-- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.12.0` saem do teu computador (comandos abaixo).
+- **v1.0.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. **A rota está completa:** da areia (Era 0) até a Órbita (Era 11), a Partida, mais quatro mundos (Lua, Marte, Europa e Mercúrio), as colônias e o Laboratório.
+- **Como foi feita:** o Eduardo pediu, em 22/12, para seguir até o fim do jogo decidindo o design sem parar. As decisões de cada versão estão na ARQUITETURA (seções 26 a 30), marcadas com "Decisão", para ele revisar.
+- **Testes do Eduardo:** falta jogar da Conexão em diante (lista abaixo; o modo de teste ajuda).
+- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v1.0.0` saem do teu computador (comandos abaixo).
 
 ## Preparar a máquina
 
@@ -35,7 +35,7 @@ npx playwright install chromium
 npm run dev
 ```
 
-O jogo abre em http://localhost:5173/idle-pipeline/. Com `?debug` no fim do endereço aparece o painel de testes: botões para pular para qualquer era (ERA 0, ERA 2…), comprar peças e aumentar o saldo. Pular de era zera o saldo e mantém os níveis já comprados em cada era.
+O jogo abre em http://localhost:5173/idle-pipeline/. Com `?debug` no fim do endereço aparece o modo de teste: botões para ir a qualquer era e a qualquer mundo, pôr a era no começo, no meio ou pronta para sair, mudar o nível das peças, aumentar o saldo, acelerar o tempo e simular tempo fora.
 
 Para os commits saírem com a conta do GitHub e o e-mail protegido (noreply), configura uma vez dentro da pasta:
 
@@ -115,15 +115,32 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Arquitetura:** cada uma desce a fronteira inteira; as anteriores ficam pontilhadas.
 - [ ] **Animações:** a pena desenha a curva do treino, mais devagar quanto mais dias ele leva; as GPUs claras esperam a interconexão; os pesos assentam ao longo do treino.
 - [ ] **Bônus do Deploy:** o datasheet mostra "bônus do deploy (Era 6)".
-- [ ] **Fim:** com 1 bilhão de parâmetros aparece o "?" ("a energia de uma cidade inteira…"). Com o erro até 1,95, aparece **"Em breve: Cidade"**, uma vez só.
+- [ ] **Fim:** com 1 bilhão de parâmetros aparece o "?" ("a energia de uma cidade inteira…"). Com o erro até 1,95, o "?" dá lugar ao card **"Treino concluído · pronto!"**, que leva para a Cidade.
+
+**Eras 8 a 11 (Cidade, Continente, Planeta e Órbita)**
+- [ ] **Cidade:** "tu acendes os postes". A noite passa pelo mapa, e a demanda sobe às 19 h; as baterias seguram o pico. As torres e a borda baixam a latência.
+- [ ] **Continente:** "tu és o sinal na fibra". As regiões da nuvem deixam as cidades mais perto; replicar custa consistência (o teorema CAP).
+- [ ] **Planeta:** "tu acendes as cidades vistas do espaço". Mais energia sobe na escala de Kardashev, mas esquenta: passando do topo da curva, a produção cai. Os radiadores e a matriz limpa resolvem.
+- [ ] **Órbita:** "tu és o foguete". A barra mostra do que o foguete é feito; estágios e propelente melhores levam mais carga. O Destino só libera quando o foguete chega lá. A radiação inverte bits, e o código conserta.
+- [ ] **As saídas:** Treino concluído, Cidade conectada, Cabo submarino e Órbita, cada uma com a peça que vai junto.
+
+**A Partida, os mundos e o Laboratório**
+- [ ] **Partida:** com mil toneladas na Lua em um lançamento, a tela "Partida" se abre sozinha. Fechando, ela espera no mercado.
+- [ ] **Viagem:** a nave vai de um mundo ao outro. "Pular" encerra, e com "reduzir animações" ela não aparece.
+- [ ] **Um mundo novo:** começa da areia. A etiqueta em cima diz o nome do mundo, e os cards com preço diferente dizem por quê.
+- [ ] **Lua e Marte:** o dia e a noite (e a tempestade) mudam a produção, e o mostrador anda. No modo de teste: "Trocar dia e noite".
+- [ ] **Colônias:** no mapa, a colônia faz patentes, e "Visitar" mostra as eras como ficaram.
+- [ ] **Laboratório:** comprar o No-break aumenta o limite do tempo fora ("Fora 3 h" mostra). O Comprador automático compra sozinho, e o interruptor desliga.
+- [ ] **O fim:** com os cinco mundos feitos, a Partida diz que a rota acabou, e qualquer mundo pode ser refeito.
+- [ ] **Ritmo:** a Matéria-prima em Marte (26 min) e o Processador em Mercúrio (23 min) são os mais lentos. Se cansar, os números estão em `src/worlds/worlds.ts`.
 
 **Em geral**
 - [ ] **Save antigo:** na janela normal, o jogo continua no Processador com tudo o que tinha (e com o bônus do wafer), e o card do Tape-out já aparece.
 - [ ] **Relatório offline:** fecha a aba numa era e volta depois de alguns minutos. O relatório mostra o que foi feito, na unidade da era.
 - [ ] **Janelinha e celular** em cada era.
-- [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0, ~17,5 para a Era 1, ~17,5 para a Era 3 e ~17,3 para a Era 4. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
+- [ ] **Ritmo:** o simulador diz de 16,6 a 19,2 min por era na Terra (a tabela está no README). Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
 
-## Criar as releases v0.2.0 a v0.12.0
+## Criar as releases v0.2.0 a v1.0.0
 
 O envio de tags não funciona a partir das sessões do Claude na nuvem, e as releases precisam apontar para commits antigos, então as tags saem do teu computador. Dentro da pasta do projeto, com a `main` atualizada (`git pull`):
 
@@ -172,16 +189,25 @@ git tag -a v0.12.0 "$(git log --format=%h -1 --grep='chore: release 0.12.0')" -m
 ```
 
 ```bash
-git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0 v0.7.0 v0.8.0 v0.9.0 v0.10.0 v0.11.0 v0.12.0
+git tag -a v1.0.0 "$(git log --format=%h -1 --grep='chore: release 1.0.0')" -m "v1.0.0: os outros mundos"
 ```
 
-O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O último de cada versão seguinte é o commit "chore: release 0.X.0" dela (o da 0.7.0 é o `4d25079`); os comandos acham eles pela mensagem.
+```bash
+git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0 v0.7.0 v0.8.0 v0.9.0 v0.10.0 v0.11.0 v0.12.0 v1.0.0
+```
 
-Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local`, `v0.7.0: Era 6, Datacenter`, `v0.8.0: Era 7, IA`, `v0.9.0: Era 8, Cidade`, `v0.10.0: Era 9, Continente`, `v0.11.0: Era 10, Planeta` ou `v0.12.0: Era 11, Órbita`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
+O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O último de cada versão seguinte é o commit "chore: release X.Y.Z" dela (o da 0.7.0 é o `4d25079`); os comandos acham eles pela mensagem.
 
-## Em andamento: do Ato III até o fim
+Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local`, `v0.7.0: Era 6, Datacenter`, `v0.8.0: Era 7, IA`, `v0.9.0: Era 8, Cidade`, `v0.10.0: Era 9, Continente`, `v0.11.0: Era 10, Planeta`, `v0.12.0: Era 11, Órbita` ou `v1.0.0: os outros mundos`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
 
-O plano está na [rota](design/ROTA.md). O estado de cada versão está no CHANGELOG, e o design de cada era, na ARQUITETURA.
+## Depois da v1.0
+
+A rota está completa. O que fica para depois, sem ordem combinada:
+
+- **Ajustes de ritmo** a partir do que o Eduardo achar jogando.
+- **App de janelinha** (Tauri), **inglês**, **som** e **eventos**.
+- **Computação interplanetária:** a luz leva minutos entre os mundos, e isso pode virar uma mecânica entre as colônias.
+- **Mais mundos:** um mundo é uma linha de dados em `src/worlds/worlds.ts`, com os textos em `t.worlds` e um disco em `ui/WorldDisc.svelte`.
 
 ### Como se adiciona uma era
 

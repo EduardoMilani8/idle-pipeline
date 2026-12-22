@@ -85,7 +85,7 @@ Dá para juntar eras sem quebrar a escada: Transistor dentro da Matéria-prima, 
 
 A transição é **só de ida dentro de um planeta**. Para não frustrar quem foi cedo demais, o requisito garante uma peça mínima decente, e o próximo planeta é a chance de fazer melhor.
 
-## Planetas: o prestígio de verdade
+## Planetas: o prestígio de verdade ✅ (v1.0)
 
 Ao sair da Terra, tu chegas a um planeta novo e recomeças na Era 0. A resposta para a tua dúvida ("resetar ou desbloquear?") é **as duas coisas**:
 
@@ -102,7 +102,9 @@ Ao sair da Terra, tu chegas a um planeta novo e recomeças na Era 0. A resposta 
 | Europa (lua de Júpiter) | gelo e pouca luz do Sol | refrigeração quase infinita, energia escassa |
 | Mercúrio | calor extremo, muito Sol | energia sobrando, refrigeração caríssima |
 
-**Um gargalo novo e muito didático entre planetas:** a luz leva de 3 a 22 minutos entre a Terra e Marte, então colônias distantes não conversam em tempo real. Isso pode virar a mecânica do fim de jogo (computação interplanetária).
+Como ficou na v1.0, com os números: ARQUITETURA, seção 30. A rota inteira só existe na Terra; nos outros mundos ela termina na Era 7, IA.
+
+**Um gargalo novo e muito didático entre planetas** (ideia para depois da v1.0)**:** a luz leva de 3 a 22 minutos entre a Terra e Marte, então colônias distantes não conversam em tempo real. Isso pode virar a mecânica do fim de jogo (computação interplanetária).
 
 ## Visual por ato
 
@@ -140,7 +142,7 @@ As quatro direções do `estetica-fases.dc.html` são todas aproveitadas no Ato 
 | **v0.10** ✅ | **Era 9, Continente**, com a **Cidade conectada** saindo da Cidade |
 | **v0.11** ✅ | **Era 10, Planeta**, com o **Cabo submarino** saindo do Continente. **Fecha o Ato III** |
 | **v0.12** ✅ | **Era 11, Órbita**, com a **Órbita** saindo do Planeta. Abre o Ato IV |
-| **v1.0** | **Planetas** (prestígio), colônias e Laboratório |
+| **v1.0** ✅ | **Planetas** (prestígio), colônias e Laboratório. **A rota está completa** |
 | Depois | app de janelinha (Tauri), inglês, som, eventos, mais planetas |
 
 Antes de cada era, uma conversa de design como a da v0.1 (visual, peças e números) e o simulador ajustando o ritmo.
@@ -179,4 +181,4 @@ A arquitetura de fases como módulos continua. Muda o que fica em volta delas:
 7. **Era 6, Datacenter, e o Online:** a Lei de Amdahl (a aceleração nunca passa de 1 ÷ s), com os servidores limitados pelo que foi comprado, pela energia (com o PUE da refrigeração) e pela rede interna, na sala escura com os LEDs. O Online sai quando a Rede local termina; a satisfação vira o SLA do datacenter (×1 a ×5). A virtualização ficou de fora, porque esconderia a lição da era. Aprovada e construída na v0.7.
 8. **Era 7, IA, e o Deploy:** a lei de escala do Chinchilla (o erro cai como uma potência dos parâmetros e dos dados, até um piso), com o limite de computação de 30 dias, no papel milimetrado de laboratório. O Deploy sai quando o Datacenter termina; a aceleração vira a computação do campus ×(aceleração ÷ 2.048). Aprovada e construída na v0.8: **o Ato II está completo**.
 9. **Do Ato III até o fim (22/12/2026):** o Eduardo pediu para seguir até o fim do jogo, decidindo o design e os números sem parar. Cada decisão está na ARQUITETURA, para ele revisar.
-
+10. **Planetas (v1.0, 22/12/2026):** cada mundo muda alguns preços, dois deles têm claro e escuro, e a rota dos outros mundos termina na IA. As colônias fazem patentes pela qualidade das peças, e as patentes compram os bônus do Laboratório. As decisões, uma a uma, estão na seção 30 da ARQUITETURA.
