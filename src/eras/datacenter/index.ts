@@ -1,11 +1,13 @@
 // The datacenter era as the UI sees it: rules + theme + drawing + texts.
-import { formatNumber } from '../../core/format';
+import { formatDecimal, formatNumber } from '../../core/format';
 import type { GameState } from '../../core/state';
 import { t } from '../../i18n';
+import { deployBonus } from '../pieces';
 import type { EraModule } from '../types';
 import DatacenterDatasheet from './DatacenterDatasheet.svelte';
 import DatacenterDrawing from './DatacenterDrawing.svelte';
-import { describeUpgrade } from './describe';
+import DeployPreview from './DeployPreview.svelte';
+import { describeUpgrade, formatCount, formatSpeedup } from './describe';
 import { DATACENTER_LAYOUT } from './layout';
 import { datacenterLogic } from './logic';
 import { DATACENTER_BALANCE } from './balance';
@@ -15,6 +17,7 @@ import type { DatacenterStats } from './stats';
 import { datacenterTheme } from './theme';
 
 const tasks = t.currency.tasks;
+const deploy = t.transition.datacenter;
 
 export const datacenterEra: EraModule<DatacenterStats> = {
   ...datacenterLogic,
@@ -40,8 +43,21 @@ export const datacenterEra: EraModule<DatacenterStats> = {
   MiniView: MiniDatacenter,
   Datasheet: DatacenterDatasheet,
   describeUpgrade,
-  // Era 7 is not built yet: the "?" card with 1.024 servers working together,
-  // then "Em breve: IA" with 4.096 together and a speedup of 2.048 (the era's end).
+  // The deploy: the room goes to work on training models, and its speedup
+  // becomes the computing power of the GPU campus.
+  transitionView: {
+    name: deploy.name,
+    effect: deploy.effect,
+    body: deploy.body,
+    piece: (stats) => [deploy.speedup(formatSpeedup(stats.speedup)), deploy.servers(formatCount(stats.servers))],
+    bonus: (stats) => deploy.bonus(formatDecimal(deployBonus({ speedup: stats.speedup }))),
+    later: deploy.later,
+    confirm: deploy.confirm,
+    eraName: t.datacenter.eraName,
+    coverLabel: deploy.cover,
+    Preview: DeployPreview,
+  },
+  // The "?" card with 1.024 servers working together stays as a warning, until the deploy is ready.
   teaser: {
     isTeased: (state: GameState) => datacenterLogic.computeStats(state, state.results).servers >= DATACENTER_BALANCE.teaserServers,
     name: t.teaser.name,

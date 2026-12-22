@@ -9,8 +9,9 @@ import { CPU } from '../eras/cpu/logic';
 import { MATERIA } from '../eras/materia/logic';
 import { MEMORIA } from '../eras/memoria/logic';
 import { COMPUTADOR_DEBUG } from '../eras/computador/debug';
+import { DATACENTER_DEBUG } from '../eras/datacenter/debug';
 import { REDE_DEBUG } from '../eras/rede/debug';
-import { onlineBonus } from '../eras/pieces';
+import { deployBonus, onlineBonus } from '../eras/pieces';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
@@ -209,7 +210,23 @@ describe('Game: from one era to the next', () => {
     expect(satisfaction).toBeGreaterThanOrEqual(0.9);
     expect(game.state.results.computador).toEqual({ waitShare: 0.15 }); // the computer stays too
     expect(game.stats).toMatchObject({ slaBonus: onlineBonus({ satisfaction }) });
-    expect(game.advance()).toBe(false); // Era 7 is not built yet
+  });
+
+  it('goes on to the AI era with the deploy, and keeps the datacenter', () => {
+    const state = createInitialState(0, 'datacenter');
+    // the end of Era 6: thousands of servers together, and almost nothing sequential
+    state.levels = { ...DATACENTER_DEBUG.end };
+    state.results = { rede: { satisfaction: 0.96 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advanceReady).toBe(true);
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('ia');
+    expect(game.manual).toBe(true); // "tu ajustas os pesos"
+    const speedup = (game.state.results.datacenter as { speedup: number }).speedup;
+    expect(speedup).toBeGreaterThanOrEqual(2048);
+    expect(game.state.results.rede).toEqual({ satisfaction: 0.96 }); // the office stays too
+    expect(game.stats).toMatchObject({ deployBonus: deployBonus({ speedup }) });
+    expect(game.advance()).toBe(false); // Era 8 is not built yet
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {

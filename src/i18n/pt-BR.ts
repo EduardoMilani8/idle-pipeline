@@ -794,6 +794,18 @@ export const ptBR = {
       cover: 'planta baixa',
       previewCaption: (pct: string) => `SLA · ${pct}`,
     },
+    datacenter: {
+      name: 'Deploy',
+      effect: 'milhares de máquinas prontas para treinar',
+      body: 'Milhares de servidores trabalham juntos no mesmo problema, e a parte que não se divide quase sumiu. É exatamente do que um treino de inteligência artificial precisa: bilhões de contas iguais em muitas máquinas ao mesmo tempo. É hora do deploy: colocar tudo isso para rodar num campus de GPUs, placas que fazem milhares de contas de uma vez. A aceleração que tu conseguiste vai junto.',
+      servers: (n: string) => `${n} servidores trabalhando juntos`,
+      speedup: (speedup: string) => `aceleração: ${speedup}`,
+      bonus: (multiplier: string) => `na IA: computação do campus ×${multiplier}`,
+      later: 'Ficar mais um pouco vale a pena: acima de 2.048×, cada ganho de aceleração deixa o campus de GPUs mais rápido. Com 8.192 servidores juntos, ×1,52.',
+      confirm: 'Seguir para a IA',
+      cover: 'sala dos servidores',
+      previewCaption: (speedup: string) => `aceleração · ${speedup}`,
+    },
   },
 
   datasheet: {
