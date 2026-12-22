@@ -243,3 +243,27 @@ export function modelBonus(piece: ModelPiece | null): number {
   if (!piece) return 1;
   return Math.max(1, (MODEL.referenceLoss - MODEL.floor) / (piece.loss - MODEL.floor));
 }
+
+/**
+ * The city from Era 8 (the connected city): its latency. The minimum to leave
+ * Era 8 is 10 ms, worth ×1; a request that starts in a faster city is worth
+ * more on the continent.
+ */
+export const CITY = { referenceMs: 10 } as const;
+
+export interface CityPiece {
+  latencyMs: number;
+}
+
+/** The city frozen at the end of Era 8, if there is one. */
+export function readCity(results: EraResults): CityPiece | null {
+  const piece: EraResult | undefined = results[ERA_IDS.cidade];
+  if (!piece || !(piece.latencyMs > 0)) return null;
+  return { latencyMs: piece.latencyMs };
+}
+
+/** What the city adds to every request on the continent: ×√(10 ms ÷ latency), at least ×1. */
+export function cityBonus(piece: CityPiece | null): number {
+  if (!piece) return 1;
+  return Math.max(1, Math.sqrt(CITY.referenceMs / piece.latencyMs));
+}

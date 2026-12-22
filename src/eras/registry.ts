@@ -2,6 +2,7 @@
 // this; the core, the simulator and the tests use logic-registry.ts instead.
 import type { GameState } from '../core/state';
 import { cidadeEra } from './cidade';
+import { continenteEra } from './continente';
 import { computadorEra } from './computador';
 import { cpuEra } from './cpu';
 import { datacenterEra } from './datacenter';
@@ -22,6 +23,7 @@ export const ERA_MODULES: readonly AnyEraModule[] = [
   datacenterEra,
   iaEra,
   cidadeEra,
+  continenteEra,
 ];
 
 /** The era being played. An unknown or empty id means the first era of the route. */

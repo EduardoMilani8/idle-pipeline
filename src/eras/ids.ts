@@ -11,4 +11,5 @@ export const ERA_IDS = {
   datacenter: 'datacenter',
   ia: 'ia',
   cidade: 'cidade',
+  continente: 'continente',
 } as const;

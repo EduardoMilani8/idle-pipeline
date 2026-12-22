@@ -132,6 +132,12 @@ export function createCidadeLogic(b: CidadeBalance = CIDADE_BALANCE): EraLogic<C
     },
 
     isComplete: (state) => hasFlag(state, CIDADE_FLAGS.complete),
+
+    // The connected city: its latency goes along.
+    transition: {
+      isReady: (state) => hasFlag(state, CIDADE_FLAGS.complete),
+      result: (_state, stats) => ({ latencyMs: stats.latencyMs }),
+    },
   };
 }
 

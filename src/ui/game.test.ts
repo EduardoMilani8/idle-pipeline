@@ -10,9 +10,10 @@ import { MATERIA } from '../eras/materia/logic';
 import { MEMORIA } from '../eras/memoria/logic';
 import { COMPUTADOR_DEBUG } from '../eras/computador/debug';
 import { DATACENTER_DEBUG } from '../eras/datacenter/debug';
+import { CIDADE_DEBUG } from '../eras/cidade/debug';
 import { IA_DEBUG } from '../eras/ia/debug';
 import { REDE_DEBUG } from '../eras/rede/debug';
-import { deployBonus, modelBonus, onlineBonus } from '../eras/pieces';
+import { deployBonus, cityBonus, modelBonus, onlineBonus } from '../eras/pieces';
 import { LAST_MASK, TRANSISTOR } from '../eras/transistor/logic';
 import { Game, type SaveStorage } from './game.svelte';
 
@@ -243,6 +244,21 @@ describe('Game: from one era to the next', () => {
     expect(loss).toBeLessThanOrEqual(1.95);
     expect(game.stats).toMatchObject({ aiBonus: modelBonus({ loss }) });
     expect(game.advance()).toBe(false); // the city has only its first homes
+  });
+
+  it('goes on to the continent with the connected city', () => {
+    const state = createInitialState(0, 'cidade');
+    state.levels = { ...CIDADE_DEBUG.end };
+    state.results = { ia: { loss: 1.94 } };
+    const game = new Game(memoryStorage({ [SAVE_STORAGE_KEY]: serialize(state, 0) }), 0);
+    expect(game.advanceReady).toBe(true);
+    expect(game.advance()).toBe(true);
+    expect(game.state.era).toBe('continente');
+    expect(game.manual).toBe(true); // "tu és o sinal na fibra"
+    const { latencyMs } = game.state.results.cidade as { latencyMs: number };
+    expect(latencyMs).toBeLessThanOrEqual(10);
+    expect(game.stats).toMatchObject({ cityBonus: cityBonus({ latencyMs }) });
+    expect(game.advance()).toBe(false); // two cities are not a continent
   });
 
   it('jumps to any era in debug mode, with an empty balance', () => {

@@ -4,6 +4,7 @@
 // route (docs/design/ROTA.md).
 import type { AnyEraLogic } from '../core/era';
 import { cidadeLogic } from './cidade/logic';
+import { continenteLogic } from './continente/logic';
 import { computadorLogic } from './computador/logic';
 import { cpuLogic } from './cpu/logic';
 import { datacenterLogic } from './datacenter/logic';
@@ -23,4 +24,5 @@ export const ERA_LOGICS: readonly AnyEraLogic[] = [
   datacenterLogic,
   iaLogic,
   cidadeLogic,
+  continenteLogic,
 ];

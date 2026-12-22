@@ -36,6 +36,9 @@ import type { IaStats } from '../eras/ia/stats';
 import { CIDADE_BALANCE, type CidadeBalance } from '../eras/cidade/balance';
 import { CIDADE, CIDADE_FLAGS, createCidadeLogic } from '../eras/cidade/logic';
 import type { CidadeStats } from '../eras/cidade/stats';
+import { CONTINENTE_BALANCE, type ContinenteBalance } from '../eras/continente/balance';
+import { CONSISTENCY_LEVELS, CONTINENTE, CONTINENTE_FLAGS, createContinenteLogic } from '../eras/continente/logic';
+import type { ContinenteStats } from '../eras/continente/stats';
 import type { EraSimSetup, PacingGoals } from './pacing';
 
 /** 15 to 20 minutes per era (docs/design/ROTA.md), adjusted while playing. */
@@ -366,6 +369,36 @@ export function cidadeSetup(balance: CidadeBalance = CIDADE_BALANCE): EraSimSetu
   };
 }
 
+export function continenteSetup(balance: ContinenteBalance = CONTINENTE_BALANCE): EraSimSetup {
+  const logic = createContinenteLogic(balance);
+  const statsOf = (state: GameState) => logic.computeStats(state, state.results) as ContinenteStats;
+  return {
+    id: 'continente',
+    label: 'Era 9 · Continente',
+    logic,
+    goals: ERA_GOALS,
+    isDone: (state) => hasFlag(state, CONTINENTE_FLAGS.complete),
+    milestones: { '"?" (23 cidades)': (state) => statsOf(state).cities >= balance.teaserCities },
+    // The requirement: the cities and the latency. Regions only pay off with a
+    // weaker consistency, so a player going for the latency buys both.
+    goalUpgrades(state) {
+      if (getLevel(state, CONTINENTE.repeater) === 0) return [];
+      const s = statsOf(state);
+      const goals: string[] = [];
+      if (s.cities < balance.complete.cities) goals.push(CONTINENTE.cities);
+      if (getLevel(state, CONTINENTE.consistency) < CONSISTENCY_LEVELS && s.cities >= 5) goals.push(CONTINENTE.consistency);
+      if (s.latencyMs > balance.complete.latencyMs) goals.push(CONTINENTE.cdn, CONTINENTE.regions);
+      return goals;
+    },
+    detail(stats) {
+      const s = stats as ContinenteStats;
+      return `cidades ${String(s.cities).padStart(2)}  regiões ${String(s.regions).padStart(2)}  cdn ${s.cdnHit.toFixed(2)}  cons ${s.consistency}  ${s.latencyMs.toFixed(1).padStart(4)} ms  backbone ${s.backboneTbps.toFixed(0).padStart(5)}/${s.trafficTbps.toFixed(0).padStart(5)} Tb/s  apps ${String(s.apps).padStart(2)}`;
+    },
+    lookaheadPairs: true,
+    formatAmount: (value) => formatNumber(value),
+  };
+}
+
 /** Every simulated era, in route order. */
 export const SIM_ERAS = (): EraSimSetup[] => [
   materiaSetup(),
@@ -377,4 +410,5 @@ export const SIM_ERAS = (): EraSimSetup[] => [
   datacenterSetup(),
   iaSetup(),
   cidadeSetup(),
+  continenteSetup(),
 ];

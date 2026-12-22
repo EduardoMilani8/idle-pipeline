@@ -67,6 +67,12 @@ export const ptBR = {
       cost: (cost: string) => `${cost} conexões`,
       produced: 'conexões feitas',
     },
+    requests: {
+      perSecond: (rate: string) => `requisições · ${rate} por segundo`,
+      toSpend: (amount: string) => `${amount} requisições pra gastar`,
+      cost: (cost: string) => `${cost} requisições`,
+      produced: 'requisições respondidas',
+    },
   },
 
   /** Era 0: raw materials, a production line drawn in charcoal. */
@@ -397,6 +403,47 @@ export const ptBR = {
     clickAria: (gain: string) => `Acender um poste: +${gain} ${gain === '1' ? 'conexão' : 'conexões'}`,
   },
 
+  /** Era 9: the continent, a school atlas. */
+  continente: {
+    eraName: 'Continente',
+    ariaLabel:
+      'Um mapa da América do Sul, com as cidades ligadas por fibra, as regiões da nuvem como quadrados e os pedidos de luz indo e voltando pelas rotas. À direita, a fibra com as cores de luz, a latência dividida em servidor, arquivos, viagem até a região e espera pelas cópias, um gráfico da latência pelo número de regiões para cada nível de consistência, e o tráfego contra a capacidade do backbone',
+    fiberTitle: 'A FIBRA',
+    waves: (n: number, tbps: string) => (n === 1 ? `1 cor de luz · ${tbps}` : `${n} cores de luz · ${tbps}`),
+    latencyTitle: 'DE ONDE VEM A LATÊNCIA',
+    average: (ms: string) => `em média ${ms}`,
+    parts: { server: 'servidor', files: 'arquivos', region: 'até a região', copies: 'espera das cópias' },
+    chartTitle: 'LATÊNCIA × REGIÕES',
+    chartAxis: 'regiões abertas',
+    consistencyShort: ['todas as cópias', 'a maioria', 'eventual'],
+    consistencyNames: ['espera todas as cópias', 'espera a maioria (quórum)', 'não espera (eventual)'],
+    cities: (n: string) => (n === '1' ? '1 cidade' : `${n} cidades`),
+    pairs: (n: string) => (n === '1' ? '1 par que conversa' : `${n} pares que conversam`),
+    regions: (n: number) => (n === 1 ? '1 região da nuvem' : `${n} regiões da nuvem`),
+    cdn: (hit: string) => `CDN: ${hit} dos arquivos`,
+    writes: 'cada escrita:',
+    newest: 'aplicação mais nova:',
+    trafficTitle: 'TRÁFEGO × BACKBONE',
+    traffic: (asked: string, capacity: string) => `pedem ${asked} · cabem ${capacity}`,
+    jammed: (share: string) => `só ${share} do tráfego passa`,
+    flowing: 'todo o tráfego passa',
+    apps: ['e-mail', 'páginas', 'mapas', 'chamadas de vídeo', 'jogos on-line', 'streaming', 'pagamentos', 'arquivos na nuvem'],
+    version: (name: string, n: number) => `${name} ${n}.0`,
+    note: ['a luz anda 200 mil km/s na fibra:', 'só dá para chegar mais perto'],
+    noRepeater: 'o sinal ainda não atravessa sozinho',
+    mini: (cities: string, latency: string) => `${cities} · ${latency}`,
+    needsCities: 'liga mais cidades antes',
+    teaser: {
+      effect: 'os oceanos separam os continentes…',
+      title: 'Em breve: Planeta',
+      body: 'O continente inteiro conversa em poucos milissegundos. Mas do outro lado do oceano tem mais gente do que aqui, e nenhuma fibra terrestre chega lá. Falta o cabo submarino, como o primeiro, de 1858, que levava 16 horas para mandar 98 palavras.',
+      previewCaption: 'falta atravessar o oceano',
+      previewAria: 'O globo terrestre, com um cabo submarino ligando dois continentes',
+    },
+    hint: ['tu és o sinal na fibra:', 'clica nela ←'],
+    clickAria: (gain: string) => `Mandar um sinal pela fibra: +${gain} ${gain === '1' ? 'requisição' : 'requisições'}`,
+  },
+
   /** The test panel (?debug in the address). Not part of the game. */
   debug: {
     title: 'Modo de teste',
@@ -717,6 +764,34 @@ export const ptBR = {
       name: 'Serviços',
       effect: (service: string, factor: string) => `${service}: ×${factor} por casa`,
     },
+    'continente.repetidor': {
+      name: 'Repetidor óptico',
+      effect: 'o sinal atravessa sozinho',
+    },
+    'continente.cidades': {
+      name: 'Cidades',
+      effect: (cities: string, pairs: string, latency: string) => `${cities}, ${pairs} pares: ${latency}`,
+    },
+    'continente.backbone': {
+      name: 'Backbone',
+      effect: (tbps: string, served: string) => `${tbps}, passa ${served} do tráfego`,
+    },
+    'continente.regioes': {
+      name: 'Regiões da nuvem',
+      effect: (regions: string, latency: string) => `${regions} regiões: ${latency}`,
+    },
+    'continente.cdn': {
+      name: 'CDN',
+      effect: (hit: string, latency: string) => `${hit} dos arquivos na cidade: ${latency}`,
+    },
+    'continente.consistencia': {
+      name: 'Consistência',
+      effect: (name: string, latency: string) => `${name}: ${latency}`,
+    },
+    'continente.aplicacoes': {
+      name: 'Aplicações',
+      effect: (app: string, factor: string, served: string) => `${app}: ×${factor}, passa ${served}`,
+    },
     'cpu.oscillator': {
       name: 'Oscilador de cristal',
       effect: (hz: string) => `clock automático: ${hz}`,
@@ -899,6 +974,18 @@ export const ptBR = {
       cover: 'papel milimetrado de laboratório',
       previewCaption: (loss: string) => `erro · ${loss}`,
     },
+    cidade: {
+      name: 'Cidade conectada',
+      effect: 'um milhão de casas a poucos ms de tudo',
+      body: 'Um milhão de casas, nenhum apagão e tudo a poucos milissegundos de distância. A cidade está conectada. Mas a cidade seguinte fica a centenas de quilômetros, e nenhuma antena resolve isso: a luz na fibra leva 5 µs por quilômetro, na ida e na volta. É hora de ligar as cidades de um continente inteiro. A rede rápida que tu construíste vai junto: cada pedido já sai da cidade adiantado.',
+      latency: (ms: string) => `latência da cidade: ${ms}`,
+      homes: (n: string) => `${n} casas ligadas`,
+      bonus: (multiplier: string) => `no Continente: cada requisição vale ×${multiplier}`,
+      later: 'Ficar mais um pouco vale a pena se a tua latência ainda passa de 4 ms: com 5G e a borda no poste, cada requisição vale ×1,58.',
+      confirm: 'Seguir para o Continente',
+      cover: 'mapa da cidade',
+      previewCaption: (ms: string) => `latência · ${ms}`,
+    },
   },
 
   datasheet: {
@@ -1006,6 +1093,31 @@ export const ptBR = {
       sla: 'bônus do SLA (Era 5)',
       production: 'tarefas por segundo',
       noRack: 'nenhum rack ligado: tu ligas os cabos',
+    },
+    continente: {
+      intro: 'A conta que o continente faz, com os valores de agora.',
+      formulas: [
+        'produção = pares × tráfego que passa × resposta × aplicações × cidade',
+        'resposta = 1 ÷ (1 + latência ÷ 10 ms)²',
+        'latência = servidor + arquivos + ida à região + espera das cópias',
+        '1 km de distância = 1,5 km de fibra = 15 µs, ida e volta',
+      ],
+      cities: 'cidades · pares',
+      regions: 'regiões da nuvem',
+      regionTrip: 'viagem até a região',
+      copyTrip: 'viagem até as cópias',
+      server: 'servidor',
+      files: 'arquivos (50% dos pedidos)',
+      region: 'até a região (outros 50%)',
+      copies: 'espera das cópias (20% escrevem)',
+      latency: 'latência média',
+      responsiveness: 'resposta',
+      traffic: 'tráfego · backbone',
+      served: 'tráfego que passa',
+      apps: 'aplicações',
+      city: 'bônus da cidade (Era 8)',
+      production: 'requisições por segundo',
+      noRepeater: 'o sinal não atravessa sozinho: tu és o sinal',
     },
     cidade: {
       intro: 'A conta que a cidade faz, com os valores de agora.',

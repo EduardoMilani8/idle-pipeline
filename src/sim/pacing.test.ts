@@ -10,9 +10,10 @@ import type { MemoriaStats } from '../eras/memoria/stats';
 import { computeStats } from '../core/engine';
 import { COMPUTADOR } from '../eras/computador/logic';
 import type { ComputadorStats } from '../eras/computador/stats';
-import { cidadeSetup, computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
+import { cidadeSetup, continenteSetup, computadorSetup, cpuSetup, datacenterSetup, iaSetup, materiaSetup, memoriaSetup, redeSetup, SIM_ERAS, transistorSetup } from './eras';
 import { DATACENTER } from '../eras/datacenter/logic';
 import { IA } from '../eras/ia/logic';
+import { CONTINENTE } from '../eras/continente/logic';
 import { CIDADE } from '../eras/cidade/logic';
 import { REDE } from '../eras/rede/logic';
 import { checkGoals, simulateEra } from './pacing';
@@ -236,5 +237,27 @@ describe('Era 8 · Cidade, in detail', () => {
       expect(bought(id)).toHaveLength(3);
       expect(bought(id)[2].time).toBeGreaterThan(result.doneSeconds! * 0.5);
     }
+  });
+});
+
+describe('Era 9 · Continente, in detail', () => {
+  const result = simulateEra(continenteSetup());
+  const bought = (id: string) => result.rows.filter((row) => row.upgradeId === id);
+  const latency = (row: { detail: string }) => Number(/([0-9.]+) ms/.exec(row.detail)![1]);
+
+  it('starts with the optical repeater, bought by being the signal', () => {
+    expect(result.rows[0].upgradeId).toBe(CONTINENTE.repeater);
+  });
+
+  it('gets slower with every leg of new cities, and faster with regions, CDN and consistency', () => {
+    const steps = result.rows.map((row, i) => ({ id: row.upgradeId, change: i === 0 ? 0 : latency(row) - latency(result.rows[i - 1]) }));
+    for (const step of steps.filter((s) => s.id === CONTINENTE.cities)) expect(step.change).toBeGreaterThanOrEqual(-0.1);
+    expect(steps.filter((s) => s.id !== CONTINENTE.cities && s.change < -0.5).length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('weakens the consistency to open more regions, before the end', () => {
+    expect(bought(CONTINENTE.consistency)).toHaveLength(2);
+    expect(bought(CONTINENTE.consistency)[1].time).toBeLessThan(result.doneSeconds! * 0.75);
+    expect(bought(CONTINENTE.regions).length).toBeGreaterThanOrEqual(3);
   });
 });

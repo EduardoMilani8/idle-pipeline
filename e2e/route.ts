@@ -36,8 +36,31 @@ export const OUTER_ERAS: EraScript[] = [
     cards: [/^1\.000 casas, apagão: 4\d.min → 6,4.h$/, /^1.MW, apagão: 4\d.min → nenhum$/, /^cabo coaxial: 80.ms → 65.ms$/],
     teased: { 'cidade.rele': 1, 'cidade.bairros': 9, 'cidade.usinas': 15, 'cidade.milha': 2, 'cidade.borda': 2 },
     end: { 'cidade.rele': 1, 'cidade.bairros': 11, 'cidade.usinas': 20, 'cidade.baterias': 3, 'cidade.rede': 3, 'cidade.milha': 3, 'cidade.borda': 3 },
+    wayOut: {
+      name: 'Cidade conectada',
+      ready: 'pronta',
+      title: 'Era 8 completa',
+      shows: ['latência da cidade: 4 ms', 'no Continente: cada requisição vale ×1,58'],
+      confirm: 'Seguir para o Continente',
+      piece: 'latencyMs',
+    },
+  },
+  {
+    id: 'continente',
+    results: { ia: { loss: 1.94 }, cidade: { latencyMs: 4 } },
+    hint: 'tu és o sinal na fibra:',
+    click: /Mandar um sinal pela fibra/,
+    buy: /Comprar Repetidor óptico por 10 requisições/,
+    rate: /^requisições · .+ por segundo$/,
+    shows: ['2 cidades', '1 par que conversa', '1 região da nuvem'],
+    cards: [/^3 cidades, 3 pares: 5,7.ms → 7,2.ms$/, /^2.Tb\/s, passa 100% do tráfego$/, /^páginas: ×1,7, passa 100% → \d+%$/],
+    teased: { 'continente.repetidor': 1, 'continente.cidades': 6, 'continente.backbone': 12, 'continente.regioes': 3 },
+    end: {
+      'continente.repetidor': 1, 'continente.cidades': 8, 'continente.backbone': 15, 'continente.regioes': 4,
+      'continente.cdn': 5, 'continente.consistencia': 2, 'continente.aplicacoes': 25,
+    },
   },
 ];
 
 /** The last era so far: it ends in "Em breve". */
-export const LAST_ERA = { id: 'cidade', button: '8 Cidade', automation: 'Relé fotoelétrico', soon: 'Em breve: Continente', completed: 'Era 8 completa' };
+export const LAST_ERA = { id: 'continente', button: '9 Continente', automation: 'Repetidor óptico', soon: 'Em breve: Planeta', completed: 'Era 9 completa' };
