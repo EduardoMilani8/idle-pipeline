@@ -10,7 +10,7 @@ Jogo idle sobre arquitetura de computadores: **da areia às estrelas**.
 
 Tu começas com uma pá na areia e terminas, um dia, saindo do planeta. O jogo é uma sequência de **eras**, e cada era é um jogo idle próprio: tu constróis alguma coisa até ela começar a **esperar por outra**, e esse gargalo aponta a era seguinte, como acontece no hardware de verdade. A peça que uma era constrói vai junto para a próxima.
 
-O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
+O **Ato I, o chip**, está completo, com quatro eras: a **Matéria-prima** (da areia ao wafer), o **Transistor** (os circuitos gravados com luz UV), o **Processador** (o chip desenhado a lápis) e a **Memória** (a hierarquia recortada em filme vermelho). O **Ato II, a máquina**, também: o **Computador**, montado numa placa de circuito, a **Rede local**, a planta baixa de um escritório, o **Datacenter**, uma sala escura cheia de servidores, e a **IA**, um treino no papel milimetrado do laboratório. O **Ato III, a rede**, começa na **Cidade**, um mapa em que a noite passa. O jogo continua produzindo quando tu sais (até 2 h) e cabe numa janelinha flutuante no canto da tela, sem exigir atenção. A rota completa, com 12 eras em 4 atos, está em [docs/design/ROTA.md](docs/design/ROTA.md).
 
 ## Como se joga
 
@@ -126,12 +126,26 @@ produção              = tarefas de um servidor × aceleração × SLA
 - **A lei de escala (Chinchilla):** o erro cai como uma potência dos **Parâmetros** e dos **Dados**, até um piso que nenhum modelo passa. Os dois precisam crescer juntos, com cerca de 20 tokens por parâmetro; a barra "onde está o erro" diz qual comprar. Cada **Arquitetura** nova, do perceptron ao Transformer, desce a fronteira inteira.
 - **O limite de 30 dias:** um treino de 6 × P × D operações precisa caber em 30 dias do campus. **GPUs**, **Precisão** e **Interconexão** aumentam a computação.
 - **Na tela:** uma pena de registrador desenha a curva do treino, mais devagar quanto mais dias ele leva. No campus, os quadrados claros são as GPUs esperando a interconexão.
-- **Fim, por enquanto:** com 1 bilhão de parâmetros aparece a peça **"?"**; com o erro do Chinchilla, **"Em breve: Cidade"**.
+- **Treino concluído:** com 1 bilhão de parâmetros aparece a peça **"?"**; com o erro do Chinchilla, a saída fica pronta. Quanto mais perto do piso, mais vale cada conexão na cidade.
 
 ```
 erro     = 1,69 + arquitetura × (406,4 ÷ P^0,34 + 410,7 ÷ D^0,28)
 treino   = 6 × P × D operações, no máximo 30 dias do campus
 produção = respostas × computação do campus × qualidade (quanto menor o erro, maior)
+```
+
+### Era 8: Cidade
+
+![Mapa de uma cidade à noite: os quarteirões acesos em amarelo, alguns no escuro, o rio e a fibra em vermelho; à direita, os postes, a bateria, o gráfico de quanto a cidade pede em cada hora, com o pico às 19 h, e a barra da latência](docs/media/era-8.png)
+
+- **Tu acendes os postes:** cada clique acende um. Compra o **Relé fotoelétrico** e eles acendem sozinhos ao anoitecer.
+- **O pico das 19 h:** a cidade pede muito mais energia à noite do que de madrugada, e as **Usinas** precisam aguentar o pico. O que elas não aguentam fica no escuro. As **Baterias** levam a sobra da madrugada para a noite, e a **Rede inteligente** abaixa o pico.
+- **A latência** é uma soma: a **Última milha** (do cobre ao 5G) mais o caminho até a **Computação de borda**. Melhorar só um lado deixa de ajudar.
+- **Na tela:** um dia inteiro passa a cada 16 s. A noite cai, as casas acendem, e os quarteirões sem energia se revezam no escuro.
+
+```
+atendida = energia entregue ÷ energia pedida no dia
+produção = casas × atendida² × (80 ms ÷ latência) × serviços × IA
 ```
 
 ### Em todas as eras
@@ -159,7 +173,7 @@ Abre em http://localhost:5173/idle-pipeline/. Para testar sem esperar, adiciona 
 | Comando | O que faz |
 |---|---|
 | `npm test` | testes do núcleo (Vitest): fórmulas, gargalos, custos, offline, transição de era, save e migrações |
-| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as oito aberturas, a rota inteira, mercado, save, relatório, as sete transições, o fim da Era 7, Ajustes, janelinha, celular e o modo de teste |
+| `npm run e2e` | testes de ponta a ponta no navegador (Playwright): as aberturas, a rota inteira, mercado, save, relatório, as transições, o fim da última era, Ajustes, janelinha, celular e o modo de teste |
 | `npm run sim` | **simulador de ritmo**: joga cada era sem interface e mostra o tempo de cada compra (`npm run sim -- transistor` joga só a Era 1) |
 | `npm run check` | checagem de tipos (TypeScript e Svelte) |
 | `npm run build` | gera o site em `dist/` |
@@ -182,6 +196,7 @@ O simulador compra sempre a peça que dá mais produção por moeda gasta e conf
 | 5. Rede local | 2,5 s | 42 s | 17,4 min (meta: 15 a 20) |
 | 6. Datacenter | 2,5 s | 37 s | 17,4 min (meta: 15 a 20) |
 | 7. IA | 2,5 s | 82 s | 16,6 min (meta: 15 a 20) |
+| 8. Cidade | 2,5 s | 50 s | 16,9 min (meta: 15 a 20) |
 
 A cada push na `main`, o GitHub Actions roda tudo isso e publica o jogo no GitHub Pages.
 
@@ -212,7 +227,7 @@ A rota completa está em [docs/design/ROTA.md](docs/design/ROTA.md): 12 eras em 
 - [x] **v0.6: Era 5, Rede local**, com a **Conexão** saindo do Computador. A planta baixa em cianotipia: a fila M/M/1, o joelho perto de 100%, hub × switch e a internet.
 - [x] **v0.7: Era 6, Datacenter**, com o **Online** saindo da Rede local. A sala escura com os LEDs: a Lei de Amdahl, os limites de energia, PUE e rede, e o SLA.
 - [x] **v0.8: Era 7, IA**, com o **Deploy** saindo do Datacenter. O papel milimetrado de laboratório: a lei de escala do Chinchilla, o limite de computação e a pena que desenha o treino. **Fecha o Ato II.**
-- [ ] **v0.9: Era 8, Cidade**, com o **Treino concluído** saindo da IA. Abre o Ato III.
+- [x] **v0.9: Era 8, Cidade**, com o **Treino concluído** saindo da IA. O mapa da cidade: o pico das 19 h, as baterias e a latência da última milha. Abre o Ato III.
 - [ ] **v0.10 a v0.12:** Continente, Planeta e Órbita.
 - [ ] **v1.0: planetas** como prestígio, colônias e o Laboratório, com bônus permanentes como o **No-break**, que aumenta o limite offline.
 - [ ] Depois: app desktop de janelinha (Tauri), inglês, som e eventos.

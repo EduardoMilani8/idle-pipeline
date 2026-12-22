@@ -6,10 +6,10 @@ Este arquivo é o ponto de partida para continuar o projeto em outra máquina ou
 
 ## Estado (22 de dezembro de 2026)
 
-- **v0.8.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota vai da areia (Era 0) até a IA (Era 7), que termina em "Em breve: Cidade". Os Atos I e II estão completos.
-- **Em andamento:** o Eduardo pediu, em 22/12, para seguir até o fim do jogo sem parar para perguntar: a v0.9 (Cidade), a v0.10 (Continente), a v0.11 (Planeta), a v0.12 (Órbita) e a v1.0 (planetas, colônias e Laboratório). No fim, uma revisão geral, com testes focados nas funcionalidades e nas animações.
+- **v0.9.0 pronta e publicada** em https://eduardomilani8.github.io/idle-pipeline/. A rota vai da areia (Era 0) até a Cidade (Era 8), que termina em "Em breve: Continente". Os Atos I e II estão completos.
+- **Em andamento:** o Eduardo pediu, em 22/12, para seguir até o fim do jogo sem parar para perguntar: a v0.10 (Continente), a v0.11 (Planeta), a v0.12 (Órbita) e a v1.0 (planetas, colônias e Laboratório). No fim, uma revisão geral, com testes focados nas funcionalidades e nas animações.
 - **Testes:** falta o Eduardo testar a Conexão, a Era 5, o Online, a Era 6, o Deploy e a Era 7 (lista abaixo; o modo de teste ajuda).
-- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.8.0` saem do teu computador (comandos abaixo).
+- **Releases:** no GitHub só existe a `v0.1.0`. As `v0.2.0` a `v0.9.0` saem do teu computador (comandos abaixo).
 
 ## Preparar a máquina
 
@@ -123,7 +123,7 @@ O que cada botão faz está na ARQUITETURA, seção 10.
 - [ ] **Janelinha e celular** em cada era.
 - [ ] **Ritmo:** o simulador diz ~17,6 min para a Era 0, ~17,5 para a Era 1, ~17,5 para a Era 3 e ~17,3 para a Era 4. Anota onde ficou lento ou rápido demais. Os números ficam em `src/eras/<era>/balance.ts`, e `npm run sim -- <era>` mostra o efeito de cada mudança.
 
-## Criar as releases v0.2.0 a v0.8.0
+## Criar as releases v0.2.0 a v0.9.0
 
 O envio de tags não funciona a partir das sessões do Claude na nuvem, e as releases precisam apontar para commits antigos, então as tags saem do teu computador. Dentro da pasta do projeto, com a `main` atualizada (`git pull`):
 
@@ -156,12 +156,16 @@ git tag -a v0.8.0 "$(git log --format=%h -1 --grep='chore: release 0.8.0')" -m "
 ```
 
 ```bash
-git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0 v0.7.0 v0.8.0
+git tag -a v0.9.0 "$(git log --format=%h -1 --grep='chore: release 0.9.0')" -m "v0.9.0: Era 8, Cidade"
+```
+
+```bash
+git push origin v0.2.0 v0.3.0 v0.4.0 v0.5.0 v0.6.0 v0.7.0 v0.8.0 v0.9.0
 ```
 
 O `3ad183d` é o último commit da v0.2 e o `74e0442` o último da v0.3. O último de cada versão seguinte é o commit "chore: release 0.X.0" dela (o da 0.7.0 é o `4d25079`); os comandos acham eles pela mensagem.
 
-Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local`, `v0.7.0: Era 6, Datacenter` ou `v0.8.0: Era 7, IA`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
+Depois, no GitHub, para cada uma: **Releases → Draft a new release**, escolhe a tag em **Choose a tag**, o título (`v0.2.0: Era 0, Matéria-prima`, `v0.3.0: Era 1, Transistor`, `v0.4.0: Era 3, Memória`, `v0.5.0: Era 4, Computador`, `v0.6.0: Era 5, Rede local`, `v0.7.0: Era 6, Datacenter`, `v0.8.0: Era 7, IA` ou `v0.9.0: Era 8, Cidade`) e, na descrição, o texto da versão no [CHANGELOG.md](../CHANGELOG.md) mais a linha `Jogar: https://eduardomilani8.github.io/idle-pipeline/`. Por último, **Publish release**.
 
 ## Em andamento: do Ato III até o fim
 

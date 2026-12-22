@@ -992,7 +992,57 @@ A prévia (`ia/CityTeaser.svelte`) é um mapa desenhado com as duas canetas do l
 
 **Testes:** `game.test.ts` faz a passagem Datacenter → IA e confere o bônus do Deploy. No navegador, o teste do fim do Datacenter virou o teste do Deploy, e entrou um para o fim da Era 7. A rota inteira agora vai do zero até o Script de treino, por sete transições. O teste do modo de teste usa a Era 7 (a última) para a tela "Em breve" e para o começo à mão.
 
-## 26. Decisões combinadas
+## 26. O Treino concluído e a Era 8, Cidade (v0.9)
+
+Primeira era decidida sem parar para perguntar (o Eduardo pediu para seguir até o fim). O que foi decidido está marcado com **decisão**, para revisar.
+
+### O Treino concluído (`ia/logic.ts`)
+
+A saída da IA fica pronta com o marcador `ia.complete` (erro até 1,95). A peça é o **erro do modelo**, `{ loss }`. Na cidade, cada conexão vale mais quanto menos erro sobra acima do piso: ×(0,26 ÷ (erro − 1,69)), no mínimo ×1 (`modelBonus`). Metade do erro que sobra vale ×2. **Decisão:** a peça multiplica o valor das conexões, e não a energia, para não mexer na lição do pico.
+
+### A fórmula da Era 8 (`cidade/`)
+
+```
+demanda(h) = casas × 1 kW × forma do dia na hora h
+atendida   = energia entregue pelas usinas e baterias ÷ energia pedida
+latência   = última milha + caminho até a conta
+produção   = casas × atendida² × (80 ms ÷ latência) × 1,5^serviços × IA
+```
+
+- **O dia hora a hora (`day.ts`):** a curva é a de uma cidade de verdade, baixa de madrugada e com o pico às 19 h (1,9 vez a média). `runDay` simula dois dias seguidos e guarda o segundo, para a bateria começar com o que sobrou da véspera. É um laço simples de 24 passos: sobra carrega, falta descarrega, e o que ainda falta fica no escuro. Em Python seria um `for h in range(24)` com um acumulador limitado.
+- **A lição:** a usina paga pelo pico, não pela média. Baterias não criam energia: com as usinas abaixo da média, nenhuma bateria resolve. Um teste confere isso.
+- **O quadrado em "atendida":** faz o apagão custar caro. Dobrar as casas sem aumentar as usinas **diminui** a produção (outro teste). **Decisão:** sem o quadrado, encher de casas no escuro ainda dava lucro.
+- **A latência é uma soma**, então o lado maior manda. É a mesma conta do tempo médio de acesso da Era 3 e da Lei de Amdahl: melhorar só um lado deixa de ajudar.
+- **As peças:** Relé fotoelétrico (a automação), Bairros (×2 casas, de 500 a 4 milhões), Usinas (×1,5 MW), Baterias (1, 2, 4 e 6 horas das usinas, com 10% de perda), Rede inteligente (15, 30, 45 e 60% do pico muda de hora), Última milha (cobre 30 ms, cabo 15, fibra 5, 5G com fibra 2), Computação de borda (datacenter longe 50 ms, na cidade 20, no bairro 6, no poste 2) e Serviços (×1,5 por casa, sem fim).
+
+**Fim:** 1 milhão de casas, 99,9% da energia atendida e latência até 10 ms. O "?" aparece com 256 mil casas. O gargalo seguinte é a distância: a luz na fibra leva 5 µs por km.
+
+### Balanceamento
+
+| | Valor final |
+|---|---|
+| Relé fotoelétrico | custo 10 |
+| Bairros | custo 14, ×6,1 |
+| Usinas | custo 19, ×2,5 |
+| Baterias | custo 1.600, ×58 |
+| Rede inteligente | custo 7.800, ×10,5 |
+| Última milha | custo 120, ×250 |
+| Computação de borda | custo 450, ×100 |
+| Serviços | custo 27, ×2,8 |
+
+Primeira compra em **2,5 s**, espera máxima de **50 s**, era em **16,9 min** com 59 compras. O ritmo é uma perseguição: um bairro novo traz apagão, as usinas correm atrás, e no fim do dia a bateria cobre o pico.
+
+### A tela e a animação
+
+- **O mapa** (`layout.ts`): 15 × 9 células com o rio, o parque, as usinas e o datacenter da cidade. A cidade cresce do centro para fora. Até 119 quarteirões, cada um tem 125 casas; depois todos adensam juntos, e o mapa diz quantas casas cada um tem.
+- **Um dia a cada 16 s** (`motion.ts`), com as mesmas horas que a regra calcula: a noite cai, as casas acendem em 12 grupos, e nas horas em que falta energia os grupos se revezam no escuro, como num rodízio de verdade. O cursor anda pelo gráfico, e a bateria enche de madrugada e esvazia no pico.
+- **Os pacotes** vão da conta até a casa e voltam. A viagem fica mais curta a cada nível da borda, porque a conta chega mais perto, e mais rápida com menos latência.
+- **O clique** acende um dos cinco postes, em rodízio.
+- Com "reduzir animações", o mapa para às 19 h, a hora do pico, com o apagão à mostra.
+
+**Testes:** `outer-eras.spec.ts` é guiado por uma tabela (`e2e/route.ts`): para cada era a partir da Cidade, a abertura à mão, os cards, o "?" e o fim. O teste da rota inteira usa a mesma tabela.
+
+## 27. Decisões combinadas
 
 | Decisão | Escolha |
 |---|---|

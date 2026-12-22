@@ -2,6 +2,23 @@
 
 O que mudou em cada versão do Idle Pipeline. O texto de cada versão serve de descrição para a release no GitHub.
 
+## [0.9.0] - 2026-12-22
+
+O Treino concluído e a Era 8, Cidade: o pico do dia. **Abre o Ato III, a cartografia.**
+
+### Novo
+
+- **Treino concluído:** a saída da IA, com o erro do Chinchilla. O modelo vai junto: quanto mais perto do piso de 1,69, mais vale cada conexão na cidade.
+- **Era 8, Cidade:** um mapa impresso, com o rio, o parque, as usinas e a fibra. Começa à mão ("tu acendes os postes"), e o Relé fotoelétrico automatiza.
+- **O dia hora a hora:** a cidade pede mais energia às 19 h. O jogo simula as 24 horas: o que as usinas dão, o que as baterias guardam da madrugada para a noite e o que fica no escuro. Casas demais para a rede dão prejuízo.
+- **A latência** como uma soma: a última milha (cobre, cabo, fibra, 5G) mais o caminho até a conta (datacenter longe, na cidade, no bairro, no poste).
+- Animações: um dia a cada 16 s, com a noite caindo, as casas acendendo, o apagão em rodízio, a bateria enchendo e esvaziando, e os pacotes andando na velocidade da latência.
+- **Fim da Era 8:** 1 milhão de casas, nenhum apagão e latência de até 10 ms.
+
+### Mudou
+
+- O corpo dos datasheets virou um componente só (`EraDatasheet.svelte`), usado pelas eras novas.
+
 ## [0.8.0] - 2026-12-22
 
 O Deploy e a Era 7, IA: a lei de escala. **Fecha o Ato II.**
