@@ -5,10 +5,13 @@
 // era, where the loss creeps toward the floor, is not squeezed at the bottom.
 import { IA_BALANCE as B } from './balance';
 
-/** Operations of a training run, 10¹⁴ … 10²⁶ (the first model is 1,2 × 10¹⁴). */
-export const OPS_RANGE = { minLog: 14, maxLog: 26 } as const;
-/** The reducible loss, 0,1 … 20 (the first model is about 15). */
-export const REDUCIBLE_RANGE = { min: 0.1, max: 20 } as const;
+/**
+ * Operations of a training run, 10¹² … 10²⁷. The first model takes 1,2 × 10¹⁴:
+ * the two powers of ten before it leave room for the curve of its run.
+ */
+export const OPS_RANGE = { minLog: 12, maxLog: 27 } as const;
+/** The reducible loss, 0,08 … 40 (the first model ends at about 15, but starts its run higher). */
+export const REDUCIBLE_RANGE = { min: 0.08, max: 40 } as const;
 
 /** 0 … 1 along the x axis. */
 export function xOf(ops: number): number {
@@ -42,6 +45,6 @@ export function frontier(architectureFactor: number, points = 41): [number, numb
 }
 
 /** The y ticks: losses worth labelling. */
-export const LOSS_TICKS = [17, 10, 5, 3, 2.5, 2] as const;
+export const LOSS_TICKS = [30, 17, 10, 5, 3, 2.5, 2] as const;
 /** The x ticks: powers of ten of the operations. */
-export const OPS_TICKS = [14, 17, 20, 23, 26] as const;
+export const OPS_TICKS = [12, 15, 18, 21, 24, 27] as const;
